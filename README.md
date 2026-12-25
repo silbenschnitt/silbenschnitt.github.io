@@ -2,9 +2,9 @@
 
 Setzt Namen und Begriffe dicht an dicht in eine Silhouette und gibt druckfertige Dateien für Poster, Leinwand, Acrylglas, Metall, T-Shirt, Pullover und Hoodie aus. Alles läuft im Browser, es gibt keinen Server und keine Anmeldung.
 
-## Impressum und Datenschutz
+## Impressum, Datenschutz und Nutzungsbedingungen
 
-Beide Texte stehen in `index.html`. Bei einem Umzug auf einen anderen Webspace muss der Abschnitt „Aufruf der Seite“ im Datenschutz angepasst werden.
+Alle drei Texte stehen in `index.html`. Vor dem ersten eigenen Bild fragt der Dialog `#rechte`, ob es verwendet werden darf. Die Bestätigung gilt bis zum Neuladen und wird nicht gespeichert. Bei einem Umzug auf einen anderen Webspace muss der Abschnitt „Aufruf der Seite“ im Datenschutz angepasst werden.
 
 ## Auf dem eigenen Rechner testen
 

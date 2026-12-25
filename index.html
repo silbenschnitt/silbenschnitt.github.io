@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -97,7 +97,7 @@
     <details><summary>Werden meine Namen oder Fotos übertragen?</summary><p>Nein. Alles wird in Deinem Browser berechnet, auch das Freistellen Deiner Fotos. Beim ersten eigenen Foto lädt die Seite dafür einmalig etwa 8 MB nach. Deine Eingaben und Bilder verlassen Dein Gerät nicht.</p></details>
     <details><summary>Welche Fotos eignen sich als Form?</summary><p>Am besten ist das Motiv ganz zu sehen und hebt sich vom Hintergrund ab. Eine Katze von der Seite ergibt eine klarere Form als eine Katze, die sich zusammengerollt hat. Ist der Umriss nicht perfekt, malst Du mit dem Pinsel etwas dazu oder weg.</p></details>
     <details><summary>Woher stammen die Shirt-Größen?</summary><p>Die Maße sind die veröffentlichten Tabellen für drei verbreitete Unisex-Modelle von Stanley/Stella: Creator 2.0 (T-Shirt), Changer 2.0 (Pullover) und Cruiser 2.0 (Hoodie). Andere Marken schneiden etwas anders. Maßgeblich ist die Tabelle Deiner Druckerei.</p></details>
-    <details><summary>Darf ich Namen von Bands, Vereinen oder Filmen verwenden?</summary><p>Für Dich zu Hause ist das in der Regel unproblematisch. Willst Du Drucke verkaufen oder öffentlich dafür werben, können Marken-, Namens- und Urheberrechte betroffen sein. Kläre das vorher. Das hier ist keine Rechtsberatung.</p></details>
+    <details id="fragerechte"><summary>Darf ich fremde Logos, Figuren oder Bandnamen verwenden?</summary><p>Einzelne Ausdrucke für Dich zu Hause sind oft erlaubt. Willst Du Drucke verkaufen, ins Internet stellen oder damit werben, brauchst Du bei geschützten Inhalten in der Regel die Erlaubnis. Das betrifft zum Beispiel Markenlogos, Vereinswappen, Filmfiguren, Albumcover und fremde Fotos. Eine Druckerei darf den Auftrag ablehnen.</p><p>Silbenschnitt prüft Deine Bilder nicht, denn sie bleiben auf Deinem Gerät. Verantwortlich bist Du. Mehr steht in den <a href="#nutzungsbedingungen">Nutzungsbedingungen</a>. Das hier ist keine Rechtsberatung.</p></details>
     <details><summary>Warum sieht das Motiv auf Größe XS anders aus als auf 3XL?</summary><p>Weil der Druck gleich groß bleibt. 28 cm nehmen bei XS mehr als die Hälfte der Breite ein, bei 3XL bleibt links und rechts viel Stoff. Im Studio siehst Du alle Größen nebeneinander und kannst die Druckbreite anpassen.</p></details>
     <details><summary>Kann ich das Ergebnis noch weiter bearbeiten?</summary><p>Ja. Lade zusätzlich die SVG-Datei. Darin ist jeder Name eine eigene Form, die Du in Inkscape, Illustrator oder Affinity verschieben und umfärben kannst.</p></details>
     <details><summary>Kostet das etwas?</summary><p>Nein. Es gibt kein Konto, keine Werbung und kein Wasserzeichen.</p></details>
@@ -143,8 +143,9 @@
       <section class="schritt" data-s="2" aria-labelledby="t2" hidden>
         <h2 id="t2" tabindex="-1">Welche Form soll es werden?</h2>
         <div class="fotokasten" id="fotokasten">
-          <div><h3>Eigenes Foto als Form</h3><p>Dein Auto, Deine Katze, Dein Buch: Silbenschnitt stellt das Motiv frei und zeichnet den Umriss nach. Das Foto bleibt auf Deinem Gerät.</p></div>
+          <div><h3>Eigenes Foto als Form</h3><p>Dein Hund, Deine Katze, Dein Haus: Silbenschnitt stellt das Motiv frei und zeichnet den Umriss nach. Das Foto bleibt auf Deinem Gerät.</p></div>
           <label class="knopf dunkel datei">Foto auswählen<input type="file" id="eigeneform" accept="image/*"></label>
+          <p class="rechtezeile">Nimm nur Bilder, die Du verwenden darfst. Fremde Logos, Wappen und Figuren sind meist geschützt. <button type="button" class="linkknopf" data-rechte>Was heißt das?</button></p>
           <div class="fotostand" id="fotostand" hidden><canvas id="fotomini" width="220" height="220" aria-hidden="true"></canvas><div><p class="meldung" id="formmeldung" role="status"></p><button type="button" class="knopf hell" id="umrissknopf" hidden>Umriss nachbearbeiten</button><label class="haken" id="fotohinter" hidden><input type="checkbox" data-k="fotoInForm"><span>Mein Foto hinter den Namen zeigen</span></label></div></div>
         </div>
         <div class="suchzeile"><label class="sr" for="formsuche">Form suchen</label><input id="formsuche" type="search" placeholder="Suchen, zum Beispiel Hund, Auto oder Geige"></div>
@@ -218,7 +219,7 @@
           <div class="segment vier"><label><input type="radio" name="bgMode" data-k="bgMode" value="farbe"><span>Farbe</span></label><label><input type="radio" name="bgMode" data-k="bgMode" value="verlauf"><span>Verlauf</span></label><label><input type="radio" name="bgMode" data-k="bgMode" value="bild"><span>Foto</span></label><label><input type="radio" name="bgMode" data-k="bgMode" value="ohne"><span>Ohne</span></label></div>
           <div class="farbfelder" data-wenn="bgMode=farbe|verlauf|bild"><label><input type="color" data-k="bg1"><span>Farbe</span></label><label data-wenn="bgMode=verlauf"><input type="color" data-k="bg2"><span>Zweite Farbe</span></label></div>
           <label class="regler" data-wenn="bgMode=verlauf"><span>Richtung des Verlaufs</span><input type="range" min="0" max="345" step="15" data-k="angle"><output data-o="angle"> Grad</output></label>
-          <div data-wenn="bgMode=bild"><label class="knopf hell datei">Foto auswählen<input type="file" id="bilddatei" accept="image/*"></label><p class="meldung" id="bildmeldung" role="status"></p>
+          <div data-wenn="bgMode=bild"><label class="knopf hell datei">Foto auswählen<input type="file" id="bilddatei" accept="image/*"></label><p class="rechtezeile">Nimm nur Bilder, die Du verwenden darfst.</p><p class="meldung" id="bildmeldung" role="status"></p>
             <div class="nurbild regler2" hidden data-foto="i"></div></div>
           <p data-wenn="bgMode=ohne">Nur die Buchstaben und die Kontur werden gedruckt. Das Produkt scheint dazwischen durch.</p>
         </details>
@@ -226,7 +227,7 @@
           <div class="segment drei"><label><input type="radio" name="out" data-k="out" value="ohne"><span>Transparent</span></label><label><input type="radio" name="out" data-k="out" value="farbe"><span>Farbe</span></label><label><input type="radio" name="out" data-k="out" value="bild"><span>Eigenes Bild</span></label></div>
           <p data-wenn="out=ohne" id="ohnetext"></p>
           <div class="farbfelder" data-wenn="out=farbe|bild"><label><input type="color" data-k="base"><span data-wenn="out=farbe">Farbe</span><span data-wenn="out=bild">Farbe unter dem Bild</span></label></div>
-          <div data-wenn="out=bild"><label class="knopf hell datei">Hintergrundbild auswählen<input type="file" id="hintergrunddatei" accept="image/*"></label><p class="meldung" id="hintergrundmeldung" role="status"></p><div class="nuraussen regler2" hidden data-foto="o"></div></div>
+          <div data-wenn="out=bild"><label class="knopf hell datei">Hintergrundbild auswählen<input type="file" id="hintergrunddatei" accept="image/*"></label><p class="rechtezeile">Nimm nur Bilder, die Du verwenden darfst.</p><p class="meldung" id="hintergrundmeldung" role="status"></p><div class="nuraussen regler2" hidden data-foto="o"></div></div>
           <div data-wenn="flaeche=true"><label class="regler"><span>Rand der Fläche um das Motiv</span><input type="range" min="0" max="40" step="1" data-k="oPad"><output data-o="oPad"> %</output></label><label class="regler"><span>Ecken abrunden</span><input type="range" min="0" max="50" step="1" data-k="oRund"><output data-o="oRund"> %</output></label></div>
         </details>
         <details class="fach"><summary>Abstand und Wiederholungen</summary><div class="segment drei"><label><input type="radio" name="gap" data-k="gap" data-t="n" value="2.8"><span>Eng</span></label><label><input type="radio" name="gap" data-k="gap" data-t="n" value="4.2"><span>Normal</span></label><label><input type="radio" name="gap" data-k="gap" data-t="n" value="7"><span>Luftig</span></label></div><label class="feld"><span>Namen mehrfach verwenden, um Lücken zu füllen</span><select data-k="repeat"><option value="auto">Nur wenn es nötig ist</option><option value="ja">Ja, möglichst dicht</option><option value="nein">Nein, jeder Name höchstens einmal</option></select></label><label class="regler"><span>Wiederholungen blasser machen</span><input type="range" min="0" max="0.75" step="0.05" data-k="fade"></label></details>
@@ -280,6 +281,7 @@
               <p>Für durchsichtiges Acrylglas und dunkle Stoffe legen Druckereien oft eine weiße Schicht unter das Motiv. Manche möchten dafür eine eigene Datei.</p><button type="button" class="knopf hell" id="weissmaske">Weißform als PNG speichern</button>
             </details>
           </div>
+          <p class="rechtezeile" id="speicherhinweis">Für die Rechte an Namen, Logos und Bildern in Deinem Motiv bist Du verantwortlich. Mit dem Speichern stimmst Du den <a href="#nutzungsbedingungen" target="_blank" rel="noopener">Nutzungsbedingungen</a> zu.</p>
           <button type="button" class="knopf gelb breit" id="speichern">PNG speichern</button>
           <progress id="fortschritt" max="1" value="0" hidden></progress>
           <p class="meldung" id="ladenmeldung" role="status"></p>
@@ -303,6 +305,20 @@
   <div class="fussleiste"><button type="button" class="knopf hell" id="zurueck">Zurück</button><button type="button" class="knopf dunkel" id="weiter">Weiter</button></div>
 </div>
 
+<dialog id="rechte" class="rechte" aria-labelledby="rt">
+  <form method="dialog" id="rechteform" novalidate>
+    <h2 id="rt" tabindex="-1">Darfst Du das Bild verwenden?</h2>
+    <p>Das Bild bleibt auf Deinem Gerät. Für die Rechte daran bist Du verantwortlich.</p>
+    <ul>
+      <li><b>Eigene Fotos</b> kannst Du nehmen. Sind andere Menschen darauf zu erkennen, frag sie vorher.</li>
+      <li><b>Fremde Logos, Wappen, Filmfiguren, Cover und Fotos</b> brauchen eine Erlaubnis, wenn das Gesetz die Nutzung nicht zulässt. Einzelne private Ausdrucke sind oft zulässig.</li>
+      <li><b>Verkaufen, werben oder öffentlich zeigen</b> geht bei geschützten Inhalten in der Regel nur mit Erlaubnis.</li>
+    </ul>
+    <label class="haken" id="rechtehaken"><input type="checkbox" id="rechteja" aria-describedby="rechtefehler"><span>Ich darf alle Bilder verwenden, die ich hier auswähle, und stimme den <a href="#nutzungsbedingungen" target="_blank" rel="noopener">Nutzungsbedingungen</a> zu.</span></label>
+    <p class="meldung fehler" id="rechtefehler" role="alert"></p>
+    <div class="rechteknoepfe"><button type="button" class="knopf hell" id="rechtenein">Abbrechen</button><button type="submit" class="knopf dunkel" id="rechteweiter">Bild auswählen</button></div>
+  </form>
+</dialog>
 <dialog id="freisteller" class="freisteller" aria-labelledby="ft">
   <div class="fkopf"><h2 id="ft">Umriss nachbearbeiten</h2><button type="button" class="weg" id="fzu" aria-label="Schließen"></button></div>
   <div class="fbild"><canvas id="fbild"></canvas></div>
@@ -325,6 +341,21 @@
   <h2>Kontakt</h2><p>E-Mail: <a href="mailto:lars.kober@web.de">lars.kober@web.de</a></p>
   <h2>Bilder und Schriften</h2><p>Räume und Personen in den Szenen wurden mit künstlicher Intelligenz erzeugt. Die gezeigten Personen gibt es nicht. Ein großer Teil der Silhouetten wurde mit künstlicher Intelligenz erzeugt und nachgezeichnet, die übrigen sind eigene Zeichnungen. Die Länderumrisse stammen aus Natural Earth. Die Schriften stehen unter freien Lizenzen, Einzelheiten in der Datei LIZENZEN.md.</p>
 </div>
+<div id="ansicht-nutzungsbedingungen" class="ansicht text" hidden>
+  <h1>Nutzungsbedingungen</h1>
+  <p>Stand: 25. Dezember 2026</p>
+  <h2>1. Wer dahintersteht</h2><p>Silbenschnitt ist ein kostenloses Angebot von Lars Kober. Anschrift und E-Mail stehen im <a href="#impressum">Impressum</a>. Diese Bedingungen gelten, wenn Du mit Silbenschnitt ein Motiv gestaltest und speicherst.</p>
+  <h2>2. Was Silbenschnitt macht</h2><p>Silbenschnitt ist ein Werkzeug, das in Deinem Browser läuft. Deine Namen, Bilder und fertigen Motive bleiben auf Deinem Gerät. Ich bekomme sie nicht zu sehen, speichere sie nicht und veröffentliche sie nicht. Deshalb kann ich sie auch nicht prüfen. Drucke verkaufe ich nicht.</p>
+  <h2>3. Wofür Du verantwortlich bist</h2><p>Du entscheidest, welche Namen, Texte und Bilder Du verwendest und was Du mit dem fertigen Motiv machst. Verwende nur Inhalte, für die Du die nötigen Rechte hast oder deren Nutzung das Gesetz erlaubt. Achte besonders auf:</p>
+  <ul><li>Logos, Marken und Vereinswappen</li><li>Figuren und Bilder aus Filmen, Serien, Spielen und Comics</li><li>fremde Fotos, Kunstwerke, Buch- und Albumcover</li><li>Fotos und Namen anderer Menschen</li></ul>
+  <p>Inhalte, die gegen Gesetze verstoßen oder andere Menschen herabsetzen, darfst Du mit Silbenschnitt nicht verarbeiten.</p>
+  <h2>4. Privat drucken, verkaufen, zeigen</h2><p>Einzelne Ausdrucke für Dich privat können auch bei geschützten Inhalten erlaubt sein. Willst Du ein Motiv verkaufen, damit werben oder es öffentlich zeigen, brauchst Du für geschützte Inhalte in der Regel die Erlaubnis der Rechteinhaber. Kläre das vorher. Eine Druckerei darf einen Auftrag ablehnen.</p>
+  <h2>5. Keine Verbindung zu Marken</h2><p>Silbenschnitt steht in keiner geschäftlichen Verbindung zu den Unternehmen, Bands, Vereinen oder Personen, deren Namen oder Zeichen Nutzer eingeben.</p>
+  <h2>6. Ansprüche anderer</h2><p>Verletzt Du schuldhaft Deine Pflichten aus Punkt 3 und macht deshalb jemand berechtigte Ansprüche gegen mich geltend, stellst Du mich davon frei. Dazu gehören auch die notwendigen Kosten meiner Rechtsverteidigung. Das gilt nicht, soweit ich die Rechtsverletzung selbst zu vertreten habe.</p>
+  <h2>7. Meine Haftung</h2><p>Ich hafte unbeschränkt für Vorsatz und grobe Fahrlässigkeit, für Schäden an Leben, Körper und Gesundheit und nach dem Produkthaftungsgesetz. Bei einfacher Fahrlässigkeit hafte ich nur, wenn ich eine wesentliche Pflicht verletze, also eine Pflicht, auf deren Einhaltung Du regelmäßig vertrauen darfst. Die Haftung ist dann auf den typischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist meine Haftung ausgeschlossen.</p><p>Prüfe jede Datei, bevor Du sie drucken lässt. Es gibt keinen Anspruch darauf, dass die Seite jederzeit erreichbar ist.</p>
+  <h2>8. Hinweise von Rechteinhabern</h2><p>Motive und Bilder von Nutzern liegen nicht auf dieser Seite. Verletzt etwas, das die Seite selbst zeigt, Deine Rechte, dann schreib mir an <a href="mailto:lars.kober@web.de">lars.kober@web.de</a>. Nenne die Stelle und das Recht, um das es geht. Ich prüfe den Hinweis und entferne den Inhalt, wenn er berechtigt ist.</p>
+  <h2>9. Recht</h2><p>Es gilt deutsches Recht. Lebst Du in einem anderen Land, bleiben die zwingenden Verbraucherrechte dort bestehen. Ist eine Bestimmung unwirksam, gelten die übrigen weiter.</p>
+</div>
 <div id="ansicht-datenschutz" class="ansicht text" hidden>
   <h1>Datenschutz</h1>
   <h2>Verantwortlich</h2><p>Lars Kober, Hintere Buchwiese 7, 57586 Weitefeld, <a href="mailto:lars.kober@web.de">lars.kober@web.de</a></p>
@@ -336,21 +367,21 @@
 </div>
 </main>
 
-<footer class="fuss"><p>Räume und Personen in den Szenen sind mit KI erzeugt.</p><nav aria-label="Rechtliches"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
+<footer class="fuss"><p>Räume und Personen in den Szenen sind mit KI erzeugt.</p><nav aria-label="Rechtliches"><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=6"></script>
-<script src="js/vendor/fflate.js?v=6"></script>
-<script src="js/formen.js?v=6"></script>
-<script src="js/shapes.js?v=6"></script>
-<script src="js/kontur.js?v=6"></script>
-<script src="js/schriftzug.js?v=6"></script>
-<script src="js/motif.js?v=6"></script>
-<script src="js/export.js?v=6"></script>
-<script src="js/scene.js?v=6"></script>
-<script src="js/core.js?v=6"></script>
-<script src="js/ideen.js?v=6"></script>
-<script src="js/eigen.js?v=6"></script>
-<script src="js/buehne.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/vendor/opentype.min.js?v=7"></script>
+<script src="js/vendor/fflate.js?v=7"></script>
+<script src="js/formen.js?v=7"></script>
+<script src="js/shapes.js?v=7"></script>
+<script src="js/kontur.js?v=7"></script>
+<script src="js/schriftzug.js?v=7"></script>
+<script src="js/motif.js?v=7"></script>
+<script src="js/export.js?v=7"></script>
+<script src="js/scene.js?v=7"></script>
+<script src="js/core.js?v=7"></script>
+<script src="js/ideen.js?v=7"></script>
+<script src="js/eigen.js?v=7"></script>
+<script src="js/buehne.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

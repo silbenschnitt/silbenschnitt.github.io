@@ -172,12 +172,12 @@
   }
 
   /* ================= Ansichten ================= */
-  var VIEWS = ['start', 'studio', 'impressum', 'datenschutz'];
+  var VIEWS = ['start', 'studio', 'nutzungsbedingungen', 'impressum', 'datenschutz'];
   function show(v) { VIEWS.forEach(function (n) { $('#ansicht-' + n).hidden = n !== v; }); document.body.classList.toggle('im-studio', v === 'studio'); document.documentElement.classList.toggle('im-studio', v === 'studio'); }
   function route() {
     var h = decodeURIComponent(location.hash.slice(1)) || 'start', m = h.match(/^studio(?:-(\d))?$/); closeMenu();
     if (m) { if ($('#ansicht-studio').hidden) { show('studio'); document.documentElement.scrollTop = 0; window.scrollTo({ top: 0, behavior: 'instant' }); } loadShape().then(function () { step(m[1] ? +m[1] : own().length ? S.step : 1); }).catch(function (e) { $('#bildunterschrift').textContent = e.message; }); return; }
-    if (h === 'impressum' || h === 'datenschutz') { show(h); window.scrollTo(0, 0); return; }
+    if (h === 'impressum' || h === 'datenschutz' || h === 'nutzungsbedingungen') { show(h); window.scrollTo(0, 0); return; }
     show('start'); var t = h !== 'start' && document.getElementById(h); if (t) t.scrollIntoView(); else if (h === 'start') window.scrollTo(0, 0);
   }
   function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
@@ -217,6 +217,22 @@
 
   /* eigenes Foto: hochladen, freistellen, fertig */
   var fotoJob = 0;
+  /* Vor dem ersten eigenen Bild bestätigen, dass es verwendet werden darf. Gilt bis zum Neuladen der Seite, wird nicht gespeichert. */
+  var rechteOk = false, rechteFuer = null, rechteDlg = $('#rechte');
+  function rechteFragen(inp) { rechteFuer = inp; $('#rechtefehler').textContent = ''; $('#rechteja').checked = rechteOk; $('#rechteweiter').textContent = !inp ? 'Verstanden' : inp.files && inp.files.length ? 'Bild verwenden' : 'Bild auswählen'; $('#rechtehaken').hidden = $('#rechtenein').hidden = !inp; rechteDlg.showModal(); $('#rt').focus(); }
+  ['#eigeneform', '#bilddatei', '#hintergrunddatei'].forEach(function (id) {
+    var inp = $(id); inp.addEventListener('click', function (e) { if (!rechteOk) { e.preventDefault(); rechteFragen(inp); } });
+    inp.addEventListener('change', function (e) { if (!rechteOk) { e.stopImmediatePropagation(); if (inp.files.length) rechteFragen(inp); } });
+  });
+  $$('[data-rechte]').forEach(function (b) { b.onclick = function () { rechteFragen(null); }; });
+  $('#rechteja').onchange = function () { if (this.checked) $('#rechtefehler').textContent = ''; };
+  $('#rechtenein').onclick = function () { rechteDlg.close(); };
+  rechteDlg.addEventListener('close', function () { if (rechteFuer && !rechteOk) rechteFuer.value = ''; rechteFuer = null; });
+  $('#rechteform').addEventListener('submit', function (e) {
+    e.preventDefault(); var inp = rechteFuer; if (!inp) { rechteDlg.close(); return; }
+    if (!$('#rechteja').checked) { $('#rechtefehler').textContent = 'Setz zuerst das Häkchen, dann kannst Du ein Bild auswählen.'; $('#rechteja').focus(); return; }
+    rechteOk = true; rechteDlg.close(); if (inp.files.length) inp.dispatchEvent(new Event('change', { bubbles: true })); else inp.click();
+  });
   $('#eigeneform').addEventListener('change', function () {
     var f = this.files[0], m = $('#formmeldung'), j = ++fotoJob; this.value = ''; if (!f) return; $('#fotostand').hidden = false; $('#umrissknopf').hidden = $('#fotohinter').hidden = true; m.className = 'meldung'; m.textContent = 'Foto wird geöffnet …';
     readImage(f, 3000).then(function (c) { scan(c, true); return Eigen.open(c, 'Eigenes Foto', function (s) { if (j === fotoJob) m.textContent = s === 'laden' ? 'Freisteller wird einmalig geladen, etwa 8 MB …' : 'Motiv wird freigestellt …'; }); }).then(function (s) {
@@ -403,7 +419,7 @@
   var liveT, liveJob = 0;
   function ensureLive() {
     if (!shape()) return; var s = sigOf(); if (R.res && R.sig === s) { redraw(); return; } if (R.liveSig === s && R.live) { redraw(); return; }
-    clearTimeout(liveT); Core.cancel('live'); var j = ++liveJob, schnellT = tippen.an, zahl = words().length, dauer = schnellT ? (zahl < 5 ? 300 : zahl < 16 ? 420 : 650) : 1000; liveT = setTimeout(function () { var v = S.variant; Core.generate(Object.assign(cfg(), { ms: dauer, variants: [v], tag: 'live' })).then(function (r) { if (j !== liveJob) return; var first = !R.live || (R.live.S.raw.id !== shape().id), D = r[v] || r[Object.keys(r)[0]]; R.live = D; R.liveSig = s; sync(); if (first && R.view === 'motiv' && !$('#ansicht-studio').hidden) { var g = S.step; stage.show(motifView(D), { fade: false }).then(function () { return stage.reveal(D, style(), motifBack(D), 1000); }).then(function () { if (g === S.step) redraw(false); else redraw(); }); } else { stage.stop(); redraw(); } }).catch(function (e) { if (j === liveJob) $('#bildunterschrift').textContent = e.message; }); }, R.live && !schnellT ? 220 : 0);
+    clearTimeout(liveT); Core.cancel('live'); var j = ++liveJob, schnellT = tippen.an, zahl = words().length, dauer = schnellT ? (zahl < 5 ? 300 : zahl < 16 ? 420 : 650) : 1000; liveT = setTimeout(function () { var v = S.variant; Core.generate(Object.assign(cfg(), { ms: dauer, variants: [v], tag: 'live' })).then(function (r) { if (j !== liveJob) return; var first = !R.live || (R.live.S.raw.id !== shape().id), D = r[v] || r[Object.keys(r)[0]]; R.live = D; R.liveSig = s; sync(); if (first && R.view === 'motiv' && !$('#ansicht-studio').hidden) { var g = S.step; stage.show(motifView(D), { fade: false }).then(function () { $('#bildflaeche').classList.remove('laedt'); return stage.reveal(D, style(), motifBack(D), 1000); }).then(function () { if (g === S.step) redraw(false); else redraw(); }); } else { stage.stop(); redraw(); } }).catch(function (e) { if (j === liveJob) $('#bildunterschrift').textContent = e.message; }); }, R.live && !schnellT ? 220 : 0);
   }
   var stopCut = null;
   function generate() {
@@ -411,7 +427,7 @@
     $('#warten').hidden = false; $('#wartetext').textContent = msgs[0]; if (stopCut) stopCut(); try { stopCut = Buehne.schneiden($('#wartebild'), Motif.prepShape(shape(), form())); } catch (e) { stopCut = null; } clearInterval(generate.t); generate.t = setInterval(function () { i = Math.min(3, i + 1); $('#wartetext').textContent = msgs[i]; }, 1700); $('#neuanordnen').disabled = $('#speichern').disabled = true;
     Core.generate(Object.assign(cfg(), { ms: 5200 })).then(function (r) {
       if (generate.sig !== s) return; R.res = r; R.sig = s; if (!r[S.variant]) S.variant = Object.keys(r)[0]; done(); thumbs(); sync(); var D = r[S.variant]; if (Buehne.ruhig()) { redraw(); return; }
-      stage.show(motifView(D), { fade: false }).then(function () { return stage.reveal(D, style(), motifBack(D)); }).then(function (ok) { setTimeout(function () { redraw(true); }, ok && R.view === 'szene' ? 420 : 0); });
+      stage.show(motifView(D), { fade: false }).then(function () { $('#bildflaeche').classList.remove('laedt'); return stage.reveal(D, style(), motifBack(D)); }).then(function (ok) { setTimeout(function () { redraw(true); }, ok && R.view === 'szene' ? 420 : 0); });
     }).catch(function (e) { if (generate.sig !== s) return; done(); console.warn(e); $('#bildunterschrift').textContent = e.message + ' Wähle eine andere Form oder andere Namen.'; });
     function done() { generate.sig = ''; clearInterval(generate.t); if (stopCut) { stopCut(); stopCut = null; } $('#warten').hidden = true; $('#neuanordnen').disabled = $('#speichern').disabled = false; }
   }

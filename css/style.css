@@ -373,3 +373,14 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
 @media (max-width:1180px) and (min-width:861px){.namensleiste{grid-template-columns:200px minmax(0,1fr)}}
 @media (max-width:860px){.namensleiste{display:block;margin-top:5px;padding-top:0;border:0}#schnellform{display:none}#leistentext{font-size:.84rem}#leistennamen{flex-wrap:nowrap;overflow-x:auto;max-height:none;scrollbar-width:none;padding:3px 1px}.platzhalter #leistennamen{display:none}.buehne[data-s="1"] .namensleiste{display:none}}
 .bildflaeche.laedt::before{content:'Vorschau wird geladen …';position:absolute;font-weight:700;color:var(--grau)}.bildflaeche.laedt canvas{visibility:hidden}
+
+/* Rechtehinweis */
+.rechtezeile{font-size:.92rem;line-height:1.45;margin:8px 0 0}.fotokasten .rechtezeile{grid-column:1/-1}#speicherhinweis{margin:16px 0 12px}.rechtezeile a{font-weight:700}
+.linkknopf{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rechte{border:0;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:var(--tinte);border-top:10px solid var(--gelb)}.rechte::backdrop{background:rgba(27,26,31,.62)}
+.rechte form{padding:clamp(20px,4vw,34px)}.rechte h2{font:400 1.5rem/1.2 Dela;margin:0 0 10px}.rechte h2:focus{outline:none}.rechte ul{margin:14px 0 18px;padding:0;list-style:none;display:grid;gap:12px}.rechte li{border-top:1px solid var(--linie);padding-top:12px}
+.rechte .haken{align-items:flex-start;background:var(--kreide);padding:14px}.rechte .haken input{margin-top:2px}.rechte .meldung{min-height:1.5em;margin:8px 0 10px}.rechteknoepfe{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.rechte [hidden]{display:none}
+.text ul{margin:8px 0 12px;padding-left:1.3em;list-style:disc}.text li{margin:4px 0}
+@media (max-width:560px){.rechteknoepfe .knopf{flex:1;padding-left:10px;padding-right:10px}.fuss nav{flex-wrap:wrap;gap:0 20px}}
+.text p+p{margin-top:12px}.text h1+p{margin-top:10px;color:var(--grau)}
