@@ -426,3 +426,6 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
 }
 .filmbild.quer .filmstart{justify-content:flex-start;align-items:flex-start;padding:28% 0 0 4.7%}.filmbild.quer .filmstart span{align-self:flex-start}
 @media (min-width:861px){.filmkasten{grid-template-columns:min(calc((100svh - 215px)*16/9),calc(100% - 290px)) minmax(0,1fr)}}
+.burger{flex:none}
+@media (max-width:860px){.im-studio .marke .schnitt{font-size:clamp(1.05rem,5.2vw,1.45rem)}}
+@media (max-width:400px){.im-studio .hilfeknopf{padding:4px 10px;gap:5px;font-size:.9rem}.im-studio .hilfeknopf svg{width:16px;height:16px}.leiste button.fertig::after{margin-left:3px;width:4px;height:8px}}

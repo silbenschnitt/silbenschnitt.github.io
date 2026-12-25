@@ -6,7 +6,7 @@
   var worker = null;
   function netz(img, onStand) {
     return new Promise(function (ok, no) {
-      try { if (!worker) worker = new Worker('js/freisteller.js?v=8', { type: 'module' }); } catch (e) { no(e); return; }
+      try { if (!worker) worker = new Worker('js/freisteller.js?v=9', { type: 'module' }); } catch (e) { no(e); return; }
       var c = mk(320, 320), x = ctx(c); x.imageSmoothingQuality = 'high'; var h = mk(Math.min(img.width, 900), Math.min(img.height, 900)); h.getContext('2d').imageSmoothingQuality = 'high'; h.getContext('2d').drawImage(img, 0, 0, h.width, h.height); x.drawImage(h, 0, 0, 320, 320);
       var t = setTimeout(function () { worker.terminate(); worker = null; no(new Error('Zeit überschritten')); }, 90000);
       worker.onmessage = function (e) { if (e.data.stand) { onStand && onStand(e.data.stand); return; } clearTimeout(t); if (e.data.fehler) { worker.terminate(); worker = null; no(new Error(e.data.fehler)); } else ok(e.data.maske); };
