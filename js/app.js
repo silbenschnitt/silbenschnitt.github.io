@@ -26,15 +26,17 @@
 
   /* ---------- Zustand ---------- */
   function defaults() {
-    return { shape: 'gitarre', custom: null, words: [], v: 4, exLook: false, bunt: false, font: 'anton', bold: false, italic: false, upper: true, look: 'nacht', t1: '#ffcf1a', t2: '#ffffff', t3: '#b9c2ff',
+    return { shape: 'gitarre', custom: null, words: [], v: 5, exLook: false, bunt: false, font: 'anton', bold: false, italic: false, upper: true, look: 'nacht', t1: '#ffcf1a', t2: '#ffffff', t3: '#b9c2ff',
       bgMode: 'farbe', bg1: '#17161b', bg2: '#2a3cff', angle: 0, imgZoom: 1, imgX: 0.5, imgY: 0.5, ib: -20, ik: 0, is: 0, iu: 0, io: 0.8, textImg: false, fotoInForm: false,
       cn: 1, contourC: '#ffffff', contourW: 6, cw2: 4, cg: 6, c2: '#ffcf1a', c3: '#ffffff', cgOn: false, cgC: '#17161b', cdash: 'voll', sh: false, shC: '#2a3cff', shD: 24, shA: 45,
       det: 'frei', bogen: true, detC: '#ffffff', detW: 1, labC: '#ffcf1a', lab1: '', lab2: '', grow: 0, stretch: 1, tilt: 0, flip: false, wt: '', wf: 'archivo-black-400', wb: 'gerade', ws: 1,
       gap: 4.2, repeat: 'auto', fade: 0, product: 'poster', wcm: 50, hcm: 70, rot: 0, margin: 6, frame: 'schwarz', out: 'farbe', base: '#ffffff', oz: 1, ox: 0.5, oy: 0.5, ob: 0, ok: 0, os: 0, ou: 0, oo: 1, oPad: 8, oRund: 4,
       room: 'wohnzimmer', wall: [0, 0], who: 'frau', build: 'mittel', height: 'mittel', size: 'S', side: 'vorn', pos: { vorn: [0, 0], hinten: [0, 0] }, printW: 26, printAuto: true, gcolor: '#1c1c20', variant: 'klar', file: 'pngbg', dpi: 300, crop: 'format', bleed: 0, seed: 1, step: 1 };
   }
+  /* Entwürfe aus früheren Fassungen, in denen nur Beispielnamen stehen, beginnen wieder leer */
+  function nurBeispiele(l) { var a = {}; for (var n in Ideen.lists) Ideen.lists[n].words.forEach(function (w) { a[w.t] = 1; }); return l.every(function (w) { return !(w.t || '').trim() || a[w.t]; }); }
   var S = defaults(), R = { s: null, img: null, img2: null, res: null, sig: '', live: null, liveSig: '', view: 'motiv', wfaces: {} };
-  try { var old = JSON.parse(localStorage.getItem('silbenschnitt') || 'null'); if (old && old.words) { for (var k in S) if (old[k] !== undefined && typeof old[k] === typeof S[k]) S[k] = old[k]; if (old.custom && old.custom.a) S.custom = old.custom; if (!old.pos) { S.cn = old.contour === false ? 0 : 1; S.detC = S.contourC; } } if (old && old.words && old.v !== 4) { S.v = 4; S.step = { 1: 2, 2: 3, 3: 4, 4: 1 }[old.step] || 1; if (S.det !== 'aus') S.det = 'frei'; if (S.look === 'signal') { var D0 = defaults(), rot = S.t1 + S.t2 + S.t3; S.words.forEach(function (w) { if (w.c && rot.indexOf(w.c) >= 0) delete w.c; }); ['look', 'bg1', 't1', 't2', 't3', 'contourC', 'detC', 'c2', 'c3', 'labC', 'shC', 'cgC'].forEach(function (f) { S[f] = D0[f]; }); } if (old.sample || !S.words.some(function (w) { return w.t; })) S = defaults(); } if (S.det !== 'aus') S.det = 'frei';
+  try { var old = JSON.parse(localStorage.getItem('silbenschnitt') || 'null'); if (old && old.words) { for (var k in S) if (old[k] !== undefined && typeof old[k] === typeof S[k]) S[k] = old[k]; if (old.custom && old.custom.a) S.custom = old.custom; if (!old.pos) { S.cn = old.contour === false ? 0 : 1; S.detC = S.contourC; } } if (old && old.words && old.v !== 5) { S.v = 5; if (old.v !== 4) S.step = { 1: 2, 2: 3, 3: 4, 4: 1 }[old.step] || 1; if (nurBeispiele(S.words)) { S.words = []; S.step = 1; } if (S.det !== 'aus') S.det = 'frei'; if (S.look === 'signal') { var D0 = defaults(), rot = S.t1 + S.t2 + S.t3; S.words.forEach(function (w) { if (w.c && rot.indexOf(w.c) >= 0) delete w.c; }); ['look', 'bg1', 't1', 't2', 't3', 'contourC', 'detC', 'c2', 'c3', 'labC', 'shC', 'cgC'].forEach(function (f) { S[f] = D0[f]; }); } if (old.sample || !S.words.some(function (w) { return w.t; })) S = defaults(); } if (S.det !== 'aus') S.det = 'frei';
     S.words = S.words.map(function (w) { var o = { t: w.t || '', p: w.p || 3 }, d = S['t' + o.p]; o.c = w.c || d; if (o.c !== d) o.f = 1; if (!o.t.trim()) o.neu = 1; return o; }); if (S.bgMode === 'bild') S.bgMode = 'farbe'; if (S.out === 'bild') S.out = 'farbe'; S.textImg = S.fotoInForm = false; if ((S.shape === 'eigene' || S.shape === 'text') && !S.custom) S.shape = 'gitarre'; if (S.shape !== 'eigene' && S.shape !== 'text' && !SHAPES.get(S.shape)) S.shape = 'gitarre'; } catch (e) { S = defaults(); }
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem('silbenschnitt', JSON.stringify(S)); } catch (e) {} }, 400); }
   /* Rückgängig und Wiederholen */
@@ -174,7 +176,7 @@
   function show(v) { VIEWS.forEach(function (n) { $('#ansicht-' + n).hidden = n !== v; }); document.body.classList.toggle('im-studio', v === 'studio'); document.documentElement.classList.toggle('im-studio', v === 'studio'); }
   function route() {
     var h = decodeURIComponent(location.hash.slice(1)) || 'start', m = h.match(/^studio(?:-(\d))?$/); closeMenu();
-    if (m) { show('studio'); loadShape().then(function () { step(m[1] ? +m[1] : own().length ? S.step : 1); }).catch(function (e) { $('#bildunterschrift').textContent = e.message; }); return; }
+    if (m) { if ($('#ansicht-studio').hidden) { show('studio'); document.documentElement.scrollTop = 0; window.scrollTo({ top: 0, behavior: 'instant' }); } loadShape().then(function () { step(m[1] ? +m[1] : own().length ? S.step : 1); }).catch(function (e) { $('#bildunterschrift').textContent = e.message; }); return; }
     if (h === 'impressum' || h === 'datenschutz') { show(h); window.scrollTo(0, 0); return; }
     show('start'); var t = h !== 'start' && document.getElementById(h); if (t) t.scrollIntoView(); else if (h === 'start') window.scrollTo(0, 0);
   }
@@ -364,6 +366,7 @@
     onMove: function (dx, dy, end) { if (!dragFrom) return; if (end) { if (isCloth()) clampPos(); else clampWall(); dragFrom = null; changed(); return; } if (isCloth()) { var x = dragFrom[0] + dx; if (Math.abs(x) < 0.7) x = 0; S.pos[S.side] = [x, dragFrom[1] + dy]; } else S.wall = [dragFrom[0] + dx, dragFrom[1] + dy]; },
     onSize: function (w, end) { if (end) { clampPos(); changed(); return; } var g = Scene.garment(clothOpts()); S.printW = Math.round(Math.min(g.maxW, Math.max(5, w)) * 2) / 2; S.printAuto = false; }
   });
+  function sceneFile() { return isCloth() ? 'person/' + S.product + '_' + S.who + '_' + S.build : 'raum/' + S.room; }
   function clampWall() { var o = sceneOpts(current()), P = Scene.placeOnWall(Scene.room(S.room), o.wcm, o.hcm, S.wall), q = Scene.room(S.room).px; S.wall = [(P.x - P.x0) / q, (P.y - P.y0) / q]; }
   $('#zoomplus').onclick = function () { stage.zoom(1.5); }; $('#zoomminus').onclick = function () { stage.zoom(1 / 1.5); }; $('#zoomwert').onclick = function () { stage.reset(true); };
   var art = {};
@@ -388,7 +391,7 @@
   var raf = 0, wantFade = false; function redraw(fade) { wantFade = wantFade || fade; if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var f = wantFade; wantFade = false; paint(f); }); }
   function paint(fade) {
     if ($('#ansicht-studio').hidden || !shape()) return; var D = current(); if (!D || stage.playing()) return; var sz = R.view === 'szene', m = layout(D);
-    stage.show(sz ? sceneView(D) : motifView(D), { fade: fade !== false }).catch(function (e) { $('#bildunterschrift').textContent = e.message; }); $('#bildunterschrift').textContent = (own().length ? '' : 'Der lateinische Text ist ein Platzhalter. ') + (sz ? sceneText(D) : shape().name + ', gedruckt ' + de(m.w) + ' × ' + de(m.h) + ' cm.'); if (S.step === 5 && isCloth()) sizes(D);
+    stage.show(sz ? sceneView(D) : motifView(D), { fade: fade !== false }).then(function () { $('#bildflaeche').classList.remove('laedt'); }, function (e) { $('#bildflaeche').classList.remove('laedt'); $('#bildunterschrift').textContent = e.message; }); $('#bildunterschrift').textContent = (own().length ? '' : 'Der lateinische Text ist ein Platzhalter. ') + (sz ? sceneText(D) : shape().name + ', gedruckt ' + de(m.w) + ' × ' + de(m.h) + ' cm.'); if (S.step === 5 && isCloth()) sizes(D);
   }
   /* Größenvergleich: dieselbe Szene, nur mit anderer Kleidergröße */
   var sizeKey = '', sizeT; function sizes(D) {
@@ -449,5 +452,6 @@
   $('#entwurfloeschen').onclick = function () { try { localStorage.removeItem('silbenschnitt'); } catch (e) {} S = defaults(); R.res = R.live = null; R.sig = R.liveSig = ''; loadShape().then(function () { names2(); sync(); clearTimeout(saveT); }); $('#geloescht').textContent = 'Gelöscht.'; };
 
   histButtons(); buildStart(); route(); loadShape().then(function () { names2(); sync(); }).catch(function () {});
+  setTimeout(function () { Scene.load('img/' + sceneFile() + '.jpg').catch(function () {}); }, 1800);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

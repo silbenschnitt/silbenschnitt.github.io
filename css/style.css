@@ -372,3 +372,4 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
 .buehne[data-s="3"] #schnellform{display:none}.buehne[data-s="3"] .namensleiste{grid-template-columns:1fr}
 @media (max-width:1180px) and (min-width:861px){.namensleiste{grid-template-columns:200px minmax(0,1fr)}}
 @media (max-width:860px){.namensleiste{display:block;margin-top:5px;padding-top:0;border:0}#schnellform{display:none}#leistentext{font-size:.84rem}#leistennamen{flex-wrap:nowrap;overflow-x:auto;max-height:none;scrollbar-width:none;padding:3px 1px}.platzhalter #leistennamen{display:none}.buehne[data-s="1"] .namensleiste{display:none}}
+.bildflaeche.laedt::before{content:'Vorschau wird geladen …';position:absolute;font-weight:700;color:var(--grau)}.bildflaeche.laedt canvas{visibility:hidden}
