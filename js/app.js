@@ -100,6 +100,17 @@
   }
   function catList(c) { return c === 'familie' ? Promise.all([SHAPES.cat('familie'), SHAPES.cat('wort')]).then(function (a) { return a[0].concat(a[1]); }) : SHAPES.cat(c); }
 
+  /* Schreibmaschine im leeren Feld: zeigt, dass hier getippt wird */
+  var VOR = ['Mia', 'Oma Hilde', 'Moppelwolf', 'Westerwald', 'Papa', 'Neon Dackel'];
+  function vortippen(inp, vorsatz) {
+    if (inp._vor || vorsatz === null) return; var fest = inp.placeholder, n = 0, z = 0, weg = false; inp._vor = 1; if (Buehne.ruhig()) return;
+    (function tick() {
+      if (!inp.isConnected) return; if (inp.value || inp.closest('[hidden]')) { inp.placeholder = fest; setTimeout(tick, 700); return; } var w = VOR[n % VOR.length], w8;
+      if (!weg) { z++; w8 = 95 + Math.random() * 60; if (z >= w.length) { weg = true; w8 = 1500; } } else { z--; w8 = 38; if (z <= 0) { weg = false; n++; w8 = 260; } }
+      inp.placeholder = vorsatz + w.slice(0, z) + '|'; setTimeout(tick, w8);
+    })();
+  }
+
   /* ================= Startseite ================= */
   var demo = { shape: 'schallplatte', name: '', job: 0, D: null, spin: 0 }, demoShapes = ['schallplatte', 'gitarre', 'katze-1', 'herz', 'fussballer', 'buchoffen', 'dino-1', 'anker'], demoCam = null;
   function runDemo(ms, tippen) {
@@ -129,9 +140,9 @@
   function buildStart() {
     var pf = $('#probeformen'); SHAPES.start().then(function () {
       demoShapes.forEach(function (id) { var s = SHAPES.get(id), b = el('button', { type: 'button', 'aria-pressed': String(id === demo.shape), 'aria-label': s.gn || s.name, title: s.gn || s.name }, icon(s)); b.onclick = function () { demo.shape = id; $$('button', pf).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); runDemo(); }; pf.appendChild(b); });
-      $('#miniformen').innerHTML = ['schallplatte', 'pokal', 'elefant-1', 'koffer'].map(function (i) { return icon(SHAPES.get(i)); }).join(''); runDemo(1300);
+      (window.Startfilm ? Startfilm.bald : Promise.resolve()).then(function () { runDemo(1300); });
     }).catch(function (e) { console.warn(e); });
-    var t; $('#probename').addEventListener('input', function () { demo.name = this.value; clearTimeout(t); t = setTimeout(function () { runDemo(demo.name.trim() ? 320 : 900, true); }, 60); });
+    vortippen($('#probename'), 'Zum Beispiel '); var t; $('#probename').addEventListener('input', function () { demo.name = this.value; clearTimeout(t); t = setTimeout(function () { runDemo(demo.name.trim() ? 320 : 900, true); }, 60); });
     $('#probe').addEventListener('submit', function (e) { e.preventDefault(); var nm = $('#probename').value.trim(); resetForm(); pickShape(demo.shape).then(function () { if (nm) addWords([{ t: nm, p: own().length ? 3 : 1 }]); openStudio(1); }); });
     // Laufband
     var spur = $('#bandspur'), ex = Ideen.examples;
@@ -143,7 +154,7 @@
     ['touchstart', 'wheel', 'touchmove'].forEach(function (n) { spur.addEventListener(n, function () { hold = performance.now() + 2500; }, { passive: true }); }); spur.addEventListener('focusin', function () { if (spur.matches(':focus-visible') || $(':focus-visible', spur)) hold = Infinity; }); spur.addEventListener('focusout', function () { hold = 0; });
     (function run(now) { var half = spur.scrollWidth / 2, dt = Math.min(60, now - last || 0); last = now; if (!stop && now > hold && !$('#ansicht-start').hidden) { if (Math.abs(pos - spur.scrollLeft) > 3) pos = spur.scrollLeft; pos += dt * 0.045; if (pos >= half) pos -= half; spur.scrollLeft = pos; } else pos = spur.scrollLeft; requestAnimationFrame(run); })(performance.now());
     // Kleinteile
-    $('#formenzahl').textContent = SHAPES.list.length; $('#miniprodukte').innerHTML = PRODUCTS.map(function (p) { return '<svg viewBox="0 0 48 48">' + p.icon + '</svg>'; }).join('');
+anleitung();
     // Beispiele: Namen, Motiv und fertiger Druck nebeneinander
     var NOTIZ = { platte: 'Alle Titel sind gleich groß und stehen auf der Rille. Die Lieder sind ausgedacht.', loewe: 'Jeder Name hat seine eigene Farbe. Kleine Wiederholungen füllen die Lücken.', dino: 'Der Name des Kindes steht groß zwischen den Dinosauriern.', koffer: 'Reiseziele, von Neuseeland bis zum Westerwald.', buch: 'Goethe, Kafka und Austen sind auf groß gestellt.', rennwagen: 'An den Reifen laufen die Namen im Kreis. Die Fahrer sind ausgedacht.' }, KURZ = { platte: 'Schallplatte', loewe: 'Löwe', dino: 'Dinosaurier', koffer: 'Koffer', buch: 'Buch', rennwagen: 'Rennwagen' }, br = $('#beispielreiter');
     function zeige(id, btn) {
@@ -156,6 +167,17 @@
     var mkk = $('#menuekategorien'); SHAPES.cats.forEach(function (c) { var n = SHAPES.list.filter(function (s) { return s.cat === c[0]; }).length, b = el('button', { type: 'button' }, esc(c[1]) + '<small>' + n + ' Formen</small>'); b.onclick = function () { closeMenu(); go('motive'); tabs($('#motivreiter'), c[0], showCat); showCat(c[0]); }; mkk.appendChild(b); });
     $('#produktliste').innerHTML = PRODUCTS.map(function (p, i) { return '<details' + (i ? '' : ' open') + '><summary>' + p.name + '<span>' + p.kurz + '</span></summary><div class="produktinhalt"><img src="img/band/' + p.img + '.jpg" alt="Beispiel: ' + p.name + '" loading="lazy" width="800" height="900"><div>' + p.text.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '<p><button type="button" class="knopf hell" data-produkt="' + p.id + '">' + p.name + ' gestalten</button></p></div></div></details>'; }).join('');
     $$('[data-produkt]').forEach(function (b) { b.onclick = function () { set('product', b.dataset.produkt); openStudio(1); }; });
+  }
+  /* ---------- Anleitung: Film und Bilder ---------- */
+  var BILDER = [['Produkt antippen', 'Worauf willst Du drucken?', 'Hand tippt auf die Kachel Poster'], ['Form antippen', SHAPES.list.length + ' Umrisse oder Dein eigenes Foto.', 'Hand tippt auf den Elefanten'], ['Namen eintippen', 'Tipp ins blaue Feld und schreib los. Mindestens drei Namen.', 'Hand tippt in das Namensfeld, darunter drei Namen mit Farbe und Größe'], ['Aussehen wählen', 'Farbwelt antippen, dann auf „Generieren“.', 'Hand tippt auf eine Farbwelt'], ['Datei speichern', 'PNG für den Druck, SVG zum Weiterbearbeiten.', 'Hand tippt auf PNG speichern'], ['Drucken lassen', 'Lade die Datei bei Deiner Druckerei hoch.', 'Fertiges Poster an der Wand']];
+  function anleitung() {
+    $$('[data-bilder]').forEach(function (o) { o.innerHTML = BILDER.map(function (b, i) { return '<li data-nr="' + (i + 1) + '"><img src="img/anleitung/' + (i + 1) + '.webp" alt="' + esc(b[2]) + '" loading="lazy" width="760" height="760"><h4>' + (i < 5 ? '<b>' + (i + 1) + '</b>' : '<b class="ok" aria-hidden="true">✓</b>') + '<span>' + b[0] + '</span></h4><p>' + b[1] + '</p></li>'; }).join(''); });
+    $$('[data-film]').forEach(function (k) {
+      var art = matchMedia('(max-width:700px)').matches ? 'hoch' : 'quer'; k.classList.add(art); k.innerHTML = '<video playsinline preload="none" poster="video/anleitung-' + art + '.webp" aria-label="Film: Silbenschnitt in fünf Schritten"></video><button type="button" class="filmstart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Film abspielen</span></button>'; var v = $('video', k), b = $('button', k);
+      b.onclick = function () { if (!v.src) v.src = 'video/anleitung-' + art + '.mp4'; b.hidden = true; v.controls = true; $$('video').forEach(function (o) { if (o !== v) o.pause(); }); var p = v.play(); if (p) p.catch(function () { b.hidden = false; }); }; v.addEventListener('ended', function () { v.controls = false; b.hidden = false; $('span', b).textContent = 'Noch einmal'; v.load(); });
+    });
+    var d = $('#anleitung'); $$('[data-anleitung]').forEach(function (b) { b.onclick = function () { $$('[data-nr]', d).forEach(function (l) { l.classList.toggle('hier', !$('#ansicht-studio').hidden && +l.dataset.nr === S.step); }); d.showModal(); $('.ainhalt', d).scrollTop = 0; $('#at').focus(); }; }); $('#anleitungzu').onclick = function () { d.close(); }; d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { $('video', d).pause(); });
+    $('#filmnochmal').onclick = function () { go('start'); window.scrollTo({ top: 0, behavior: 'instant' }); if (window.Startfilm) Startfilm.spiel(true); };
   }
   function resetForm() { S.grow = 0; S.stretch = 1; S.tilt = 0; S.flip = false; }
   function pickShape(id) { S.shape = id; S.custom = null; S.fotoInForm = false; var s = SHAPES.get(id); if (s.wort) { S.wt = s.wort.t; S.wf = s.wort.f; S.wb = s.wort.b; } return loadShape().then(function (s) { if (s.disc) S.variant = 'rille'; else if (s.wort) { S.variant = 'kontur'; S.va = 1; } else if (S.variant === 'rille' || S.va) { S.variant = 'klar'; S.va = 0; } suitProduct(); autoPrint(); return s; }); }
@@ -193,13 +215,13 @@
     if (n > 3 && own().length < MIN) { n = 3; tipNames('Es fehlen noch Namen. Trag mindestens ' + MIN + ' ein, dann geht es weiter.'); if (location.hash !== '#studio-3') history.replaceState(null, '', '#studio-3'); setTimeout(function () { var r = $$('#namenliste input[type=text]').filter(function (i) { return !i.value.trim(); })[0]; if (r) r.focus(); }, 30); }
     var was = S.step, moved = was !== n; S.step = n; $$('.schritt').forEach(function (s) { var on = +s.dataset.s === n; if (on && s.hidden && !Buehne.ruhig()) { s.classList.remove('rein', 'raus'); void s.offsetWidth; s.classList.add(n >= was ? 'rein' : 'raus'); } s.hidden = !on; });
     $$('#schrittleiste button').forEach(function (b, i) { b.classList.toggle('fertig', i + 1 < n); if (i + 1 === n) { b.setAttribute('aria-current', 'step'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current'); });
-    $('#buehne').dataset.s = n; $('#weiter').textContent = n < 4 ? SHORT[n + 1] : n === 4 ? 'Generieren' : 'Zur Druckdatei'; $('#weiter').className = 'knopf ' + (n === 4 ? 'gelb' : 'dunkel');
+    $('#buehne').dataset.s = n; weiterText(); if (n !== 3) $('#weiter').textContent = n < 4 ? SHORT[n + 1] : n === 4 ? 'Generieren' : 'Zur Druckdatei'; $('#weiter').className = 'knopf ' + (n === 4 ? 'gelb' : 'dunkel');
     if (moved || !step.init) R.view = n === 1 || n === 5 ? 'szene' : 'motiv'; step.init = 1; if (n === 2) shapeUi(); if (n === 3) names2(); if (n === 4) loadPreviewFonts();
     sync(); save(); if (moved || n > 1) window.scrollTo(0, 0); if (moved) { var h = $('#t' + n); h && h.focus({ preventScroll: true }); }
     if (n === 5) { if (!R.res || R.sig !== sigOf()) generate(); else { redraw(); thumbs(); } } else ensureLive();
   }
-  STEPS.forEach(function (t, i) { var li = el('li'), b = el('button', { type: 'button' }, (i + 1) + '. ' + t); b.onclick = function () { go('studio-' + (i + 1)); }; li.appendChild(b); $('#schrittleiste').appendChild(li); });
-  $('#weiter').onclick = function () { if (S.step === 5) $('#laden').scrollIntoView({ behavior: Buehne.ruhig() ? 'auto' : 'smooth' }); else if (S.step === 3 && own().length < MIN) step(4); else go('studio-' + (S.step + 1)); };
+  STEPS.forEach(function (t, i) { var li = el('li'), b = el('button', { type: 'button' }, '<span class="schrittnr">' + (i + 1) + '. </span>' + t); b.onclick = function () { go('studio-' + (i + 1)); }; li.appendChild(b); $('#schrittleiste').appendChild(li); });
+  $('#weiter').onclick = function () { if (S.step === 3 && own().length < MIN) { var leer = $('#namenliste li.dran input[type=text]'); if (leer) { leer.focus(); return; } } if (S.step === 5) $('#laden').scrollIntoView({ behavior: Buehne.ruhig() ? 'auto' : 'smooth' }); else if (S.step === 3 && own().length < MIN) step(4); else go('studio-' + (S.step + 1)); };
   $('#zurueck').onclick = function () { go(S.step === 1 ? 'start' : 'studio-' + (S.step - 1)); };
 
   /* ---------- 2 Form ---------- */
@@ -272,14 +294,20 @@
     pad3(); var ul = $('#namenliste'); ul.innerHTML = ''; S.words.forEach(function (w) { ul.appendChild(row(w)); }); count();
   }
   function row(w) {
-    var i = S.words.indexOf(w), li = el('li', { 'data-p': w.p }), c = el('input', { type: 'color', value: w.c, 'aria-label': 'Farbe für Name ' + (i + 1) }), cl = el('label', { class: 'namensfarbe' }), inp = el('input', { type: 'text', maxlength: 60, autocomplete: 'off', enterkeyhint: 'next', 'aria-label': 'Name ' + (i + 1), placeholder: ['Erster Name', 'Zweiter Name', 'Dritter Name'][i] || 'Noch ein Name' }), g = el('div', { class: 'stufen', role: 'group', 'aria-label': 'Größe von Name ' + (i + 1) }), x = el('button', { type: 'button', class: 'weg', 'aria-label': 'Name ' + (i + 1) + ' entfernen' }); inp.value = w.t; cl.style.setProperty('--f', w.c); cl.appendChild(c); if (!w.t) li.classList.add('leer');
+    var i = S.words.indexOf(w), li = el('li', { 'data-p': w.p }), c = el('input', { type: 'color', value: w.c, 'aria-label': 'Farbe für Name ' + (i + 1) }), cl = el('label', { class: 'namensfarbe' }), inp = el('input', { type: 'text', maxlength: 60, autocomplete: 'off', enterkeyhint: 'next', 'aria-label': 'Name ' + (i + 1), placeholder: ['Ersten Namen eintippen', 'Zweiten Namen eintippen', 'Dritten Namen eintippen'][i] || 'Noch einen Namen eintippen' }), nr = el('span', { class: 'nr', 'aria-hidden': 'true' }, String(i + 1)), g = el('div', { class: 'stufen', role: 'group', 'aria-label': 'Größe von Name ' + (i + 1) }), x = el('button', { type: 'button', class: 'weg', 'aria-label': 'Name ' + (i + 1) + ' entfernen' }); inp.value = w.t; cl.style.setProperty('--f', w.c); cl.appendChild(c); if (!w.t) li.classList.add('leer');
     c.addEventListener('input', function (e) { e.stopPropagation(); w.c = c.value; w.f = 1; cl.style.setProperty('--f', c.value); delete w.neu; S.look = ''; follow(w); changed(false); });
     inp.addEventListener('input', function () { var was = !!w.t.trim(); w.t = inp.value; li.classList.toggle('leer', !w.t.trim()); if (w.t.trim()) delete w.neu; tipNames.fix = false; if (!was && w.t.trim() && w === S.words[S.words.length - 1] && S.words.length < MAXW) { var b = blank(); S.words.push(b); var n = row(b); n.classList.add('neu'); ul().appendChild(n); } count(); leiste(); tippen(); });
     inp.addEventListener('paste', function (e) { var t = (e.clipboardData || window.clipboardData).getData('text'); if (/[\n\r;\t]|,.*,/.test(t)) { e.preventDefault(); addWords(parse(t, 3)); } });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(w); } else if (e.key === 'Backspace' && !inp.value && S.words.length > MIN) { var q = S.words[S.words.indexOf(w) - 1]; if (q) { e.preventDefault(); drop(w); var p = rowOf(q); p && $('input[type=text]', p).focus(); } } });
     [[1, 'groß'], [2, 'mittel'], [3, 'klein']].forEach(function (q) { var b = el('button', { type: 'button', 'aria-pressed': String(w.p === q[0]), 'aria-label': q[1], title: q[1] }, 'A'); b.onclick = function () { w.p = q[0]; if (!w.f) { w.c = c.value = S['t' + w.p]; cl.style.setProperty('--f', w.c); } $$('button', g).forEach(function (o, i) { o.setAttribute('aria-pressed', String(i + 1 === q[0])); }); li.dataset.p = q[0]; count(); changed(true); }; g.appendChild(b); });
-    x.onclick = function () { drop(w); }; li.appendChild(cl); li.appendChild(inp); li.appendChild(g); li.appendChild(x); return li;
+    x.onclick = function () { drop(w); }; li.appendChild(nr); li.appendChild(cl); li.appendChild(inp); li.appendChild(g); li.appendChild(x); return li;
   }
+  /* Handy: beim Tippen bleiben nur Vorschau und Feld auf dem Schirm */
+  var schmal = matchMedia('(max-width:860px) and (pointer:coarse)'), tippEnde;
+  function tippAnsicht(an) { document.documentElement.classList.toggle('tippt', an); }
+  function zeileZeigen(li) { var b = $('#buehne').getBoundingClientRect().bottom, r = li.getBoundingClientRect(); window.scrollBy({ top: r.top - b - 14, behavior: 'instant' }); }
+  $('#namenliste').addEventListener('focusin', function (e) { if (!schmal.matches || e.target.type !== 'text') return; clearTimeout(tippEnde); var li = e.target.closest('li'); tippAnsicht(true); setTimeout(function () { zeileZeigen(li); }, 60); setTimeout(function () { if (document.activeElement === e.target) zeileZeigen(li); }, 420); });
+  $('#namenliste').addEventListener('focusout', function () { clearTimeout(tippEnde); tippEnde = setTimeout(function () { var a = document.activeElement; if (!a || !a.closest || !a.closest('#namenliste') || a.type !== 'text') tippAnsicht(false); }, 160); });
   /* beim Tippen sofort zeigen, was geschrieben wird */
   function tippen() { clearTimeout(tippen.t); tippen.t = setTimeout(function () { tippen.an = true; changed(true); tippen.an = false; }, 50); }
   function ul() { return $('#namenliste'); }
@@ -290,9 +318,15 @@
   function drop(w) { S.words.splice(S.words.indexOf(w), 1); names2(); changed(true); }
   $('#namemehr').onclick = function () { var e = S.words.filter(function (w) { return !w.t.trim(); })[0], li; if (!e) { e = blank(); S.words.push(e); ul().appendChild(row(e)); } li = rowOf(e); li.classList.remove('neu'); void li.offsetWidth; li.classList.add('neu'); $('input[type=text]', li).focus(); li.scrollIntoView({ block: 'center', behavior: Buehne.ruhig() ? 'auto' : 'smooth' }); };
   function count() {
-    var l = own(), a = l.length, n = [0, 0, 0, 0]; l.forEach(function (w) { n[w.p]++; }); $('#namenzahl').textContent = a < MIN ? (a ? a + ' von mindestens ' + MIN + ' Namen eingetragen' : 'Noch keine Namen eingetragen') : a + ' Namen eingetragen. Du kannst jederzeit weitere ergänzen.'; $('#fuellbalken i').style.width = Math.min(100, a / 15 * 100) + '%'; $('#fuellbalken').classList.toggle('genug', a >= MIN); $('#namenleeren').hidden = !a; $('#beispielhinweis').hidden = !!a; $('#weiter').classList.toggle('wartet', S.step === 3 && a < MIN);
+    var l = own(), a = l.length, n = [0, 0, 0, 0]; l.forEach(function (w) { n[w.p]++; }); $('#namenzahl').textContent = a < MIN ? (a ? a + ' von mindestens ' + MIN + ' Namen eingetragen' : 'Noch keine Namen eingetragen') : a + ' Namen eingetragen. Du kannst jederzeit weitere ergänzen.'; $('#fuellbalken i').style.width = Math.min(100, a / 15 * 100) + '%'; $('#fuellbalken').classList.toggle('genug', a >= MIN); $('#namenleeren').hidden = !a; $('#beispielhinweis').hidden = !!a; $('#namenkopfzeile').hidden = !a; dran(); $('#weiter').classList.toggle('wartet', S.step === 3 && a < MIN);
     if (tipNames.fix && a < MIN) return; tipNames.fix = false; var t = ''; { if (a >= MIN && a < 12) t = 'Bei wenigen Namen wiederholt Silbenschnitt sie, bis die Form voll ist. Ab etwa 15 wird es abwechslungsreich.'; else if (n[1] > 7 && n[1] > a * 0.4) t = 'Viele Namen sind groß. Am besten wirkt es, wenn nur drei bis fünf herausstechen.'; else if (a > 4 && !n[1]) t = 'Stell zwei oder drei Lieblinge auf groß, dann bekommt das Motiv einen Blickfang.'; else if (a > 70) t = 'Bei mehr als 70 Namen werden die kleinen sehr klein. Wähle dafür ein großes Format.'; } $('#namentipp').textContent = t;
   }
+  /* die nächste leere Zeile hervorheben und dort Beispiele vortippen */
+  function dran() {
+    var li = $$('#namenliste li'), d = null; li.forEach(function (l) { var i = $('input[type=text]', l), e = !i.value.trim(); if (e && !d) d = l; l.classList.toggle('dran', l === d); $('.nr', l).textContent = li.indexOf(l) + 1; });
+    if (d) vortippen($('input[type=text]', d), own().length ? null : 'Zum Beispiel '); weiterText();
+  }
+  function weiterText() { if (S.step !== 3) return; var f = MIN - own().length; $('#weiter').textContent = f > 0 ? (f === MIN ? 'Tipp ' + MIN + ' Namen ein' : f === 1 ? 'Noch 1 Name fehlt' : 'Noch ' + f + ' Namen fehlen') : SHORT[4]; }
   function spread(how) { var l = S.words, pal = how === 'bunt' ? palette() : null; S.bunt = how === 'bunt'; l.forEach(function (w, i) { w.c = how === 'stufe' ? S['t' + w.p] : how === 'eine' ? (l[0].c || S.t1) : pal[i % pal.length]; if (how === 'stufe') delete w.f; else w.f = 1; }); }
   $$('[data-verteilen]').forEach(function (b) { b.onclick = function () { spread(b.dataset.verteilen); names2(); changed(false); }; });
   $('#listeknopf').onclick = function () { var l = parse($('#listenfeld').value, 3); if (l.length) { addWords(l); $('#listenfeld').value = ''; this.closest('details').open = false; } };
@@ -305,8 +339,8 @@
   var schnell = null, leisteKey = '';
   function leiste() {
     var l = own(), eigen = l.length > 0, W = eigen ? l : words(), D = current(), fehlt = {}; if (eigen && D && (R.sig === sigOf() || R.liveSig === sigOf())) D.used.forEach(function (n) { fehlt[n] = 1; });
-    var key = JSON.stringify([eigen, W.map(function (w) { return [w.t, w.p, w.c]; }), Object.keys(fehlt)]); if (key === leisteKey) return; leisteKey = key; $('#namensleiste').classList.toggle('platzhalter', !eigen);
-    $('#leistentext').textContent = eigen ? (l.length === 1 ? 'Dein Name im Motiv' : 'Deine ' + l.length + ' Namen im Motiv') : 'Platzhalter, bis Du einen Namen eintippst'; var box = $('#leistennamen'); box.innerHTML = ''; if (!eigen) W = W.slice(0, 14).concat([{ t: '…' }]);
+    var key = JSON.stringify([eigen, S.step === 3, W.map(function (w) { return [w.t, w.p, w.c]; }), Object.keys(fehlt)]); if (key === leisteKey) return; leisteKey = key; $('#namensleiste').classList.toggle('platzhalter', !eigen);
+    $('#leistentext').textContent = eigen ? (l.length === 1 ? 'Dein Name im Motiv' : 'Deine ' + l.length + ' Namen im Motiv') : S.step === 3 ? 'Noch Platzhaltertext. Tipp Deine Namen in die Felder.' : 'Noch Platzhaltertext. Tipp hier Deine Namen ein.'; var box = $('#leistennamen'); box.innerHTML = ''; if (!eigen) W = W.slice(0, 14).concat([{ t: '…' }]);
     W.forEach(function (w) { var li = el('li'), t = '<i style="background:' + esc(w.c || S.t1) + '"></i>' + esc(w.t.trim()); if (eigen) { var b = el('button', { type: 'button', 'data-p': w.p, class: fehlt[w.t.trim().replace(/\s+/g, ' ')] ? 'fehlt' : undefined, title: 'Bearbeiten' }, t); b.onclick = function () { var i = S.words.indexOf(w); if (S.step !== 3) go('studio-3'); setTimeout(function () { var r = $$('#namenliste li')[i]; if (r) { r.scrollIntoView({ block: 'center' }); $('input[type=text]', r).focus(); } }, S.step === 3 ? 0 : 120); }; li.appendChild(b); } else li.innerHTML = '<span>' + t + '</span>'; box.appendChild(li); });
   }
   $('#schnellname').addEventListener('input', function () { // tippt direkt ins Motiv
@@ -451,7 +485,7 @@
     var mp = P.W * P.H / 1e6; if (mp > 160) ex += ' Die Datei ist sehr groß, das Speichern dauert auf dem Handy eine Weile.'; a.className = 'ampel ' + c; a.innerHTML = '<b>' + t[0] + '</b>' + t[1] + '<br>Datei: ' + de(P.w) + ' × ' + de(P.h) + ' cm, ' + de(P.W, 0) + ' × ' + de(P.H, 0) + ' Pixel.' + ex;
   }
   $('#dpiwahl').addEventListener('change', function () { this._own = this.value === 'eigen'; if (!this._own) S.dpi = +this.value; sync(); save(); });
-  function fname(x) { var s = shape(), n = (s.name || 'motiv').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'motiv'; return 'silbenschnitt-' + n + '-' + S.variant + x; }
+  function fname(x) { var s = shape(), n = ((s.gn && s.gn !== s.name ? s.gn + ' ' : '') + (s.name || 'motiv')).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'motiv'; return 'silbenschnitt-' + n + '-' + S.variant + x; }
   function msg(t, bad) { var m = $('#ladenmeldung'); m.className = 'meldung' + (bad ? ' fehler' : ''); m.textContent = t; }
   function savePNG(kind) {
     var P = plan(kind), st = style(), bar = $('#fortschritt'), btn = $('#speichern'), wm = $('#weissmaske'), bg = kind === 'pngbg', opaque = bg && !(P && P.panel && S.oRund); if (!P) return Promise.resolve(); if (P.W > 32000 || P.H > 32000 || P.W * P.H > 6e8) { msg('Das ist zu groß für eine einzelne Datei. Nimm weniger dpi oder ein kleineres Format.', true); return Promise.resolve(); }

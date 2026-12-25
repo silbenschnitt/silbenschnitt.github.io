@@ -34,6 +34,8 @@ und `http://localhost:8000` öffnen.
 | `js/scene.js` | Räume und Personen im Maßstab, Größentabellen |
 | `js/export.js` | PNG in beliebiger Größe mit dpi-Angabe |
 | `js/app.js` | Bedienung |
+| `js/startfilm.js` | Startfilm beim Öffnen, speichert nichts und lässt sich überspringen |
+| `video/`, `img/anleitung/` | Film und Bilder der Anleitung (hoch für Handys, quer für Bildschirme) |
 | `sw.js`, `manifest.webmanifest` | Installation als App und Start ohne Netz |
 
 ## Regeln für die Anordnung

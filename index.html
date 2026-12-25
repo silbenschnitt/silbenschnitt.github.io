@@ -12,16 +12,20 @@
 <meta property="og:image" content="img/band/gitarre.jpg">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-192.png">
+<script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
+<div id="startfilm"></div>
+<script src="js/startfilm.js?v=8"></script>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>Du hast die Seite direkt als Datei geöffnet. Der Generator läuft nur über eine Internetadresse, zum Beispiel über GitHub Pages. Wie das geht, steht in der Datei README.md.</div>
 
 <header class="kopf">
   <a class="marke" href="#start" aria-label="Silbenschnitt, zur Startseite"><span class="schnitt" style="--c:47.3%" data-t="Silbenschnitt" aria-hidden="true"></span></a>
+  <button type="button" class="knopf hilfeknopf" data-anleitung><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Anleitung</button>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menue"><span></span><span></span><span class="sr">Menü</span></button>
   <nav id="menue" class="menue" aria-label="Hauptmenü">
     <details class="klappe" id="ideenmenue"><summary>Motive</summary><div class="klappinhalt" id="menuekategorien"></div></details>
@@ -40,7 +44,7 @@
       <h1><span class="schnitt gross" style="--c:62.4%" data-t="Aus Namen" aria-hidden="true"></span><span class="schnitt gross" style="--c:43.3%" data-t="wird eine Form" aria-hidden="true"></span><span class="sr">Aus Namen wird eine Form</span></h1>
       <p class="vorspann">Schreib auf, was Du liebst: Bands, Reiseziele, Filme, Deine Familie. Silbenschnitt setzt die Namen dicht an dicht in einen Umriss. Du druckst das Ergebnis auf Poster, Acrylglas, Metall oder Shirt.</p>
       <form class="probe" id="probe">
-        <label for="probename">Probier es gleich hier: Tipp einen Namen ein</label>
+        <label for="probename">Tipp hier einen Namen ein</label>
         <div class="probezeile"><input id="probename" type="text" maxlength="22" autocomplete="off" placeholder="zum Beispiel Moppelwolf"><button class="knopf dunkel" type="submit">Damit gestalten</button></div>
         <div class="probeformen" id="probeformen" role="group" aria-label="Form für die Probe"></div>
       </form>
@@ -56,12 +60,12 @@
 
   <section class="ablauf" id="so-gehts">
     <h2>So geht’s</h2>
-    <ol class="schritte">
-      <li><h3>Produkt wählen</h3><p>Poster, Leinwand, Acrylglas, Metall, T-Shirt, Pullover oder Hoodie. Dazu Größe, Raum oder Person, damit der Maßstab stimmt.</p><div class="mini mini-produkte" id="miniprodukte" aria-hidden="true"></div></li>
-      <li><h3>Form aussuchen</h3><p>Du wählst aus <span id="formenzahl">286</span> Umrissen, jedes Tier gibt es in vier Ansichten. Oder Du lädst ein eigenes Foto hoch, und Silbenschnitt zeichnet den Umriss nach.</p><div class="mini mini-formen" id="miniformen" aria-hidden="true"></div></li>
-      <li><h3>Namen eintragen</h3><p>Du siehst jeden Buchstaben sofort im Motiv. Für jeden Namen bestimmst Du Größe und Farbe.</p><div class="mini mini-stufen" aria-hidden="true"><b style="color:#c8321f">Moppelwolf</b><i>Neon Dackel</i><span style="color:#2a3cff">Basalt Betty</span></div></li>
-      <li><h3>Gestalten und laden</h3><p>Schrift, Farben, Kontur und Hintergrund. Danach lädst Du die fertige Druckdatei herunter.</p><div class="mini mini-datei" aria-hidden="true"><span>PNG</span><span>300 dpi</span><span>transparent</span></div></li>
-    </ol>
+    <div class="filmkasten">
+      <div class="filmbild" data-film></div>
+      <div class="filmtext"><h3>Der Film dazu</h3><p>In 45 Sekunden vom ersten Namen bis zur Druckdatei. Der Film läuft auch ohne Ton.</p><a class="knopf gelb" href="#studio-1">Gleich selbst gestalten</a></div>
+    </div>
+    <h3 class="folgetitel">Schritt für Schritt in Bildern</h3>
+    <ol class="bilderfolge" data-bilder></ol>
 
     <div class="werkbank" id="beispiele">
       <div class="werkkopf"><h2>Aus diesen Namen wird dieses Bild</h2><div class="reiter" id="beispielreiter" role="tablist" aria-label="Beispiele"></div></div>
@@ -191,12 +195,12 @@
       </section>
 
       <section class="schritt" data-s="3" aria-labelledby="t3" hidden>
-        <h2 id="t3" tabindex="-1">Welche Namen gehören hinein?</h2>
-        <p>Trag mindestens drei Namen ein. Ab etwa 15 wird es schön dicht.</p>
-        <div class="beispielhinweis" id="beispielhinweis"><p>Der lateinische Text in der Vorschau ist nur ein Platzhalter. Sobald Du tippst, siehst Du dort Dein eigenes Wort.</p></div>
-        <div class="namenkopfzeile" aria-hidden="true"><span>Farbe</span><span>Name</span><span>Größe</span></div>
+        <h2 id="t3" tabindex="-1">Tipp hier Deine Namen ein</h2>
+        <p>Mindestens drei. Ab etwa 15 wird es schön dicht.</p>
+        <div class="namenkopfzeile" id="namenkopfzeile" aria-hidden="true"><span>Farbe</span><span>Name</span><span>Größe</span></div>
         <ol class="namenliste" id="namenliste"></ol>
         <button type="button" class="mehrknopf" id="namemehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Weiteren Namen hinzufügen</span></button>
+        <p class="beispielhinweis" id="beispielhinweis">Der lateinische Text in der Vorschau verschwindet, sobald Du tippst.</p>
         <div class="fuellstand"><div class="fuellbalken" id="fuellbalken"><i></i></div><p id="namenzahl" role="status"></p></div>
         <p class="tipp" id="namentipp"></p>
         <details class="fach"><summary>Farben auf die Namen verteilen</summary><p>Jeder Name behält seine eigene Farbe, bis Du sie hier neu verteilst.</p><div class="zeile"><button type="button" class="knopf hell" data-verteilen="stufe">Nach Größe</button><button type="button" class="knopf hell" data-verteilen="bunt">Bunt gemischt</button><button type="button" class="knopf hell" data-verteilen="eine">Alle in der ersten Farbe</button></div></details>
@@ -296,7 +300,7 @@
       <div class="bildflaeche laedt" id="bildflaeche" tabindex="0" role="group" aria-label="Vorschau. Plus und Minus zoomen, Null zeigt alles."><canvas id="bild" role="img" aria-label="Vorschau Deines Motivs"></canvas><canvas id="griff" aria-hidden="true"></canvas><div class="warten" id="warten" hidden><canvas id="wartebild" aria-hidden="true"></canvas><p id="wartetext">Namen werden angeordnet …</p></div></div>
       <p class="bildunterschrift" id="bildunterschrift"></p>
       <div class="namensleiste" id="namensleiste">
-        <form id="schnellform"><label class="sr" for="schnellname">Name hinzufügen</label><input type="text" id="schnellname" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Name eintippen"><button type="submit" class="knopf blau" aria-label="Namen hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></form>
+        <form id="schnellform"><label class="sr" for="schnellname">Name hinzufügen</label><input type="text" id="schnellname" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Namen hier eintippen"><button type="submit" class="knopf blau" aria-label="Namen hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></form>
         <p id="leistentext"></p>
         <ul id="leistennamen" aria-label="Deine Namen im Motiv"></ul>
       </div>
@@ -305,6 +309,10 @@
   <div class="fussleiste"><button type="button" class="knopf hell" id="zurueck">Zurück</button><button type="button" class="knopf dunkel" id="weiter">Weiter</button></div>
 </div>
 
+<dialog id="anleitung" class="anleitung" aria-labelledby="at">
+  <div class="akopf"><h2 id="at" tabindex="-1">Anleitung</h2><button type="button" class="knopf hell" id="anleitungzu">Schließen</button></div>
+  <div class="ainhalt"><div class="filmbild" data-film></div><h3 class="folgetitel">Schritt für Schritt in Bildern</h3><ol class="bilderfolge" data-bilder></ol></div>
+</dialog>
 <dialog id="rechte" class="rechte" aria-labelledby="rt">
   <form method="dialog" id="rechteform" novalidate>
     <h2 id="rt" tabindex="-1">Darfst Du das Bild verwenden?</h2>
@@ -367,21 +375,21 @@
 </div>
 </main>
 
-<footer class="fuss"><p>Räume und Personen in den Szenen sind mit KI erzeugt.</p><nav aria-label="Rechtliches"><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
+<footer class="fuss"><p>Räume und Personen in den Szenen sind mit KI erzeugt.</p><nav aria-label="Rechtliches"><button type="button" class="linkknopf" id="filmnochmal">Startfilm ansehen</button><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=7"></script>
-<script src="js/vendor/fflate.js?v=7"></script>
-<script src="js/formen.js?v=7"></script>
-<script src="js/shapes.js?v=7"></script>
-<script src="js/kontur.js?v=7"></script>
-<script src="js/schriftzug.js?v=7"></script>
-<script src="js/motif.js?v=7"></script>
-<script src="js/export.js?v=7"></script>
-<script src="js/scene.js?v=7"></script>
-<script src="js/core.js?v=7"></script>
-<script src="js/ideen.js?v=7"></script>
-<script src="js/eigen.js?v=7"></script>
-<script src="js/buehne.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/vendor/opentype.min.js?v=8"></script>
+<script src="js/vendor/fflate.js?v=8"></script>
+<script src="js/formen.js?v=8"></script>
+<script src="js/shapes.js?v=8"></script>
+<script src="js/kontur.js?v=8"></script>
+<script src="js/schriftzug.js?v=8"></script>
+<script src="js/motif.js?v=8"></script>
+<script src="js/export.js?v=8"></script>
+<script src="js/scene.js?v=8"></script>
+<script src="js/core.js?v=8"></script>
+<script src="js/ideen.js?v=8"></script>
+<script src="js/eigen.js?v=8"></script>
+<script src="js/buehne.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

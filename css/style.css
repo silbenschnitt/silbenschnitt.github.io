@@ -273,7 +273,6 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
 .namenkopfzeile{display:grid;grid-template-columns:46px 1fr auto 44px;gap:8px;color:var(--grau);font-size:.92rem;margin-top:18px;padding-bottom:4px}.namenkopfzeile span:nth-child(3){width:120px;text-align:center}
 .namenliste{counter-reset:none}.namenliste li{display:grid;grid-template-columns:46px 1fr auto 44px;gap:8px;min-height:58px;align-items:center;border-top:1px solid var(--linie)}
 .namenliste li input[type=text]{border:1.5px solid #b9b5c4;background:#fff;padding:8px 12px;min-height:46px;border-radius:var(--kante);width:100%;min-width:0}.namenliste li input[type=text]:hover{background:#fff;border-color:var(--tinte)}.namenliste li input[type=text]:focus{border-color:var(--kobalt);outline:2px solid var(--kobalt);outline-offset:0}
-.namenliste li.leer input[type=text]{border-style:dashed;border-color:#8b8797;font:400 1rem Figtree}.namenliste li.leer input::placeholder{color:#6d6979;opacity:1}
 .namenliste li[data-p="2"] input[type=text]{font-weight:700;font-size:1.08rem}.namenliste li[data-p="1"]:not(.leer) input[type=text]{font:400 1.15rem/1.2 Dela}
 .namenliste li.neu{animation:neu .42s cubic-bezier(.2,1.3,.4,1)}@keyframes neu{from{opacity:0;transform:translateY(-14px) scale(.98);background:#e9ebff}}
 .namensfarbe{position:relative;width:42px;height:42px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1.5px rgba(27,26,31,.35),0 0 0 3px #fff,0 0 0 4.5px #b9b5c4;cursor:pointer;margin-left:2px;transition:transform .15s}.namensfarbe:hover{transform:scale(1.08)}.namensfarbe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.namensfarbe:focus-within{outline:3px solid var(--kobalt);outline-offset:5px}
@@ -384,3 +383,46 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
 .text ul{margin:8px 0 12px;padding-left:1.3em;list-style:disc}.text li{margin:4px 0}
 @media (max-width:560px){.rechteknoepfe .knopf{flex:1;padding-left:10px;padding-right:10px}.fuss nav{flex-wrap:wrap;gap:0 20px}}
 .text p+p{margin-top:12px}.text h1+p{margin-top:10px;color:var(--grau)}
+
+/* ==================== Fassung 5: Namen eintippen ist nicht zu übersehen ==================== */
+.nr{display:none;width:34px;height:34px;border-radius:50%;background:var(--kobalt);color:#fff;font:400 1rem/34px Dela;text-align:center;justify-self:center}
+.namenliste{margin-top:14px}.namenliste li.leer{grid-template-columns:46px 1fr;border-top:0;min-height:66px}.namenliste li.leer .nr{display:block}.namenliste li.leer .namensfarbe,.namenliste li.leer .stufen,.namenliste li.leer .weg{display:none}
+.namenliste li.leer input[type=text]{border:2px solid var(--kobalt);min-height:56px;font:400 1.1rem Figtree;padding:8px 14px}.namenliste li.leer input::placeholder{color:#55525f;opacity:1}
+.namenliste li.leer.dran input[type=text]{border-width:3px;background:#f3f4ff;font-weight:700;animation:ruf 1.9s ease-in-out infinite}.namenliste li.leer:not(.dran) .nr{background:#8d95ff}.namenliste li.leer:not(.dran) input[type=text]{border-color:#8d95ff}
+@keyframes ruf{0%,100%{box-shadow:0 0 0 0 rgba(42,60,255,.42)}55%{box-shadow:0 0 0 9px rgba(42,60,255,0)}}
+.namenliste li input[type=text]:focus{animation:none!important}.beispielhinweis{display:block;margin:12px 0 0}.beispielhinweis[hidden],.namenkopfzeile[hidden]{display:none}
+#schnellform input{font-weight:700}.platzhalter #schnellform input{animation:ruf 1.9s ease-in-out infinite}.platzhalter #schnellform input:focus{animation:none}#schnellform input::placeholder{color:#55525f;opacity:1}
+.probezeile input::placeholder{color:#55525f;opacity:1}
+.hilfeknopf{display:none;background:#fff;color:var(--tinte);align-items:center;gap:8px;margin-left:auto}.hilfeknopf svg{width:20px;height:20px;fill:var(--kobalt)}.im-studio .hilfeknopf{display:inline-flex}
+@media (max-width:1000px){
+  .auftakttext{display:contents}.auftakt{gap:14px;padding-top:6px}.auftakt h1{order:1}.auftaktbild{order:2}.auftaktbild canvas{max-height:min(34svh,72vw)}.auftakt .probe{order:3}.auftakt .vorspann{order:4;margin:6px 0 0}.auftakt .auftaktlinks{order:5;margin:0}
+  .auftakt .probe label{font:400 1.35rem/1.2 Dela;margin-bottom:9px}.probezeile{max-width:none}.probezeile input{min-height:58px;border:3px solid var(--kobalt);font-weight:700}.probezeile .knopf{min-height:58px}
+}
+@media (max-width:860px){
+  html.im-studio{--kopf:calc(56px + var(--oben))}.im-studio .kopf{padding-top:calc(4px + var(--oben));padding-bottom:4px;gap:4px}.im-studio .hilfeknopf{min-height:40px;padding:4px 12px;font-size:.95rem}
+  .schrittnr{display:none}.leiste ol{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;padding:0 6px;gap:0;overflow:visible}.leiste button{font-size:clamp(.8rem,3.75vw,.95rem);padding:10px 4px 7px;min-height:44px}.leiste button.fertig::after{width:5px;height:9px;margin-left:5px;border-width:0 2px 2px 0}
+  .buehne{top:calc(var(--kopf) + 45px)}.buehne[data-s="1"],.buehne[data-s="2"]{height:41dvh}.buehne[data-s="3"]{height:29dvh;min-height:210px}.buehne[data-s="1"] .namensleiste{display:block}
+  .namensleiste,.buehne[data-s="1"] .namensleiste{display:flex;flex-direction:column;align-items:stretch;gap:4px}#leistentext{order:1}#schnellform{order:2;display:flex}#leistennamen{order:3}#schnellform input{min-height:48px;font-size:1.05rem}.buehne[data-s="3"] #schnellform{display:none}
+  #leistentext{padding-top:2px}.platzhalter #leistentext{font-size:.92rem}.namensleiste.platzhalter{padding:0}
+  .eingaben{padding-top:16px}.namenliste li.leer{grid-template-columns:40px 1fr}
+  .tippt .kopf,.tippt .leiste,.tippt .fussleiste{display:none}.tippt .buehne{top:0;height:27dvh;min-height:190px}
+}
+@media (prefers-reduced-motion:reduce){.namenliste li.leer.dran input[type=text],.platzhalter #schnellform input{animation:none}}
+@media (max-width:560px){.probezeile{flex-direction:column}.probezeile .knopf{min-height:54px}.probezeile input{flex:none;width:100%}.auftaktbild canvas{max-height:min(30svh,66vw)}.probeformen button:nth-child(n+7){display:none}}
+
+/* ==================== Anleitung, Film und Startfilm ==================== */
+.filmkasten{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);margin-top:26px;background:var(--tinte);color:#fff}.filmtext{padding:clamp(20px,2.4vw,40px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}.filmtext h3{font:400 1.6rem/1.2 Dela;margin:0}.filmtext p{margin:0 0 6px}
+.filmbild{position:relative;background:var(--gelb);aspect-ratio:16/9;overflow:hidden}.filmbild.hoch{aspect-ratio:9/16}.filmbild video{display:block;width:100%;height:100%;object-fit:contain;background:var(--gelb)}
+.filmstart{position:absolute;inset:0;width:100%;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 0 6%;font:700 1.15rem Figtree;color:#fff;cursor:pointer}.filmstart[hidden]{display:none}.filmstart svg{width:64px;height:64px;padding:16px 14px 16px 18px;background:var(--kobalt);fill:#fff;transition:transform .2s}.filmstart span{background:var(--tinte);align-self:flex-end;height:64px;display:flex;align-items:center;padding:0 22px;margin-left:-12px}.filmstart:hover svg{transform:scale(1.06)}
+.folgetitel{font:400 1.35rem/1.25 Dela;margin:clamp(28px,3vw,44px) 0 14px}
+.bilderfolge{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 16px}.bilderfolge img{display:block;width:100%;height:auto;aspect-ratio:1}.bilderfolge h4{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font:400 1.12rem/1.2 Dela}.bilderfolge h4 b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--tinte);color:var(--gelb);display:grid;place-items:center;font-weight:400}.bilderfolge h4 b.ok{background:var(--gruen);color:#fff;font-family:Figtree;font-weight:700}.bilderfolge p{margin:0}.bilderfolge .hier{outline:4px solid var(--kobalt);outline-offset:6px}.bilderfolge .hier h4 b{background:var(--kobalt);color:#fff}
+.anleitung{border:0;padding:0;width:min(1080px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--tinte);overflow:hidden}.anleitung[open]{display:flex;flex-direction:column}.anleitung::backdrop{background:rgba(27,26,31,.62)}.akopf{display:flex;justify-content:space-between;align-items:center;background:var(--gelb);padding:10px 14px 10px 22px}.akopf h2{font:400 1.4rem/1.2 Dela;margin:0}.akopf h2:focus{outline:none}.ainhalt{overflow:auto;padding:18px 22px 30px;overscroll-behavior:contain}
+#startfilm{display:none}.mit-film #startfilm{display:block;position:fixed;inset:0;z-index:200;background:#1b1a1f;cursor:pointer;touch-action:none}.mit-film #startfilm.offen{background:none;pointer-events:none}.mit-film{overflow:hidden}#startfilm canvas{display:block;width:100%;height:100%}#startfilm button{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));min-height:44px;padding:8px 18px;border:2px solid rgba(255,255,255,.75);background:rgba(27,26,31,.55);color:#fff;font:700 1rem Figtree;border-radius:var(--kante)}#startfilm.offen button{display:none}
+.fuss .linkknopf{padding:10px 0;font-weight:400;color:var(--grau)}
+@media (max-width:860px){.filmkasten{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .filmkasten{margin-left:calc(-1*clamp(16px,4vw,48px));margin-right:calc(-1*clamp(16px,4vw,48px))}.filmkasten .filmbild.hoch{height:min(74svh,640px);aspect-ratio:auto}.filmkasten .filmbild video,.ainhalt .filmbild video{object-fit:contain}.ainhalt{padding:0 0 26px}.ainhalt .filmbild.hoch{height:min(62svh,560px);aspect-ratio:auto}.ainhalt .folgetitel{padding:0 16px}
+  .bilderfolge{grid-template-columns:1fr;gap:30px}.ainhalt .bilderfolge{padding:0 16px}.bilderfolge h4{font-size:1.3rem}.bilderfolge h4 b{width:42px;height:42px;font-size:1.2rem}
+}
+.filmbild.quer .filmstart{justify-content:flex-start;align-items:flex-start;padding:28% 0 0 4.7%}.filmbild.quer .filmstart span{align-self:flex-start}
+@media (min-width:861px){.filmkasten{grid-template-columns:min(calc((100svh - 215px)*16/9),calc(100% - 290px)) minmax(0,1fr)}}
