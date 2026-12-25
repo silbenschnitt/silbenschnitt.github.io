@@ -233,3 +233,96 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
   .fuss{padding-bottom:30px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation-duration:3s!important}}
+
+/* ==================== Umbau Dezember 2026 ==================== */
+.linie path{stroke:var(--kachel,#fff)}.linie{stroke:none}
+.formgitter button small.mehrfach{color:var(--kobalt);font-weight:700;font-size:.82rem}
+.gittertitel{grid-column:1/-1;font-weight:700;padding:14px 0 2px!important}
+.formgitter button{position:relative;animation:kachel .34s both cubic-bezier(.2,.8,.3,1);animation-delay:calc(var(--i,0)*14ms)}
+@keyframes kachel{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.formgitter button svg{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.formgitter button:hover svg{transform:scale(1.06) rotate(-1.5deg)}
+
+/* Beispielbilder immer vollständig zeigen */
+.beispielbild{background:#dcd9e4;display:flex;align-items:center;justify-content:center}
+.beispielbild img{width:100%;height:auto;min-height:0;max-height:none;object-fit:contain;aspect-ratio:auto}
+.bandbild{width:auto}.bandbild img{height:clamp(270px,27vw,390px);width:auto;max-width:none;aspect-ratio:auto;background:#dcd9e4;min-width:220px}.bandbild span,.bandbild small{width:0;min-width:100%}
+.produktinhalt img{height:auto;aspect-ratio:auto;object-fit:contain;align-self:start}
+.varianten{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.2vw,32px)}
+.varianten img{aspect-ratio:1;object-fit:contain}
+.schnittbild{clip-path:polygon(0 0,0 0,-20% 100%,0 100%);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}.schnittbild.da{clip-path:polygon(0 0,125% 0,105% 100%,0 100%)}
+
+/* Schrittwechsel: das Blatt wird aufgeschnitten */
+.schritt.rein{animation:rein .38s cubic-bezier(.2,.8,.3,1)}.schritt.raus{animation:raus .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes rein{from{opacity:0;transform:translateX(34px);clip-path:polygon(0 0,60% 0,45% 100%,0 100%)}to{clip-path:polygon(0 0,130% 0,115% 100%,0 100%)}}
+@keyframes raus{from{opacity:0;transform:translateX(-34px);clip-path:polygon(40% 0,130% 0,115% 100%,25% 100%)}to{clip-path:polygon(-20% 0,130% 0,115% 100%,-20% 100%)}}
+.leiste button.fertig{color:var(--tinte)}.leiste button.fertig::after{content:"";display:inline-block;width:6px;height:11px;border:solid var(--gruen);border-width:0 2.5px 2.5px 0;transform:rotate(42deg) translate(1px,-2px);margin-left:9px}
+#weiter{transition:background .15s,transform .15s}#weiter:active{transform:scale(.98)}#weiter.wartet{opacity:.55}
+
+/* Eigenes Foto */
+.fotokasten{background:var(--gelb);padding:18px;margin-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center}
+.fotokasten h3{margin:0 0 4px}.fotokasten p{margin:0}
+.fotostand{grid-column:1/-1;display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;background:#fff;padding:12px}.fotostand[hidden]{display:none}
+#fotomini{width:110px;height:110px}.fotostand .meldung{margin:0 0 8px}
+.ansichten{background:var(--kreide);padding:12px 12px 8px;margin-bottom:14px}.ansichten p{font-weight:700;margin-bottom:8px}
+.ansichtenreihe{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.ansichtenreihe button{flex:0 0 104px;background:#fff;--kachel:#fff;border:3px solid transparent;border-radius:var(--kante);padding:10px 6px 8px;font-size:.88rem;font-weight:700;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ansichtenreihe svg{width:100%;height:74px;fill:var(--tinte);stroke:var(--tinte);stroke-width:0}.ansichtenreihe button[aria-pressed=true]{border-color:var(--kobalt);background:#e9ebff;--kachel:#e9ebff}.ansichtenreihe button:hover{border-color:var(--tinte)}
+.formgitter svg,.probeformen svg,.mini-formen svg{stroke-width:0}.formgitter .linie,.ansichtenreihe .linie,.probeformen .linie,.mini-formen .linie{stroke-width:inherit}
+.feldname{font-weight:700;font-size:.98rem;margin:16px 0 6px}
+.wortschriften{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.wortschriften label{position:relative;cursor:pointer}.wortschriften input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.wortschriften span{display:block;background:var(--kreide);border:3px solid transparent;border-radius:var(--kante);padding:8px 10px;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wortschriften input:checked+span{border-color:var(--kobalt);background:#e9ebff}.wortschriften label:hover span{border-color:var(--tinte)}.wortschriften input:focus-visible+span{outline:3px solid var(--kobalt);outline-offset:2px}
+
+/* Namen */
+.beispielhinweis{background:#fff4c4;padding:12px 14px;margin:14px 0 0;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}.beispielhinweis p{flex:1 1 200px}
+.namenkopfzeile{display:grid;grid-template-columns:46px 1fr auto 44px;gap:8px;color:var(--grau);font-size:.92rem;margin-top:18px;padding-bottom:4px}.namenkopfzeile span:nth-child(3){width:120px;text-align:center}
+.namenliste{counter-reset:none}.namenliste li{display:grid;grid-template-columns:46px 1fr auto 44px;gap:8px;min-height:58px;align-items:center;border-top:1px solid var(--linie)}
+.namenliste li input[type=text]{border:1.5px solid #b9b5c4;background:#fff;padding:8px 12px;min-height:46px;border-radius:var(--kante);width:100%;min-width:0}.namenliste li input[type=text]:hover{background:#fff;border-color:var(--tinte)}.namenliste li input[type=text]:focus{border-color:var(--kobalt);outline:2px solid var(--kobalt);outline-offset:0}
+.namenliste li.leer input[type=text]{border-style:dashed;border-color:#8b8797;font:400 1rem Figtree}.namenliste li.leer input::placeholder{color:#6d6979;opacity:1}
+.namenliste li[data-p="2"] input[type=text]{font-weight:700;font-size:1.08rem}.namenliste li[data-p="1"]:not(.leer) input[type=text]{font:400 1.15rem/1.2 Dela}
+.namenliste li.neu{animation:neu .42s cubic-bezier(.2,1.3,.4,1)}@keyframes neu{from{opacity:0;transform:translateY(-14px) scale(.98);background:#e9ebff}}
+.namensfarbe{position:relative;width:42px;height:42px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1.5px rgba(27,26,31,.35),0 0 0 3px #fff,0 0 0 4.5px #b9b5c4;cursor:pointer;margin-left:2px;transition:transform .15s}.namensfarbe:hover{transform:scale(1.08)}.namensfarbe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.namensfarbe:focus-within{outline:3px solid var(--kobalt);outline-offset:5px}
+.stufen button{font:400 1rem/1 Dela;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px}.stufen button:nth-child(1){font-size:1.5rem;padding-bottom:9px}.stufen button:nth-child(2){font-size:1.1rem}.stufen button:nth-child(3){font-size:.78rem;padding-bottom:13px}
+.mehrknopf{width:100%;min-height:58px;margin-top:10px;border:2px dashed var(--kobalt);background:#f3f4ff;color:var(--kobalt);font-weight:700;border-radius:var(--kante);display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.05rem}.mehrknopf:hover{background:#e2e5ff}.mehrknopf svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.mehrknopf:hover svg{transform:rotate(90deg)}
+.fuellstand{margin-top:16px}.fuellbalken{height:10px;background:var(--kreide);overflow:hidden}.fuellbalken i{display:block;height:100%;width:0;background:var(--rot);transition:width .35s cubic-bezier(.2,.8,.3,1),background .3s}.fuellbalken.genug i{background:var(--gruen)}.fuellstand p{margin-top:6px;font-weight:700}
+.zeile .haken{margin-right:auto}
+
+/* Lagen, Größenreihe */
+.lagen{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lagen button{border:0;background:var(--kreide);min-height:44px;padding:8px 14px;font-weight:700;border-radius:var(--kante)}.lagen button:hover{background:#dbd8e4}
+.groessenreihe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.groessenreihe button{border:3px solid transparent;background:var(--kreide);padding:0 0 6px;border-radius:var(--kante);font-weight:700}.groessenreihe canvas{width:100%;height:auto;margin-bottom:4px}.groessenreihe button[aria-pressed=true]{border-color:var(--kobalt);background:#e9ebff;color:var(--kobalt)}.groessenreihe button:hover{border-color:var(--tinte)}
+.variantenwahl.vier{grid-template-columns:repeat(4,1fr)}.dateiarten i{font-style:normal}
+
+/* Bühne */
+.buehne{padding:12px clamp(10px,1.6vw,22px) 10px}
+.buehnenkopf{margin-bottom:10px;gap:10px}.werkzeug,.zoom{display:flex;gap:3px;background:#d9d6e2;padding:3px;border-radius:var(--kante)}.zoom{margin-left:0}.werkzeug{margin-left:auto}
+.ikon{width:44px;height:44px;border:0;background:#fff;border-radius:2px;padding:10px}.ikon svg{width:24px;height:24px;fill:none;stroke:var(--tinte);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ikon:hover:not(:disabled){background:#eceaf1}.ikon:disabled{opacity:.4;cursor:default}
+.zoomwert{border:0;background:#fff;min-width:66px;height:44px;font-weight:700;border-radius:2px;font-variant-numeric:tabular-nums}.zoomwert:hover{background:#eceaf1}
+.bildflaeche{overflow:hidden;touch-action:pan-y;border-radius:2px}.bildflaeche.gezoomt{touch-action:none}.bildflaeche:focus-visible{outline-offset:-3px}
+#griff{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bildunterschrift{padding-top:8px;min-height:3.4em;line-height:1.4}
+.warten{background:rgba(236,234,241,.96);gap:0;padding:12px}.warten canvas{flex:1;width:100%;min-height:0}.warten p{padding:10px 0 6px}
+
+/* Umriss nachbearbeiten */
+.freisteller{border:0;padding:0;width:min(1180px,96vw);height:min(860px,94dvh);max-width:none;max-height:none;background:#fff;color:var(--tinte)}.freisteller::backdrop{background:rgba(27,26,31,.6)}
+.freisteller[open]{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr);animation:auf .3s cubic-bezier(.2,.8,.3,1)}@keyframes auf{from{opacity:0;transform:scale(.97)}}
+.fkopf{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:12px 14px 12px 22px;border-bottom:1px solid var(--linie)}.fkopf h2{font-size:1.35rem}
+.fbild{background:var(--kreide);min-height:0;padding:14px}.fbild canvas{width:100%;height:100%;touch-action:none;cursor:crosshair}
+.fwerkzeug{padding:14px 20px 20px;overflow:auto}.fwerkzeug .zeile{margin:10px 0 16px}
+.regler2{padding-top:4px}
+
+@media (max-width:1100px){.varianten{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .fotokasten{grid-template-columns:1fr}.varianten{grid-template-columns:1fr}
+  .buehne{height:38dvh;padding:8px 10px}.buehne[data-s="1"]{display:flex;height:30dvh;min-height:190px}
+  .buehne[data-s="5"],.buehne[data-s="4"]{height:min(78dvh,138vw)}.buehne[data-s="4"]{position:relative;top:0}
+  .buehne[data-s="4"] .buehnenkopf,.buehne[data-s="4"] .bildunterschrift{display:flex}.buehne .buehnenkopf{flex-wrap:wrap}
+  .segment.schmal{min-width:150px}.werkzeug{margin-left:0}.ikon{width:42px}.zoomwert{min-width:58px;font-size:.92rem}
+  .buehne[data-s="4"] .werkzeug,.buehne[data-s="5"] .werkzeug{display:none}
+  .freisteller{width:100vw;height:100dvh}.freisteller[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}.fwerkzeug{max-height:44dvh;padding:8px 16px 16px;border-top:1px solid var(--linie)}
+}
+@media (max-width:560px){
+  .namenliste li,.namenkopfzeile{grid-template-columns:42px 1fr auto 34px;gap:6px}.namensfarbe{width:36px;height:36px}.stufen button{width:34px}.namenkopfzeile span:nth-child(3){width:102px}.weg{width:34px}.weg::before,.weg::after{left:9px}
+  .variantenwahl.vier{grid-template-columns:repeat(2,1fr)}.varianten figure{grid-template-columns:1fr}.fotostand{grid-template-columns:84px 1fr}#fotomini{width:84px;height:84px}
+  .segment.vier span,.segment.drei span{font-size:.93rem}
+}
+@media (prefers-reduced-motion:reduce){.schnittbild{clip-path:none}.formgitter button,.schritt.rein,.schritt.raus,.namenliste li.neu,.freisteller[open]{animation:none}}
+@media (max-width:860px){.bandbild{width:auto}.bandbild img{height:64vw;min-width:0}.beispielbild img{aspect-ratio:auto}}

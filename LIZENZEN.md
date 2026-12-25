@@ -1,6 +1,10 @@
 # Lizenzen und Herkunft
 
-**Silhouetten**: eigene, neutrale Zeichnungen ohne Marken- oder Produktvorbild.
+**Silhouetten** (`formen`): neutrale Formen ohne Marken- oder Produktvorbild. Ein Teil ist selbst gezeichnet (unter anderem Schallplatte, Plattenspieler, Kassetten, DVD, E-Gitarre, Herz). Der größere Teil, vor allem Tiere, Fahrzeuge, Personen und Gebäude, wurde mit dem Bildgenerator von Canva erzeugt und danach als Umriss nachgezeichnet. Dafür gelten die Canva-Bedingungen für KI-Inhalte.
+
+**Länderumrisse**: Natural Earth, gemeinfrei (https://www.naturalearthdata.com), aufbereitet aus dem Paket world-atlas (ISC-Lizenz, Copyright Michael Bostock).
+
+**Schriftzüge** („Best Dad“, „Home Sweet Home“ und weitere): aus den unten genannten Schriften gesetzt.
 
 **Szenenbilder** (`img/raum`, `img/person`, `img/band`): mit dem Bildgenerator von Canva erzeugt und weiterbearbeitet. Die Personen gibt es nicht. Für die Nutzung gelten die Canva-Bedingungen für KI-Inhalte.
 
@@ -15,5 +19,11 @@ Permanent Marker, Special Elite.
 **Programmteile** (`js/vendor`), beide unter der MIT-Lizenz:
 opentype.js, Copyright (c) Frederik De Bleser und Mitwirkende.
 fflate, Copyright (c) Arjun Barrett.
+
+**Freisteller für eigene Fotos** (`ki`, `js/vendor/ort.wasm.bundle.min.mjs`):
+ONNX Runtime Web 1.31.1, MIT-Lizenz, Copyright (c) Microsoft Corporation.
+Modell U-2-Netp aus dem Projekt U-2-Net (https://github.com/xuebinqin/U-2-Net), Apache License 2.0. Das Modell ist unverändert, nur gepackt.
+
+**Kleidermaße** (`js/scene.js`): veröffentlichte Maßtabellen von Stanley/Stella für Creator 2.0 (T-Shirt), Changer (Pullover) und Cruiser 2.0 (Hoodie), gerundete Herstellerangaben.
 
 Die vollständigen Lizenztexte stehen in `fonts/LIZENZTEXTE.txt`.

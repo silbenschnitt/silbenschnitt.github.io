@@ -133,7 +133,7 @@ function fillGaps(job, m, items, words, R, area) {
   function block(x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); for (var y = y0; y < y1; y++) occ.fill(0, y * W + x0, y * W + x1); }
   items.forEach(function (b) { block(b.x - G, b.y - G, b.x + b.W + G, b.y + b.H + G); });
   var caps = items.map(function (b) { return Math.min(b.r ? b.W : b.H, 80); }).sort(function (a, b) { return a - b; });
-  var top = Math.min(caps[(caps.length * 0.4) | 0] || 30, Math.sqrt(area) * 0.075), low = Math.max(job.minCap, Math.sqrt(area) * 0.0125);
+  var top = Math.min(caps[(caps.length * 0.4) | 0] || 30, Math.sqrt(area) * 0.075), low = Math.max(job.minCap, Math.sqrt(area) * 0.0125, (job.lowF || 0) * (caps[(caps.length * 0.15) | 0] || 0));
   if (top < low * 1.3) top = low * 1.3;
   var pool = words.filter(function (w) { return w.p !== 4; }), used = {}; pool.forEach(function (w) { used[w.i] = w.p === 1 ? 0.5 : 0; });
   function pickWord(fits) { var b = null, bv = 1e9, mu = 1e9, z; for (z = 0; z < pool.length; z++) mu = Math.min(mu, used[pool[z].i]); for (z = 0; z < pool.length; z++) { var w = pool[z]; if (pool.length > 5 && used[w.i] > mu + (s > low * 1.25 ? 2 : 5)) continue; for (var v = 0; v < Math.min(2, w.vars.length); v++) { var q = used[w.i] + R() * 0.9 + v * 0.3; if (q < bv && fits(w.vars[v])) { bv = q; b = { w: w, v: v }; } } } return b; }
@@ -312,6 +312,8 @@ self.onmessage = function (ev) {
     } else {
       var w2 = words; if (j.repeat === 'ja') w2 = addRepeats(words, Math.max(n + 10, 30), 4); else if (j.repeat !== 'nein' && n < 14) w2 = addRepeats(words, 18, 4);
       items = packStraight(j, e.m, area, w2, 0.8, R, j.ms);
+      // große Lücken mit gut lesbaren Wiederholungen schließen
+      if (j.repeat !== 'nein') { j.lowF = 0.62; items = items.concat(fillGaps(j, e.m, items, words, R, area)); }
     }
     self.postMessage({ id: j.id, variant: j.variant, items: items, area: area, ms: Date.now() - t0 });
   } catch (err) { self.postMessage({ id: j.id, variant: j.variant, items: [], error: String(err && err.stack || err) }); }

@@ -20,13 +20,22 @@ und `http://localhost:8000` öffnen.
 | --- | --- |
 | `index.html` | Startseite, Studio, Impressum, Datenschutz |
 | `css/style.css` | Gestaltung |
-| `js/shapes.js` | 69 Silhouetten (eigene Zeichnungen) |
+| `formen/*.json` | 286 Silhouetten, nach Themen getrennt |
+| `js/formen.js` | Verzeichnis der Silhouetten (Name, Thema, Maße) |
+| `js/shapes.js` | lädt Silhouetten bei Bedarf |
 | `js/ideen.js` | Beispiele, Namenslisten, Farbwelten |
-| `js/engine.js` | Generator für die drei Varianten, läuft im Hintergrund |
-| `js/motif.js` | Schriften, Zeichnen, SVG, Umriss aus Bild |
+| `js/engine.js` | Generator für Klar, Kontur und Mosaik, läuft im Hintergrund |
+| `js/core.js` | verbindet Eingaben und Generator, setzt die Rille für Schallplatten |
+| `js/kontur.js` | zeichnet Umrisse aus Pixeln als Kurven nach |
+| `js/schriftzug.js` | baut Formen aus eigenem Text |
+| `js/motif.js` | Schriften, Konturen, Zeichnen, SVG |
+| `js/eigen.js`, `js/freisteller.js`, `ki/` | eigenes Foto freistellen und nachbearbeiten |
+| `js/buehne.js` | Vorschau: Zoom, Verschieben, Animationen |
 | `js/scene.js` | Räume und Personen im Maßstab, Größentabellen |
 | `js/export.js` | PNG in beliebiger Größe mit dpi-Angabe |
 | `js/app.js` | Bedienung |
 | `sw.js`, `manifest.webmanifest` | Installation als App und Start ohne Netz |
 
-Eine neue Silhouette kommt als weitere Zeile `add(...)` in `js/shapes.js`, eine neue Namensliste in `js/ideen.js`.
+Eine neue Silhouette kommt als Eintrag in die passende Datei unter `formen` und in `js/formen.js`, eine neue Namensliste in `js/ideen.js`.
+
+Nach einer Änderung an `js` oder `css` die Zahl hinter `?v=` in `index.html`, `js/core.js`, `js/shapes.js` und `js/eigen.js` erhöhen, damit Browser nicht alte und neue Dateien mischen.

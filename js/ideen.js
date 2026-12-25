@@ -23,8 +23,8 @@
     fitness: { name: 'Training', words: w('Kniebeuge, Kreuzheben, Bankdrücken', 'Klimmzug, Rudern, Ausfallschritt, Dips', 'Plank, Burpees, Curls, Sprint, Satz, Pause, Beintag, Trizeps, Kettlebell, Rücken, Core, Mobility, Schulter, Crunch') },
     tiere: { name: 'Haustiere', words: w('Bruno, Luna, Balu', 'Frieda, Sammy, Kalle, Nala', 'Leckerli, Gassi, Rocky, Bella, Körbchen, Wau, Emma, Paulchen, Lotte, Stöckchen, Pfote, Max, Treu, Kuscheln, Oskar') }
   };
-  var CAT_LIST = { musik: 'bands', film: 'filme', buch: 'autoren', reise: 'reise', sport: 'team', familie: 'familie', tiere: 'tiere', hobby: 'werkstatt', eigene: 'familie', text: 'familie' };
-  var SHAPE_LIST = { schlagzeug: 'drummer', rennwagen: 'fahrer', helm: 'fahrer', tennis: 'tennis', basketball: 'basket', hantel: 'fitness', boxhandschuh: 'fitness', globus: 'staedte', dino: 'dinos', camper: 'camping', zelt: 'camping', anker: 'kueste', segelboot: 'kueste', schallplatte: 'songs', kassette: 'songs', note: 'songs', mikrofon: 'songs', kopfhoerer: 'songs', schluessel: 'werkstatt', video: 'filme' };
+  var CAT_LIST = { musik: 'bands', film: 'filme', buch: 'autoren', reise: 'reise', fahrzeuge: 'reise', sport: 'team', familie: 'familie', tiere: 'tiere', natur: 'familie', hobby: 'werkstatt', wort: 'familie', eigene: 'familie', text: 'familie' };
+  var SHAPE_LIST = { schlagzeug: 'drummer', rennwagen: 'fahrer', helm: 'fahrer', tennis: 'tennis', tennisspieler: 'tennis', basketball: 'basket', basketballer: 'basket', hantel: 'fitness', boxhandschuh: 'fitness', laeufer: 'fitness', globus: 'staedte', dino: 'dinos', camper: 'camping', zelt: 'camping', anker: 'kueste', segelboot: 'kueste', leuchtturm: 'kueste', kreuzfahrt: 'kueste', schallplatte: 'songs', plattenspieler: 'songs', plattenhuelle: 'bands', kassette: 'songs', note: 'songs', schluesselviolin: 'songs', mikrofon: 'songs', kopfhoerer: 'songs', kamera: 'reise', weinglas: 'reise', flasche: 'reise', bierkrug: 'staedte', kochmuetze: 'familie', tasse: 'familie', cupcake: 'familie', wanderer: 'reise', ballett: 'songs', birne: 'familie' };
 
   /* Farbwelten: Hintergrund, Stufe 1, 2, 3, Kontur */
   var LOOKS = [
@@ -42,25 +42,32 @@
     { id: 'kupfer', name: 'Kupfer', bg: '#1f1c1b', t: ['#e59a63', '#f5e2d0', '#b98a6d'], c: '#e59a63' }
   ];
 
-  /* Beispiele für Laufband und Startseite. file = fertiges Bild unter img/band */
+  /* bunte Palette, die auf dem Grund lesbar ist */
+  function lum(h) { var n = parseInt(h.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; }
+  function palette(bg, look) { var p = (look ? look.t.slice() : []).concat(lum(bg) < 0.5 ? ['#ff7a59', '#6fd3e8', '#ffd21f', '#8fe3a2', '#ff9ecb', '#ffffff', '#b9c2ff'] : ['#c8321f', '#1d5fa8', '#17663b', '#7a3b9a', '#b35a00', '#1b1a1f', '#a3124e']), o = []; p.forEach(function (c) { if (o.indexOf(c) < 0 && Math.abs(lum(c) - lum(bg)) > 0.24) o.push(c); }); return o.slice(0, 7); }
+
+  /* Beispiele für Laufband und Startseite. Das fertige Bild liegt unter img/band.
+     out: ohne = durchsichtig, gebürstet oder nur Stoff; farbe = Fläche in base */
   var EX = [
-    { id: 'gitarre', title: 'E-Gitarre mit Lieblingsbands', shape: 'gitarre', list: 'bands', look: 'nacht', font: 'anton', product: 'acryl', clear: true, wcm: 40, hcm: 80, room: 'wohnzimmer', variant: 'klar' },
+    { id: 'gitarre', title: 'E-Gitarre mit Lieblingsbands', shape: 'gitarre', list: 'bands', look: 'nacht', font: 'anton', product: 'acryl', out: 'ohne', wcm: 60, hcm: 120, room: 'wohnzimmer', variant: 'klar' },
+    { id: 'platte', title: 'Schallplatte, die Namen laufen wie die Rille', shape: 'schallplatte', list: 'songs', look: 'nacht', font: 'anton', product: 'tshirt', gcolor: '#f1e8d6', who: 'frau', build: 'mittel', size: 'M', side: 'vorn', variant: 'rille', lab: ['Lieblinge', 'Seite A'] },
+    { id: 'loewe', title: 'Löwe mit dem ganzen Rudel', shape: 'loewe-2', list: 'familie', look: 'kupfer', font: 'anton', product: 'poster', frame: 'eiche', base: '#f3e7d3', wcm: 80, hcm: 100, room: 'schlafzimmer', variant: 'mosaik', bunt: true },
+    { id: 'plattenspieler', title: 'Plattenspieler für das Musikzimmer', shape: 'plattenspieler', list: 'songs', look: 'signal', font: 'oswald', bold: true, product: 'metall', out: 'farbe', base: '#f3ead9', wcm: 120, hcm: 95, room: 'musikzimmer', variant: 'rille', lab: ['Lieblinge', 'Seite A'] },
     { id: 'video', title: 'Videokassette mit Lieblingsfilmen', shape: 'video', list: 'filme', look: 'nacht', font: 'bebas', product: 'tshirt', gcolor: '#7a1f2b', who: 'mann', build: 'mittel', size: 'L', side: 'vorn', variant: 'klar' },
-    { id: 'buch', title: 'Offenes Buch mit Schriftstellern', shape: 'buchoffen', list: 'autoren', look: 'papier', font: 'abril', upper: false, product: 'poster', frame: 'schwarz', wcm: 70, hcm: 50, room: 'arbeitszimmer', variant: 'klar', base: '#efe9db' },
-    { id: 'schlagzeug', title: 'Schlagzeug für den Proberaum', shape: 'schlagzeug', list: 'drummer', look: 'signal', font: 'archivo', product: 'metall', brushed: false, base: '#f3ead9', wcm: 80, hcm: 65, room: 'musikzimmer', variant: 'mosaik' },
-    { id: 'rucksack', title: 'Rucksack voller Reiseziele', shape: 'rucksack', list: 'reise', look: 'zitrone', font: 'righteous', product: 'hoodie', gcolor: '#23483f', who: 'frau', build: 'schmal', size: 'S', side: 'hinten', variant: 'klar' },
-    { id: 'rennwagen', title: 'Formel-Rennwagen mit Fahrernamen', shape: 'rennwagen', list: 'fahrer', look: 'signal', font: 'oswald', bold: true, italic: true, product: 'metall', brushed: true, wcm: 120, hcm: 45, room: 'garage', variant: 'kontur' },
-    { id: 'fussballer', title: 'Fußballer mit der ganzen Mannschaft', shape: 'fussballer', list: 'team', look: 'pastell', font: 'fredoka', bold: true, product: 'poster', frame: 'eiche', base: '#ffffff', wcm: 50, hcm: 70, room: 'kinderzimmer', variant: 'mosaik' },
+    { id: 'buch', title: 'Offenes Buch mit Schriftstellern', shape: 'buchoffen', list: 'autoren', look: 'papier', font: 'abril', upper: false, product: 'poster', frame: 'schwarz', wcm: 120, hcm: 80, room: 'arbeitszimmer', variant: 'klar', base: '#efe9db' },
+    { id: 'dino', title: 'Triceratops mit Kindernamen', shape: 'dino-2', list: 'dinos', look: 'kreide', font: 'fredoka', bold: true, product: 'leinwand', base: '#ffe9a8', wcm: 120, hcm: 85, room: 'kinderzimmer', variant: 'mosaik' },
+    { id: 'koffer', title: 'Koffer voller Reiseziele', shape: 'koffer', list: 'reise', look: 'zitrone', font: 'righteous', product: 'hoodie', gcolor: '#23483f', who: 'frau', build: 'schmal', size: 'S', side: 'hinten', variant: 'klar' },
+    { id: 'herzbaum', title: 'Herzbaum mit der ganzen Familie', shape: 'herz-baum', list: 'familie', look: 'beere', font: 'anton', product: 'leinwand', base: '#f6e3ea', wcm: 100, hcm: 110, room: 'schlafzimmer', variant: 'mosaik' },
+    { id: 'rennwagen', title: 'Formel-Rennwagen mit Fahrernamen', shape: 'rennwagen', list: 'fahrer', look: 'signal', font: 'oswald', bold: true, italic: true, product: 'metall', out: 'ohne', wcm: 180, hcm: 65, room: 'garage', variant: 'klar' },
+    { id: 'zuhause', title: 'Schriftzug aus den Namen der Bewohner', shape: 'w-home-sweet-home', list: 'familie', look: 'papier', font: 'oswald', bold: true, product: 'poster', frame: 'weiss', base: '#ffffff', wcm: 120, hcm: 85, room: 'wohnzimmer', variant: 'kontur', bunt: true },
     { id: 'klappe', title: 'Filmklappe auf dem Hoodie', shape: 'klappe', list: 'filme', look: 'weiss', font: 'oswald', bold: true, product: 'hoodie', gcolor: '#1c1c20', who: 'mann', build: 'korpulent', size: 'XXL', side: 'hinten', variant: 'klar' },
-    { id: 'globus', title: 'Globus mit allen Standorten', shape: 'globus', list: 'staedte', look: 'meer', font: 'montserrat', bold: true, product: 'acryl', clear: true, wcm: 60, hcm: 80, room: 'buero', variant: 'kontur' },
-    { id: 'herz', title: 'Herz mit der ganzen Familie', shape: 'herz', list: 'familie', look: 'beere', font: 'lobster', upper: false, product: 'leinwand', base: '#f6e3ea', wcm: 80, hcm: 60, room: 'schlafzimmer', variant: 'klar' },
-    { id: 'platte', title: 'Schallplatte mit Lieblingsliedern', shape: 'schallplatte', list: 'songs', look: 'kupfer', font: 'dela', product: 'tshirt', gcolor: '#f4f1ea', who: 'frau', build: 'mittel', size: 'M', side: 'vorn', variant: 'kontur' },
-    { id: 'hantel', title: 'Hantel für den Kraftraum', shape: 'hantel', list: 'fitness', look: 'zitrone', font: 'anton', italic: true, product: 'metall', brushed: false, base: '#1b1a1f', wcm: 120, hcm: 50, room: 'sportzimmer', variant: 'klar' },
-    { id: 'schluessel', title: 'Schraubenschlüssel für die Werkstatt', shape: 'schluessel', list: 'werkstatt', look: 'signal', font: 'alfa', product: 'metall', brushed: true, wcm: 100, hcm: 35, rot: 90, room: 'werkstatt', variant: 'klar' },
-    { id: 'basketball', title: 'Basketball auf dem Pullover', shape: 'basketball', list: 'basket', look: 'papier', font: 'bangers', product: 'pulli', gcolor: '#e2701e', who: 'mann', build: 'schmal', size: 'M', side: 'vorn', variant: 'kontur' },
-    { id: 'anker', title: 'Anker mit Lieblingsinseln', shape: 'anker', list: 'kueste', look: 'meer', font: 'bebas', product: 'poster', frame: 'weiss', base: '#ffffff', wcm: 50, hcm: 70, room: 'bad', variant: 'klar' },
-    { id: 'dino', title: 'Dino mit Kindernamen', shape: 'dino', list: 'dinos', look: 'kreide', font: 'fredoka', bold: true, product: 'leinwand', base: '#ffe9a8', wcm: 80, hcm: 60, room: 'kinderzimmer', variant: 'mosaik' },
-    { id: 'camper', title: 'Campingbus mit Lieblingsrouten', shape: 'camper', list: 'camping', look: 'zitrone', font: 'righteous', product: 'pulli', gcolor: '#2b3a67', who: 'frau', build: 'korpulent', size: 'XL', side: 'vorn', variant: 'klar' }
+    { id: 'hund', title: 'Hund mit allen Spitznamen', shape: 'hund-1', list: 'tiere', look: 'wald', font: 'dela', product: 'tshirt', gcolor: '#7f8f5a', who: 'mann', build: 'schmal', size: 'M', side: 'vorn', variant: 'mosaik', cn: 2 },
+    { id: 'globus', title: 'Globus mit allen Standorten', shape: 'globus', list: 'staedte', look: 'meer', font: 'montserrat', bold: true, product: 'acryl', out: 'ohne', wcm: 80, hcm: 110, room: 'buero', variant: 'mosaik' },
+    { id: 'fussballer', title: 'Fußballer mit der ganzen Mannschaft', shape: 'fussballer', list: 'team', look: 'nacht', font: 'anton', bold: false, product: 'poster', frame: 'eiche', base: '#ffffff', wcm: 80, hcm: 100, room: 'kinderzimmer', variant: 'kontur' },
+    { id: 'hantel', title: 'Hantel für den Kraftraum', shape: 'hantel', list: 'fitness', look: 'zitrone', font: 'anton', italic: true, product: 'metall', out: 'farbe', base: '#1b1a1f', wcm: 160, hcm: 80, room: 'sportzimmer', variant: 'klar' },
+    { id: 'camper', title: 'Wohnmobil mit Lieblingsrouten', shape: 'camper', list: 'camping', look: 'zitrone', font: 'righteous', product: 'pulli', gcolor: '#1f2f55', who: 'frau', build: 'korpulent', size: 'XL', side: 'vorn', variant: 'klar' },
+    { id: 'werkzeug', title: 'Hammer und Schlüssel für die Werkstatt', shape: 'werkzeug', list: 'werkstatt', look: 'signal', font: 'alfa', product: 'metall', out: 'ohne', wcm: 100, hcm: 100, room: 'werkstatt', variant: 'mosaik' },
+    { id: 'anker', title: 'Anker mit Lieblingsinseln', shape: 'anker', list: 'kueste', look: 'meer', font: 'bebas', product: 'poster', frame: 'weiss', base: '#ffffff', wcm: 70, hcm: 100, room: 'bad', variant: 'mosaik' }
   ];
-  root.Ideen = { lists: LISTS, looks: LOOKS, examples: EX, listFor: function (s) { return SHAPE_LIST[s.id] || CAT_LIST[s.cat] || 'familie'; } };
+  root.Ideen = { lists: LISTS, looks: LOOKS, examples: EX, palette: palette, listFor: function (s) { return (s && (SHAPE_LIST[s.id] || SHAPE_LIST[s.g] || CAT_LIST[s.cat])) || 'familie'; } };
 })(window);

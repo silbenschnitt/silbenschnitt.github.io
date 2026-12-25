@@ -58,7 +58,7 @@
     if (x1 <= x0 || y1 <= y0) return null;
     var w = x1 - x0, h = y1 - y0;
     out.forEach(function (o) { for (var i = 1; i < o.length; i += 2) { o[i] = (o[i] - x0) / w; o[i + 1] = (o[i + 1] - y0) / h; } });
-    return { c: out, a: w / h };
+    var H = font._cap || (font._cap = -(font.getPath('H', 0, 0, 1000).getBoundingBox().y1) || 700); return { c: out, a: w / h, box: [x0, y0, x1, y1], cap: H };
   }
   function splits(t) {
     var v = [[t]], w = t.split(/\s+/); if (w.length < 2) { var h = t.split('-'); if (h.length === 2 && h[0].length > 2 && h[1].length > 2) v.push([h[0] + '-', h[1]]); return v; }
@@ -68,29 +68,52 @@
     return v;
   }
 
-  /* ---- Form vorbereiten: längste Seite = 1000 Einheiten ---- */
-  function prepShape(s, rot) {
-    var w = s.w, h = s.h, u = 1000 / Math.max(w, h), W = w * u, H = h * u, m = [u, 0, 0, u, 0, 0], t;
-    if (rot === 90) { m = [0, u, -u, 0, H, 0]; t = W; W = H; H = t; } else if (rot === 270) { m = [0, -u, u, 0, 0, W]; t = W; W = H; H = t; }
-    function P(d) { return new Path2D(d); }
-    return { W: W, H: H, m: m, u: u, out: s.out.map(P), cut: s.cut.map(P), line: s.line.map(function (l) { return [P(l[0]), l[1]]; }), raw: s };
+  /* ---- Form vorbereiten: längste Seite = 1000 Einheiten ----
+     o: rot (90er-Schritte), tilt (Grad), flip, stretch, grow (Einheiten, + dicker, - dünner) */
+  function P2(d, m) { var p = new Path2D(d); if (!m) return p; var q = new Path2D(); q.addPath(p, new DOMMatrix(m)); return q; }
+  function mul(a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; }
+  function mk(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+  function alphaOf(c) { var d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, f = new Float32Array(c.width * c.height); for (var i = 0; i < f.length; i++) f[i] = d[i * 4 + 3] / 255; return f; }
+  function prepShape(s, o) {
+    o = o || {}; var ang = (((o.rot || 0) + (o.tilt || 0)) % 360 + 360) % 360, r = ang * Math.PI / 180, st = o.stretch || 1, fx = o.flip ? -1 : 1, co = Math.cos(r), si = Math.sin(r), m0 = [co * st * fx, si * st * fx, -si, co, 0, 0], b = [1e9, 1e9, -1e9, -1e9];
+    if (Math.abs(ang % 90) < 0.01) { co = Math.round(co); si = Math.round(si); m0 = [co * st * fx, si * st * fx, -si, co, 0, 0]; [[0, 0], [s.w, 0], [0, s.h], [s.w, s.h]].forEach(function (p) { var x = m0[0] * p[0] + m0[2] * p[1], y = m0[1] * p[0] + m0[3] * p[1]; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }); }
+    else { var D = Math.hypot(s.w * st, s.h) * 1.02, k = 700 / D, c = mk(1400, 1400), x = c.getContext('2d', { willReadFrequently: true }); x.setTransform(k, 0, 0, k, 700, 700); s.out.forEach(function (d) { x.fill(P2(d, m0), s.eo ? 'evenodd' : 'nonzero'); }); var q = x.getImageData(0, 0, 1400, 1400).data; for (var i = 0; i < 1960000; i++) if (q[i * 4 + 3] > 100) { var X = i % 1400, Y = (i / 1400) | 0; if (X < b[0]) b[0] = X; if (X >= b[2]) b[2] = X + 1; if (Y < b[1]) b[1] = Y; if (Y >= b[3]) b[3] = Y + 1; } b = b.map(function (v) { return (v - 700) / k; }); }
+    var bw = b[2] - b[0], bh = b[3] - b[1], u = 1000 / Math.max(bw, bh), m = mul([u, 0, 0, u, -b[0] * u, -b[1] * u], m0), S = { W: bw * u, H: bh * u, m: m, u: u * Math.sqrt(st), raw: s, rule: s.eo ? 'evenodd' : 'nonzero', ang: ang, ring: {} };
+    S.svg = s.out.map(function (d) { return [d, m]; }); S.out = S.svg.map(function (q) { return P2(q[0], q[1]); });
+    if (o.grow) {
+      var g = o.grow, d2 = offset(S, g); if (d2) { var nw = S.W + 2 * g, nh = S.H + 2 * g, k2 = 1000 / Math.max(nw, nh), T = [k2, 0, 0, k2, g * k2, g * k2]; S.W = nw * k2; S.H = nh * k2; S.m = mul(T, m); S.u *= k2; S.rule = 'evenodd'; S.svg = [[d2, T]]; S.out = [P2(d2, T)]; S.ring = {}; S.grown = 1; }
+    }
+    m = S.m; S.a = (s.a || []).map(function (d) { return P2(d, m); }); S.b = s.b ? P2(s.b, m) : null; S.l = (s.l || []).map(function (l) { return [P2(l[0], m), l[1] * S.u]; });
+    S.feld = s.feld ? s.feld.map(function (d) { return P2(d, m); }) : null; S.block = (s.block || []).map(function (d) { return P2(d, m); });
+    if (s.disc) S.disc = Object.assign({ p: function (x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; } }, s.disc);
+    if (s.solo) { var z = s.solo, cx = z.x + z.w / 2, cy = z.y + z.h / 2, C = [m[0] * cx + m[2] * cy + m[4], m[1] * cx + m[3] * cy + m[5]], qr = ang % 180, w = z.w * st * S.u / Math.sqrt(st), h = z.h * S.u / Math.sqrt(st); if (qr > 45 && qr < 135) { var t = w; w = h; h = t; } if (ang % 90 > 1 && ang % 90 < 89) { w *= 0.62; h *= 0.62; } S.solo = { x: C[0] - w / 2, y: C[1] - h / 2, w: w, h: h }; }
+    return S;
   }
-  function shapeMask(S, gap) {
-    var W = Math.ceil(S.W), H = Math.ceil(S.H), c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d', { willReadFrequently: true });
-    x.setTransform.apply(x, S.m); x.fillStyle = '#000'; S.out.forEach(function (p) { x.fill(p); });
-    x.globalCompositeOperation = 'destination-out'; x.lineJoin = 'round'; x.lineCap = 'round';
-    S.cut.forEach(function (p) { x.fill(p); x.lineWidth = (gap * 2.4 + 4) / S.u; x.stroke(p); });
-    S.line.forEach(function (l) { x.lineWidth = l[1] + gap * 2.2 / S.u; x.stroke(l[0]); });
-    var d = x.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); for (var i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 140 ? 1 : 0;
-    return { m: m, W: W, H: H };
+  /* Umriss im Abstand d (Einheiten) als eigener Pfad */
+  function offset(S, d) {
+    var key = Math.round(d * 10); if (S.ring[key] !== undefined) return S.ring[key]; var q = 1.4, mg = Math.max(0, d) + 8, c = mk((S.W + 2 * mg) * q, (S.H + 2 * mg) * q), x = c.getContext('2d', { willReadFrequently: true }); x.setTransform(q, 0, 0, q, mg * q, mg * q); x.lineJoin = 'round'; x.lineWidth = Math.abs(d) * 2;
+    S.out.forEach(function (p) { x.fill(p, S.rule); }); if (d) { if (d < 0) x.globalCompositeOperation = 'destination-out'; S.out.forEach(function (p) { x.stroke(p); }); }
+    return (S.ring[key] = root.Kontur.trace(alphaOf(c), c.width, c.height, { min: 30, step: 1, corner: 6, angle: 0.9, smooth: 1.1, tol: 0.16, scale: 1 / q, x: mg * q, y: mg * q }) || null);
   }
+  /* Bereich, in dem Namen stehen dürfen. det: aus | dezent | frei */
+  function shapeMask(S, gap, det, solo) {
+    var W = Math.ceil(S.W), H = Math.ceil(S.H), c = mk(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000';
+    if (S.feld) S.feld.forEach(function (p) { x.fill(p); }); else S.out.forEach(function (p) { x.fill(p, S.rule); });
+    x.globalCompositeOperation = 'destination-out'; x.lineJoin = x.lineCap = 'round';
+    if (det !== 'aus') S.a.forEach(function (p) { x.fill(p, 'evenodd'); }); if (det === 'frei') { if (S.b) x.fill(S.b, 'evenodd'); S.l.forEach(function (l) { x.lineWidth = Math.max(l[1], 2); x.stroke(l[0]); }); }
+    S.block.forEach(function (p) { x.fill(p); }); if (S.disc && S.disc.label) { x.fill(discPath(S, S.disc.label)); }
+    if (S.solo && solo) x.fillRect(S.solo.x - gap, S.solo.y - gap, S.solo.w + 2 * gap, S.solo.h + 2 * gap);
+    var d = x.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); for (var i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 140 ? 1 : 0; return { m: m, W: W, H: H };
+  }
+  function discD(S, r) { var k = S.disc, d = ''; for (var i = 0; i < 72; i++) { var t = i * Math.PI / 36, p = k.p(k.cx + r * Math.cos(t), k.cy + r * Math.sin(t)); d += (i ? 'L' : 'M') + n2(p[0]) + ' ' + n2(p[1]); } return d + 'Z'; }
+  function discPath(S, r) { return new Path2D(discD(S, r)); }
 
   /* ---- Ergebnis des Generators in Pfade umwandeln ---- */
   function n2(v) { return Math.round(v * 100) / 100; }
   function buildPaths(items, words, geo, gap) {
     return items.map(function (it) {
-      var w = words[it.w], d = '', y0 = 1e9, y1 = -1e9, cap;
-      function pt(x, y) { if (y < y0) y0 = y; if (y > y1) y1 = y; return n2(x) + ' ' + n2(y); }
+      var w = words[it.w], d = '', x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, cap;
+      function pt(x, y) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; return n2(x) + ' ' + n2(y); }
       if (it.t === 'r') {
         var ln = w.lines[it.v], k = ln.length, wd = it.r ? it.H : it.W, ht = (it.r ? it.W : it.H) - gap * (k - 1), s = 0, y = 0; cap = 1e9;
         ln.forEach(function (t) { s += 1 / geo[t].a; });
@@ -117,113 +140,105 @@
           }
         });
       }
-      return { d: d, path: new Path2D(d), p: it.p, cap: cap, y0: y0, y1: y1, text: w.text };
+      return { d: d, path: new Path2D(d), p: it.p, cap: cap, x0: x0, x1: x1, y0: y0, y1: y1, text: w.text, raw: w.raw };
     });
   }
 
-  /* ---- Zeichnen ----
-     ctx-Koordinaten: Motiv beginnt bei (x,y), sc = Pixel je Einheit; Kontur ragt um cw nach außen */
+  /* ---- Zeichnen ---- */
   var layers = {};
-  function layer(k, w, h) { var c = layers[k] || (layers[k] = document.createElement('canvas')); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; var x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, w, h); return x; }
-  function pad(st) { return st.contour ? st.contourW : 0; }
-  function imgBox(D, st) { var im = st.img, iw = im.width, ih = im.height, k = Math.max(D.S.W / iw, D.S.H / ih) * (st.imgZoom || 1), w = iw * k, h = ih * k; return { x: (D.S.W - w) * (st.imgX === undefined ? 0.5 : st.imgX), y: (D.S.H - h) * (st.imgY === undefined ? 0.5 : st.imgY), w: w, h: h }; }
-  function colorOf(st, p) { return p === 1 ? st.t1 : p === 2 ? st.t2 : st.t3; }
-  function grad(x, D, st) { var a = (st.angle || 0) * Math.PI / 180, cx = D.S.W / 2, cy = D.S.H / 2, r = (Math.abs(Math.sin(a)) * D.S.W + Math.abs(Math.cos(a)) * D.S.H) / 2, g = x.createLinearGradient(cx - Math.sin(a) * r, cy - Math.cos(a) * r, cx + Math.sin(a) * r, cy + Math.cos(a) * r); g.addColorStop(0, st.bg1); g.addColorStop(1, st.bg2); return g; }
+  function layer(k, w, h) { var c = layers[k] || (layers[k] = document.createElement('canvas')); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; var x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.setLineDash([]); x.clearRect(0, 0, w, h); return x; }
+  /* Linien um die Form: at = Abstand des inneren Rands zur Form */
+  function lines(st) {
+    if (!st.contour) return { L: [], tot: 0 }; var L = [{ at: 0, w: st.contourW, c: st.contourC }], p = st.contourW; if (st.cn > 1) { p += st.cg; L.push({ at: p, w: st.cw2, c: st.c2 }); p += st.cw2; } if (st.cn > 2) { p += st.cg; L.push({ at: p, w: st.cw2, c: st.c3 }); p += st.cw2; } return { L: L, tot: p };
+  }
+  function shadow(st) { if (!st.sh) return null; var a = st.shA * Math.PI / 180; return { dx: Math.cos(a) * st.shD, dy: Math.sin(a) * st.shD, c: st.shC }; }
+  function pad(st) { var s = shadow(st); return lines(st).tot + (s ? Math.max(Math.abs(s.dx), Math.abs(s.dy)) : 0); }
+  /* Bild auf eine Fläche W x H legen; fit = Lage aus dem Freistellen */
+  function imgBox(im, W, H, zoom, px, py, fit) { var k, w, h; if (fit) { w = W / fit.w * zoom; h = H / fit.h * zoom; return { x: W / 2 - (fit.x + fit.w / 2) / fit.w * W * zoom + (px - 0.5) * W, y: H / 2 - (fit.y + fit.h / 2) / fit.h * H * zoom + (py - 0.5) * H, w: w, h: h }; } k = Math.max(W / im.width, H / im.height) * (zoom || 1); w = im.width * k; h = im.height * k; return { x: (W - w) * (px === undefined ? 0.5 : px), y: (H - h) * (py === undefined ? 0.5 : py), w: w, h: h }; }
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function mix(a, b, t) { var A = rgb(a), B = rgb(b); return '#' + A.map(function (v, i) { return ('0' + Math.round(v + (B[i] - v) * t).toString(16)).slice(-2); }).join(''); }
+  function colorOf(st, w) { var c = (st.wc && st.wc[w.raw]) || (w.p === 1 ? st.t1 : w.p === 2 ? st.t2 : st.t3); return w.p === 4 && st.fade ? mix(c, st.bg1, st.fade) : c; }
+  function gradPts(D, st) { var a = (st.angle || 0) * Math.PI / 180, cx = D.S.W / 2, cy = D.S.H / 2, r = (Math.abs(Math.sin(a)) * D.S.W + Math.abs(Math.cos(a)) * D.S.H) / 2; return [cx - Math.sin(a) * r, cy - Math.cos(a) * r, cx + Math.sin(a) * r, cy + Math.cos(a) * r]; }
+  function dash(st, w) { return st.cdash === 'strich' ? [w * 3.2, w * 2.2] : st.cdash === 'punkt' ? [0.01, w * 1.9] : []; }
+  /* Helligkeit, Kontrast, Sättigung, Unschärfe (Prozent) auf ein Foto anwenden; Ergebnis wird gemerkt */
+  function adjust(im, a) {
+    if (!a || (!a.b && !a.k && !a.s && !a.u)) return im; var key = [a.b, a.k, a.s, a.u].join(); if (im._key === key) return im._adj;
+    var c = mk(im.width, im.height), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0);
+    if (a.u) { var q = a.u / 100 * Math.max(c.width, c.height) * 0.03 + 1, t = mk(c.width / q, c.height / q), tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, t.width, t.height); var t2 = mk(t.width, t.height), t3 = t2.getContext('2d'); for (var n = 0; n < 6; n++) { t3.globalAlpha = 1; t3.drawImage(t, 0, 0); t3.globalAlpha = 0.34; t3.drawImage(t, 1, 0); t3.drawImage(t, -1, 0); t3.drawImage(t, 0, 1); t3.drawImage(t, 0, -1); var s = t; t = t2; t2 = s; t3 = t2.getContext('2d'); } x.drawImage(t, 0, 0, c.width, c.height); }
+    if (a.b || a.k || a.s) { var L = new Float32Array(256), kk = a.k >= 0 ? 1 + a.k / 100 * 1.8 : 1 + a.k / 100 * 0.92, br = a.b / 100 * 150, sat = 1 + (a.s || 0) / 100, i, v; for (i = 0; i < 256; i++) L[i] = (i - 128) * kk + 128 + br; for (var y = 0; y < c.height; y += 512) { var hh = Math.min(512, c.height - y), I = x.getImageData(0, y, c.width, hh), d = I.data; for (i = 0; i < d.length; i += 4) { var r = L[d[i]], g = L[d[i + 1]], b = L[d[i + 2]]; if (sat !== 1) { v = 0.3 * r + 0.59 * g + 0.11 * b; r = v + (r - v) * sat; g = v + (g - v) * sat; b = v + (b - v) * sat; } d[i] = r; d[i + 1] = g; d[i + 2] = b; } x.putImageData(I, 0, y); } }
+    im._key = key; im._adj = c; return c;
+  }
+  function labelText(D, st) { // Beschriftung des Etiketts
+    if (!st.lab || !D.S.disc || !D.S.disc.label) return null; if (D._labKey === st.lab.join('|')) return D._lab; D._labKey = st.lab.join('|'); var k = D.S.disc, R = k.label, d = '', fs = D.fs;
+    st.lab.forEach(function (t, i) { t = String(t || '').trim(); if (!t) return; var g = outline(fs, t, false); if (!g) return; var cy = i ? R * 0.5 : -R * 0.5, half = Math.sqrt(R * R - Math.pow(Math.abs(cy) + R * 0.16, 2)) * 0.9, h = Math.min(R * 0.36, half * 2 / g.a), w = h * g.a; g.c.forEach(function (c) { d += c[0]; for (var j = 1; j < c.length; j += 2) { var q = k.p(k.cx - w / 2 + c[j] * w, k.cy + cy - h / 2 + c[j + 1] * h); d += (j > 1 ? ' ' : '') + n2(q[0]) + ' ' + n2(q[1]); } }); });
+    return (D._lab = d ? { d: d, path: new Path2D(d) } : null);
+  }
+  /* ctx beliebig groß; Motiv beginnt bei (ox,oy), sc = Pixel je Einheit
+     opt: y0,y1 Streifen; mono einfarbig; anim(i, w) -> {x,y,s,r,a} je Name; ohneText */
   function draw(ctx, D, st, ox, oy, sc, opt) {
-    opt = opt || {}; var cw = ctx.canvas.width, ch = ctx.canvas.height, S = D.S, x = layer('a', cw, ch), mono = opt.mono;
+    opt = opt || {}; var cw = ctx.canvas.width, ch = ctx.canvas.height, S = D.S, x = layer('a', cw, ch), mono = opt.mono, C = lines(st), sh = shadow(st);
     function unit(c) { c.setTransform(sc, 0, 0, sc, ox, oy); }
-    function shp(c) { unit(c); c.transform.apply(c, S.m); }
+    function sil(grow, c, dx, dy) { unit(x); if (dx || dy) x.translate(dx, dy); x.fillStyle = x.strokeStyle = c; x.lineWidth = 2 * grow; S.out.forEach(function (p) { x.fill(p, S.rule); if (grow) x.stroke(p); }); }
     var tp = opt.y0 !== undefined ? (opt.y0 - oy) / sc : -1e9, bt = opt.y1 !== undefined ? (opt.y1 - oy) / sc : 1e9;
-    x.lineJoin = 'round'; x.lineCap = 'round'; shp(x);
-    if (st.contour) { x.strokeStyle = mono || st.contourC; x.lineWidth = 2 * st.contourW / S.u; S.out.forEach(function (p) { x.stroke(p); }); }
-    if (st.bgMode === 'ohne') { x.globalCompositeOperation = 'destination-out'; S.out.forEach(function (p) { x.fill(p); }); x.globalCompositeOperation = 'source-over'; }
+    x.lineJoin = 'round'; x.lineCap = st.cdash === 'punkt' ? 'round' : 'butt';
+    if (sh) sil(C.tot, mono || sh.c, sh.dx, sh.dy); if (C.L.length > 1 && st.cgOn) sil(C.tot, mono || st.cgC);
+    unit(x); C.L.forEach(function (l, i) { if (!i && !dash(st, 1).length) return; var d = offset(S, l.at + l.w / 2); if (!d) return; x.strokeStyle = mono || l.c; x.lineWidth = l.w; x.setLineDash(dash(st, l.w)); x.stroke(new Path2D(d)); x.setLineDash([]); });
+    if (C.L.length && !dash(st, 1).length) sil(C.L[0].w, mono || C.L[0].c);
+    unit(x); x.lineCap = 'round';
+    if (st.bgMode === 'ohne') { x.globalCompositeOperation = 'destination-out'; S.out.forEach(function (p) { x.fill(p, S.rule); }); x.globalCompositeOperation = 'source-over'; }
     else {
-      var b = x, own = st.bgMode === 'bild' && st.img && !mono; if (own) { b = layer('b', cw, ch); shp(b); }
-      if (st.bgMode === 'verlauf' && !mono) { // Verlauf im Motivraum
-        b = layer('b', cw, ch); shp(b); b.fillStyle = '#000'; S.out.forEach(function (p) { b.fill(p); }); unit(b); b.globalCompositeOperation = 'source-atop'; b.fillStyle = grad(b, D, st); b.fillRect(-5, -5, S.W + 10, S.H + 10); own = true;
-      } else {
-        b.fillStyle = mono || st.bg1; S.out.forEach(function (p) { b.fill(p); });
-        if (own) { unit(b); b.globalCompositeOperation = 'source-atop'; var q = imgBox(D, st); b.imageSmoothingQuality = 'high'; b.drawImage(st.img, q.x, q.y, q.w, q.h); if (st.imgDim) { b.fillStyle = st.dimC || '#000'; b.globalAlpha = Math.abs(st.imgDim); b.fillRect(-5, -5, S.W + 10, S.H + 10); b.globalAlpha = 1; } }
-      }
-      if (own) { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(b.canvas, 0, 0); }
+      x.fillStyle = mono || st.bg1; if (st.bgMode === 'verlauf' && !mono) { var gp = gradPts(D, st), g = x.createLinearGradient(gp[0], gp[1], gp[2], gp[3]); g.addColorStop(0, st.bg1); g.addColorStop(1, st.bg2); x.fillStyle = g; }
+      S.out.forEach(function (p) { x.fill(p, S.rule); });
+      if (st.bgMode === 'bild' && st.img && !mono) { var q = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); S.out.forEach(function (p) { x.save(); x.clip(p, S.rule); x.globalAlpha = st.imgOp === undefined ? 1 : st.imgOp; x.imageSmoothingQuality = 'high'; x.drawImage(st.img, q.x, q.y, q.w, q.h); x.restore(); }); }
     }
-    shp(x);
-    S.cut.forEach(function (p) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fill(p); x.globalCompositeOperation = 'source-over'; if (st.contour) { x.strokeStyle = mono || st.contourC; x.lineWidth = st.contourW * 0.8 / S.u; x.stroke(p); } });
-    S.line.forEach(function (l) { x.lineWidth = l[1]; if (st.contour) { x.strokeStyle = mono || st.contourC; x.globalCompositeOperation = 'source-atop'; } else x.globalCompositeOperation = 'destination-out'; x.stroke(l[0]); x.globalCompositeOperation = 'source-over'; });
-    var tx = x, inText = st.bgMode2 === 'schrift' && st.img && !mono; if (inText) tx = layer('b', cw, ch);
-    unit(tx); tx.lineJoin = 'round';
-    (D.paths || []).forEach(function (w) { if (w.y1 < tp - 6 || w.y0 > bt + 6) return; var c = mono || (inText ? '#000' : colorOf(st, w.p)); tx.fillStyle = c; tx.fill(w.path); if (D.faux) { tx.strokeStyle = c; tx.lineWidth = Math.min(w.cap * 0.055, D.gap * 1.1); tx.stroke(w.path); } });
-    if (inText) { tx.globalCompositeOperation = 'source-atop'; var z = imgBox(D, st); tx.drawImage(st.img, z.x, z.y, z.w, z.h); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tx.canvas, 0, 0); }
+    if (st.det !== 'aus' && !(mono && st.bgMode !== 'ohne')) {
+      var dc = mono || st.detC; x.fillStyle = x.strokeStyle = dc; S.a.forEach(function (p) { x.fill(p, 'evenodd'); }); if (st.det === 'frei' || !mono) { x.globalAlpha = st.det === 'frei' ? 1 : st.detA; if (S.b) { x.fill(S.b, 'evenodd'); if (st.detW > 1) { x.lineWidth = (st.detW - 1) * 3; x.stroke(S.b); } } S.l.forEach(function (l) { x.lineWidth = Math.max(0.6, l[1] * st.detW); x.stroke(l[0]); }); x.globalAlpha = 1; }
+    }
+    if (S.disc && S.disc.label && !(mono && st.bgMode !== 'ohne')) { x.fillStyle = mono || st.labC || st.contourC; x.fill(discPath(S, S.disc.label)); if (!mono) { x.fillStyle = st.bg1; x.fill(discPath(S, S.disc.hole || 12)); x.strokeStyle = st.bg1; x.lineWidth = 2; x.stroke(discPath(S, S.disc.label * 0.94)); var lt = labelText(D, st); if (lt) { x.fillStyle = st.bg1; x.fill(lt.path); } } }
+    if (!opt.ohneText) {
+      var tx = x, inText = st.bgMode2 === 'schrift' && st.img && !mono; if (inText) tx = layer('b', cw, ch); unit(tx); tx.lineJoin = 'round';
+      (D.paths || []).forEach(function (w, i) {
+        if (w.y1 < tp - 6 || w.y0 > bt + 6) return; var c = mono || (inText ? '#000' : colorOf(st, w)), an = opt.anim && opt.anim(i, w); if (opt.anim) { if (!an) return; var mx = (w.x0 + w.x1) / 2, my = (w.y0 + w.y1) / 2; unit(tx); tx.translate(mx + an.x, my + an.y); tx.rotate(an.r); tx.scale(an.s, an.s); tx.translate(-mx, -my); tx.globalAlpha = an.a; }
+        tx.fillStyle = c; tx.fill(w.path); if (D.faux) { tx.strokeStyle = c; tx.lineWidth = Math.min(w.cap * 0.055, D.gap * 1.1); tx.stroke(w.path); }
+      }); tx.globalAlpha = 1; unit(tx);
+      if (inText) { tx.globalCompositeOperation = 'source-atop'; var z = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); tx.drawImage(st.img, z.x, z.y, z.w, z.h); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tx.canvas, 0, 0); }
+    }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(x.canvas, 0, 0); ctx.restore();
   }
-  /* Motiv als eigenes Bild mit transparentem Grund, Höhe/Breite in Pixeln einschließlich Kontur */
-  function toCanvas(D, st, pxPerUnit) {
-    var p = pad(st) + 1, c = document.createElement('canvas'); c.width = Math.max(2, Math.round((D.S.W + 2 * p) * pxPerUnit)); c.height = Math.max(2, Math.round((D.S.H + 2 * p) * pxPerUnit));
-    draw(c.getContext('2d'), D, st, p * pxPerUnit, p * pxPerUnit, pxPerUnit); return c;
-  }
+  /* Motiv als eigenes Bild mit transparentem Grund */
+  function toCanvas(D, st, pxPerUnit, opt) { var p = pad(st) + 1, c = mk(Math.max(2, Math.round((D.S.W + 2 * p) * pxPerUnit)), Math.max(2, Math.round((D.S.H + 2 * p) * pxPerUnit))); draw(c.getContext('2d'), D, st, p * pxPerUnit, p * pxPerUnit, pxPerUnit, opt); return c; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function toSVG(D, st, mmPerUnit, imgData, page) {
-    var S = D.S, p = pad(st), W = S.W + 2 * p, H = S.H + 2 * p, raw = S.raw, tr = 'matrix(' + S.m.map(function (v) { return Math.round(v * 1e5) / 1e5; }).join(' ') + ')', o = [], cu = S.u;
-    var hasMask = raw.cut.length || (raw.line.length && !st.contour);
-    var defs = '<clipPath id="form">' + raw.out.map(function (d) { return '<path transform="' + tr + '" d="' + d + '"/>'; }).join('') + '</clipPath>';
-    if (hasMask) defs += '<mask id="frei" maskUnits="userSpaceOnUse" x="-60" y="-60" width="' + n2(S.W + 120) + '" height="' + n2(S.H + 120) + '"><rect x="-60" y="-60" width="' + n2(S.W + 120) + '" height="' + n2(S.H + 120) + '" fill="#fff"/><g transform="' + tr + '" fill="#000">' + raw.cut.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + (st.contour ? '' : raw.line.map(function (l) { return '<path d="' + l[0] + '" fill="none" stroke="#000" stroke-width="' + l[1] + '" stroke-linecap="round"/>'; }).join('')) + '</g></mask>';
-    if (st.bgMode === 'ohne') defs += '<mask id="aussen" maskUnits="userSpaceOnUse" x="-60" y="-60" width="' + n2(S.W + 120) + '" height="' + n2(S.H + 120) + '"><rect x="-60" y="-60" width="' + n2(S.W + 120) + '" height="' + n2(S.H + 120) + '" fill="#fff"/><g transform="' + tr + '" fill="#000">' + raw.out.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g></mask>';
-    var a = (st.angle || 0) * Math.PI / 180, r = (Math.abs(Math.sin(a)) * S.W + Math.abs(Math.cos(a)) * S.H) / 2;
-    if (st.bgMode === 'verlauf') defs += '<linearGradient id="verlauf" gradientUnits="userSpaceOnUse" x1="' + n2(S.W / 2 - Math.sin(a) * r) + '" y1="' + n2(S.H / 2 - Math.cos(a) * r) + '" x2="' + n2(S.W / 2 + Math.sin(a) * r) + '" y2="' + n2(S.H / 2 + Math.cos(a) * r) + '"><stop offset="0" stop-color="' + st.bg1 + '"/><stop offset="1" stop-color="' + st.bg2 + '"/></linearGradient>';
-    var inText = st.bgMode2 === 'schrift' && imgData; if (inText) defs += '<clipPath id="schrift">' + D.paths.map(function (w) { return '<path d="' + w.d + '"/>'; }).join('') + '</clipPath>';
-    if (st.contour) o.push('<g transform="' + tr + '" fill="none" stroke="' + st.contourC + '" stroke-width="' + n2(2 * st.contourW / cu) + '" stroke-linejoin="round"' + '>' + raw.out.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g>');
-    if (st.bgMode === 'ohne' && o.length) o[0] = '<g mask="url(#aussen)">' + o[0] + '</g>';
+  /* back: {x,y,w,h,r,c,img,box,op} = Fläche hinter dem Motiv in Einheiten */
+  function toSVG(D, st, mmPerUnit, imgData, back) {
+    var S = D.S, p = pad(st), X0 = -p, Y0 = -p, W = S.W + 2 * p, H = S.H + 2 * p, o = [], C = lines(st), sh = shadow(st), rule = ' fill-rule="' + S.rule + '"', big = '<rect x="-3000" y="-3000" width="8000" height="8000" fill="#fff"/>';
+    if (back) { X0 = back.x; Y0 = back.y; W = back.w; H = back.h; }
+    function M(m) { return m ? ' transform="matrix(' + m.map(function (v) { return Math.round(v * 1e5) / 1e5; }).join(' ') + ')"' : ''; }
+    function out(attr, ex) { return '<g ' + attr + '>' + S.svg.map(function (q) { return '<path' + M(q[1]) + ' d="' + q[0] + '"' + rule + (ex || '') + '/>'; }).join('') + '</g>'; }
+    function sil(g, c, dx, dy) { return out('fill="' + c + '" stroke="' + c + '" stroke-width="' + n2(2 * g) + '" stroke-linejoin="round"' + (dx || dy ? ' transform="translate(' + n2(dx) + ' ' + n2(dy) + ')"' : ''), ' vector-effect="non-scaling-stroke"'); }
+    // Umrissbreite ohne vector-effect umrechnen, damit alle Programme sie gleich lesen
+    function silS(g, c, dx, dy) { return '<g fill="' + c + '" stroke="' + c + '" stroke-linejoin="round"' + (dx || dy ? ' transform="translate(' + n2(dx) + ' ' + n2(dy) + ')"' : '') + '>' + S.svg.map(function (q) { var k = Math.sqrt(Math.abs(q[1][0] * q[1][3] - q[1][1] * q[1][2])); return '<path' + M(q[1]) + ' d="' + q[0] + '"' + rule + ' stroke-width="' + n2(2 * g / k) + '"/>'; }).join('') + '</g>'; } sil = silS;
+    var defs = '<clipPath id="form">' + S.svg.map(function (q) { return '<path' + M(q[1]) + ' d="' + q[0] + '" clip-rule="' + S.rule + '"/>'; }).join('') + '</clipPath>', cont = '';
+    if (sh) cont += sil(C.tot, sh.c, sh.dx, sh.dy); if (C.L.length > 1 && st.cgOn) cont += sil(C.tot, st.cgC);
+    C.L.forEach(function (l, i) { if (!i && !dash(st, 1).length) return; var d = offset(S, l.at + l.w / 2), a = dash(st, l.w); if (d) cont += '<path d="' + d + '" fill="none" stroke="' + l.c + '" stroke-width="' + n2(l.w) + '" stroke-linejoin="round"' + (a.length ? ' stroke-dasharray="' + a.map(n2).join(' ') + '" stroke-linecap="' + (st.cdash === 'punkt' ? 'round' : 'butt') + '"' : '') + '/>'; });
+    if (C.L.length && !dash(st, 1).length) cont += sil(C.L[0].w, C.L[0].c);
+    if (st.bgMode === 'ohne' && cont) { defs += '<mask id="aussen" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="8000" height="8000">' + big + out('fill="#000"') + '</mask>'; cont = '<g mask="url(#aussen)">' + cont + '</g>'; }
+    if (back) { defs += '<clipPath id="flaeche"><rect x="' + n2(back.x) + '" y="' + n2(back.y) + '" width="' + n2(back.w) + '" height="' + n2(back.h) + '" rx="' + n2(back.r || 0) + '"/></clipPath>'; o.push('<g clip-path="url(#flaeche)"><rect x="' + n2(back.x) + '" y="' + n2(back.y) + '" width="' + n2(back.w) + '" height="' + n2(back.h) + '" fill="' + back.c + '"/>' + (back.img ? '<image href="' + back.img + '" x="' + n2(back.x + back.box.x) + '" y="' + n2(back.y + back.box.y) + '" width="' + n2(back.box.w) + '" height="' + n2(back.box.h) + '" opacity="' + back.op + '" preserveAspectRatio="none"/>' : '') + '</g>'); }
+    o.push(cont);
     if (st.bgMode !== 'ohne') {
-      var f = '<rect x="-2" y="-2" width="' + n2(S.W + 4) + '" height="' + n2(S.H + 4) + '" fill="' + (st.bgMode === 'verlauf' ? 'url(#verlauf)' : st.bg1) + '"/>';
-      if (st.bgMode === 'bild' && imgData) { var q = imgBox(D, st); f += '<image href="' + imgData + '" x="' + n2(q.x) + '" y="' + n2(q.y) + '" width="' + n2(q.w) + '" height="' + n2(q.h) + '" preserveAspectRatio="none"/>'; if (st.imgDim) f += '<rect x="-2" y="-2" width="' + n2(S.W + 4) + '" height="' + n2(S.H + 4) + '" fill="' + (st.dimC || '#000') + '" opacity="' + Math.abs(st.imgDim) + '"/>'; }
+      var gp = gradPts(D, st); if (st.bgMode === 'verlauf') defs += '<linearGradient id="verlauf" gradientUnits="userSpaceOnUse" x1="' + n2(gp[0]) + '" y1="' + n2(gp[1]) + '" x2="' + n2(gp[2]) + '" y2="' + n2(gp[3]) + '"><stop offset="0" stop-color="' + st.bg1 + '"/><stop offset="1" stop-color="' + st.bg2 + '"/></linearGradient>';
+      var f = '<rect x="-3" y="-3" width="' + n2(S.W + 6) + '" height="' + n2(S.H + 6) + '" fill="' + (st.bgMode === 'verlauf' ? 'url(#verlauf)' : st.bg1) + '"/>'; if (st.bgMode === 'bild' && imgData) { var q = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); f += '<image href="' + imgData + '" x="' + n2(q.x) + '" y="' + n2(q.y) + '" width="' + n2(q.w) + '" height="' + n2(q.h) + '" opacity="' + (st.imgOp === undefined ? 1 : st.imgOp) + '" preserveAspectRatio="none"/>'; }
       o.push('<g clip-path="url(#form)">' + f + '</g>');
     }
-    var body = hasMask ? '<g mask="url(#frei)">' + o.join('') + '</g>' : o.join('');
-    if (st.contour) body += '<g transform="' + tr + '" fill="none" stroke="' + st.contourC + '" stroke-linejoin="round" stroke-linecap="round">' + raw.cut.map(function (d) { return '<path d="' + d + '" stroke-width="' + n2(st.contourW * 0.8 / cu) + '"/>'; }).join('') + '</g><g clip-path="url(#form)"><g transform="' + tr + '" fill="none" stroke="' + st.contourC + '" stroke-linejoin="round" stroke-linecap="round">' + raw.line.map(function (l) { return '<path d="' + l[0] + '" stroke-width="' + l[1] + '"/>'; }).join('') + '</g></g>';
-    var txt = D.paths.map(function (w) { var c = colorOf(st, w.p); return '<path d="' + w.d + '" fill="' + c + '"' + (D.faux ? ' stroke="' + c + '" stroke-width="' + n2(Math.min(w.cap * 0.055, D.gap * 1.1)) + '" stroke-linejoin="round"' : '') + '><title>' + esc(w.text) + '</title></path>'; }).join('\n');
-    if (inText) { var z = imgBox(D, st); txt = '<g clip-path="url(#schrift)"><image href="' + imgData + '" x="' + n2(z.x) + '" y="' + n2(z.y) + '" width="' + n2(z.w) + '" height="' + n2(z.h) + '" preserveAspectRatio="none"/></g>'; }
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(W * mmPerUnit) + 'mm" height="' + n2(H * mmPerUnit) + 'mm" viewBox="' + n2(-p) + ' ' + n2(-p) + ' ' + n2(W) + ' ' + n2(H) + '"><defs>' + defs + '</defs>' + body + '\n' + txt + '</svg>';
+    if (st.det !== 'aus') { var R = S.raw, al = st.det === 'frei' ? 1 : st.detA, t = '<g' + M(S.m) + ' fill="' + st.detC + '" stroke="none">' + (R.a || []).map(function (d) { return '<path d="' + d + '" fill-rule="evenodd"/>'; }).join('') + '</g>'; if (R.b || (R.l || []).length) t += '<g' + M(S.m) + ' opacity="' + al + '" stroke-linecap="round" stroke-linejoin="round">' + (R.b ? '<path d="' + R.b + '" fill="' + st.detC + '" fill-rule="evenodd"' + (st.detW > 1 ? ' stroke="' + st.detC + '" stroke-width="' + n2((st.detW - 1) * 3 / S.u) + '"' : '') + '/>' : '') + (R.l || []).map(function (l) { return '<path d="' + l[0] + '" fill="none" stroke="' + st.detC + '" stroke-width="' + n2(l[1] * st.detW) + '"/>'; }).join('') + '</g>'; o.push(t); }
+    if (S.disc && S.disc.label) { o.push('<path d="' + discD(S, S.disc.label) + '" fill="' + (st.labC || st.contourC) + '"/><path d="' + discD(S, S.disc.hole || 12) + '" fill="' + st.bg1 + '"/>'); var lt = labelText(D, st); if (lt) o.push('<path d="' + lt.d + '" fill="' + st.bg1 + '"/>'); }
+    var inText = st.bgMode2 === 'schrift' && imgData, txt; if (inText) { defs += '<clipPath id="schrift">' + D.paths.map(function (w) { return '<path d="' + w.d + '"/>'; }).join('') + '</clipPath>'; var z = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); txt = '<g clip-path="url(#schrift)"><image href="' + imgData + '" x="' + n2(z.x) + '" y="' + n2(z.y) + '" width="' + n2(z.w) + '" height="' + n2(z.h) + '" preserveAspectRatio="none"/></g>'; }
+    else txt = D.paths.map(function (w) { var c = colorOf(st, w); return '<path d="' + w.d + '" fill="' + c + '"' + (D.faux ? ' stroke="' + c + '" stroke-width="' + n2(Math.min(w.cap * 0.055, D.gap * 1.1)) + '" stroke-linejoin="round"' : '') + '><title>' + esc(w.text) + '</title></path>'; }).join('\n');
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(W * mmPerUnit) + 'mm" height="' + n2(H * mmPerUnit) + 'mm" viewBox="' + n2(X0) + ' ' + n2(Y0) + ' ' + n2(W) + ' ' + n2(H) + '"><defs>' + defs + '</defs>' + o.join('\n') + '\n' + txt + '</svg>';
   }
 
-  /* ---- Eigene Form: Bild -> Umrisspfad ---- */
-  function traceImage(img) {
-    var N = 420, k = N / Math.max(img.width, img.height), w = Math.max(8, Math.round(img.width * k)), h = Math.max(8, Math.round(img.height * k)), W = w + 4, H = h + 4, c = document.createElement('canvas'); c.width = W; c.height = H;
-    var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 2, 2, w, h); var d = x.getImageData(0, 0, W, H).data, i, a = 0, n = W * H, f = new Float32Array(n);
-    for (i = 0; i < n; i++) if (d[i * 4 + 3] < 128) a++;
-    var alpha = a > n * 0.06 + (W * H - w * h);
-    if (alpha) for (i = 0; i < n; i++) f[i] = d[i * 4 + 3] / 255;
-    else { // Hintergrundfarbe aus den Ecken bestimmen
-      var ref = [0, 0, 0]; [[3, 3], [W - 4, 3], [3, H - 4], [W - 4, H - 4]].forEach(function (q) { var o = (q[1] * W + q[0]) * 4; for (var j = 0; j < 3; j++) ref[j] += d[o + j] / 4; });
-      for (i = 0; i < n; i++) { var X = i % W, Y = (i / W) | 0; if (X < 2 || Y < 2 || X >= W - 2 || Y >= H - 2) { f[i] = 0; continue; } var e = Math.hypot(d[i * 4] - ref[0], d[i * 4 + 1] - ref[1], d[i * 4 + 2] - ref[2]); f[i] = Math.min(1, e / 120); }
-    }
-    // weichzeichnen
-    for (var ps = 0; ps < 2; ps++) { var g = new Float32Array(n); for (var y = 1; y < H - 1; y++) for (var xx = 1; xx < W - 1; xx++) { i = y * W + xx; g[i] = (f[i] * 4 + (f[i - 1] + f[i + 1] + f[i - W] + f[i + W]) * 2 + f[i - W - 1] + f[i - W + 1] + f[i + W - 1] + f[i + W + 1]) / 16; } f = g; }
-    // Marching Squares, Segmente verketten
-    var seg = {}, T = 0.5; function key(p) { return Math.round(p[0] * 50) + '_' + Math.round(p[1] * 50); }
-    for (y = 0; y < H - 1; y++) for (xx = 0; xx < W - 1; xx++) {
-      var A = f[y * W + xx], B = f[y * W + xx + 1], C = f[(y + 1) * W + xx + 1], E = f[(y + 1) * W + xx], s = (A > T ? 8 : 0) | (B > T ? 4 : 0) | (C > T ? 2 : 0) | (E > T ? 1 : 0); if (!s || s === 15) continue;
-      var t = [xx + (T - A) / (B - A), y], r = [xx + 1, y + (T - B) / (C - B)], b = [xx + (T - E) / (C - E), y + 1], l = [xx, y + (T - A) / (E - A)], q = { 1: [[b, l]], 2: [[r, b]], 3: [[r, l]], 4: [[t, r]], 5: [[t, l], [b, r]], 6: [[t, b]], 7: [[t, l]], 8: [[l, t]], 9: [[b, t]], 10: [[l, b], [r, t]], 11: [[r, t]], 12: [[l, r]], 13: [[b, r]], 14: [[l, b]] }[s];
-      q.forEach(function (z) { seg[key(z[0])] = z; });
-    }
-    var loops = [], ks; while ((ks = Object.keys(seg)).length) { var z = seg[ks[0]], L = [], g2 = 0; while (z && g2++ < 40000) { delete seg[key(z[0])]; L.push(z[0]); z = seg[key(z[1])]; } if (L.length > 24) loops.push(L); }
-    function ar(L) { var s = 0; for (var i = 0; i < L.length; i++) { var p = L[i], q = L[(i + 1) % L.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
-    loops = loops.filter(function (L) { return Math.abs(ar(L)) > n * 0.002; }); if (!loops.length) return null;
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; loops.forEach(function (L) { L.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
-    var q2 = 1000 / Math.max(x1 - x0, y1 - y0);
-    var dd = loops.map(function (L) { // glätten und als Kurve ausgeben
-      for (var ps = 0; ps < 3; ps++) L = L.map(function (p, i) { var a = L[(i + L.length - 1) % L.length], b = L[(i + 1) % L.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
-      var st = Math.max(1, Math.round(L.length / Math.min(420, L.length / 2))); return 'M' + L.filter(function (_, i) { return i % st === 0; }).map(function (p) { return n2((p[0] - x0) * q2) + ' ' + n2((p[1] - y0) * q2); }).join('L') + 'Z';
-    }).join('');
-    return { id: 'eigene', name: 'Eigene Form', cat: 'eigene', w: (x1 - x0) * q2, h: (y1 - y0) * q2, out: [dd], cut: [], line: [] };
-  }
-  /* Buchstaben oder Zahl als Form */
-  function textShape(text) {
-    return loadFile('archivo-black-400').then(function (font) {
-      var g = outline({ main: font, alt: [] }, text, false); if (!g) return null; var h = 1000, w = h * g.a, d = '';
-      g.c.forEach(function (c) { d += c[0]; for (var i = 1; i < c.length; i += 2) d += (i > 1 ? ' ' : '') + n2(c[i] * w) + ' ' + n2(c[i + 1] * h); });
-      return { id: 'text', name: '„' + text + '“', cat: 'text', w: w, h: h, out: [d], cut: [], line: [] };
-    });
-  }
+  /* ---- Wörter als Form ---- */
+  var FORMFONTS = [['archivo-black-400', 'Archivo Black'], ['dela-gothic-one-400', 'Dela Gothic'], ['alfa-slab-one-400', 'Alfa Slab'], ['anton-400', 'Anton'], ['fredoka-700', 'Fredoka'], ['montserrat-900', 'Montserrat'], ['righteous-400', 'Righteous'], ['lobster-400', 'Lobster'], ['bangers-400', 'Bangers'], ['abril-fatface-400', 'Abril Fatface'], ['cinzel-900', 'Cinzel'], ['permanent-marker-400', 'Permanent Marker']];
+  function textShape(o) { return loadFile(o.f || 'archivo-black-400').then(function (font) { var z = root.Schriftzug.build(font, { text: o.t, bogen: o.b, stark: o.s }); if (!z) return null; return { id: 'text', name: o.t.replace(/\s+/g, ' '), cat: 'text', w: z.w, h: z.h, out: z.out, a: [], b: '', l: [] }; }); }
 
-  root.Motif = { fonts: FONTS, getFont: getFont, loadFonts: loadFonts, loadFile: loadFile, outline: outline, clean: clean, splits: splits, prepShape: prepShape, shapeMask: shapeMask, buildPaths: buildPaths, draw: draw, toCanvas: toCanvas, toSVG: toSVG, pad: pad, traceImage: traceImage, textShape: textShape };
+  root.Motif = { color: colorOf, fonts: FONTS, formFonts: FORMFONTS, getFont: getFont, loadFonts: loadFonts, loadFile: loadFile, outline: outline, clean: clean, splits: splits, prepShape: prepShape, shapeMask: shapeMask, offset: offset, buildPaths: buildPaths, draw: draw, toCanvas: toCanvas, toSVG: toSVG, pad: pad, imgBox: imgBox, adjust: adjust, mix: mix, textShape: textShape };
 })(window);
