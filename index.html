@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Silbenschnitt: Namen in Form geschnitten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Setze Lieblingsbands, Orte, Filme oder Familiennamen in eine Silhouette und lade Dein Motiv druckfertig für Poster, Acrylglas, Metall, T-Shirt und Hoodie herunter. Kostenlos und ohne Anmeldung.">
+<meta name="claude:search" content="Generator, der Namen in Silhouetten setzt, für Poster, Acrylglas, Metall und Shirts">
+<meta name="theme-color" content="#ffcf1a">
+<meta property="og:title" content="Silbenschnitt">
+<meta property="og:description" content="Aus Deinen Lieblingsnamen wird eine Form, fertig für Wand und Shirt.">
+<meta property="og:image" content="img/band/gitarre.jpg">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<div class="hinweis-datei" id="dateihinweis" hidden>Du hast die Seite direkt als Datei geöffnet. Der Generator läuft nur über eine Internetadresse, zum Beispiel über GitHub Pages. Wie das geht, steht in der Datei README.md.</div>
+
+<header class="kopf">
+  <a class="marke" href="#start" aria-label="Silbenschnitt, zur Startseite"><span class="schnitt" style="--c:47.3%" data-t="Silbenschnitt" aria-hidden="true"></span></a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menue"><span></span><span></span><span class="sr">Menü</span></button>
+  <nav id="menue" class="menue" aria-label="Hauptmenü">
+    <details class="klappe" id="ideenmenue"><summary>Motive</summary><div class="klappinhalt" id="menuekategorien"></div></details>
+    <a href="#so-gehts">So geht’s</a>
+    <a href="#produkte">Produkte</a>
+    <a href="#fragen">Fragen</a>
+    <a class="knopf dunkel" href="#studio">Motiv gestalten</a>
+  </nav>
+</header>
+
+<main id="inhalt">
+<!-- ================= Startseite ================= -->
+<div id="ansicht-start" class="ansicht">
+  <section class="auftakt">
+    <div class="auftakttext">
+      <h1><span class="schnitt gross" style="--c:62.4%" data-t="Aus Namen" aria-hidden="true"></span><span class="schnitt gross" style="--c:43.3%" data-t="wird eine Form" aria-hidden="true"></span><span class="sr">Aus Namen wird eine Form</span></h1>
+      <p class="vorspann">Schreib auf, was Du liebst: Bands, Reiseziele, Filme, Deine Familie. Silbenschnitt setzt die Namen dicht an dicht in einen Umriss. Du druckst das Ergebnis auf Poster, Acrylglas, Metall oder Shirt.</p>
+      <form class="probe" id="probe">
+        <label for="probename">Probier es gleich hier: ein Name, der groß erscheinen soll</label>
+        <div class="probezeile"><input id="probename" type="text" maxlength="22" autocomplete="off" placeholder="zum Beispiel Moppelwolf"><button class="knopf dunkel" type="submit">Einsetzen</button></div>
+        <div class="probeformen" id="probeformen" role="group" aria-label="Form für die Probe"></div>
+      </form>
+      <p class="auftaktlinks"><a class="knopf blau" href="#studio">Eigenes Motiv gestalten</a><a class="textlink" href="#so-gehts">Erst ansehen, wie es geht</a></p>
+    </div>
+    <div class="auftaktbild"><canvas id="probebild" width="900" height="900" role="img" aria-label="Vorschau: Namen in der gewählten Form"></canvas></div>
+  </section>
+
+  <section class="laufband" aria-label="Beispiele für fertige Drucke">
+    <div class="bandkopf"><h2>So kann es bei Dir aussehen</h2><button type="button" class="knopf klein hell" id="bandstopp" aria-pressed="false">Anhalten</button></div>
+    <div class="bandspur" id="bandspur" tabindex="0"></div>
+    <p class="bandfuss">Tippe auf ein Bild, um das Beispiel zu öffnen und mit Deinen eigenen Namen zu füllen.</p>
+  </section>
+
+  <section class="ablauf" id="so-gehts">
+    <h2>So geht’s</h2>
+    <ol class="schritte">
+      <li><h3>Form aussuchen</h3><p>Du wählst aus <span id="formenzahl">69</span> Umrissen, von der Gitarre bis zum Dino. Du kannst auch ein eigenes Bild, Deine Initialen oder eine Zahl als Form nehmen.</p><div class="mini mini-formen" id="miniformen" aria-hidden="true"></div></li>
+      <li><h3>Namen eintragen</h3><p>Jeder Name bekommt eine Stufe. Stufe 1 wird am größten, Stufe 3 am kleinsten.</p><div class="mini mini-stufen" aria-hidden="true"><b>1 Moppelwolf</b><i>2 Neon Dackel</i><span>3 Basalt Betty</span></div></li>
+      <li><h3>Aussehen bestimmen</h3><p>Du legst Schrift und Farben fest. Hinter die Namen passt eine Farbe, ein Verlauf oder ein eigenes Foto.</p><div class="mini mini-farben" id="minifarben" aria-hidden="true"></div></li>
+      <li><h3>Ansehen und laden</h3><p>Du siehst drei Varianten im echten Maßstab an der Wand oder am Körper. Die beste lädst Du als Druckdatei herunter.</p><div class="mini mini-datei" aria-hidden="true"><span>PNG</span><span>300 dpi</span><span>transparent</span></div></li>
+    </ol>
+
+    <h2 class="abstand">Drei Beispiele: das wird eingegeben, das kommt heraus</h2>
+    <div class="beispiele" id="beispiele"></div>
+
+    <h2 class="abstand">Drei Varianten von jedem Motiv</h2>
+    <p class="breit">Silbenschnitt ordnet Deine Namen auf drei Arten an. Gefällt Dir keine, lässt Du neu anordnen, so oft Du willst.</p>
+    <div class="varianten">
+      <figure><img src="img/variante-klar.png" alt="Schallplatte mit gerade gesetzten Namen" loading="lazy" width="520" height="520"><figcaption><h3>Klar</h3><p>Alle Namen stehen waagerecht oder senkrecht. Das ist am besten lesbar.</p></figcaption></figure>
+      <figure><img src="img/variante-kontur.png" alt="Schallplatte mit gebogenen Namen, die dem Rand folgen" loading="lazy" width="520" height="520"><figcaption><h3>Kontur</h3><p>Die Buchstaben werden gebogen und gestreckt, bis sie dem Rand folgen. Die Form ist sofort zu erkennen.</p></figcaption></figure>
+      <figure><img src="img/variante-mosaik.png" alt="Schallplatte mit geraden Namen und kleinen Wiederholungen in den Lücken" loading="lazy" width="520" height="520"><figcaption><h3>Mosaik</h3><p>Gerade gesetzt, und jede freie Stelle wird mit kleinen Wiederholungen gefüllt. Das wirkt am dichtesten.</p></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="motive" id="motive">
+    <h2>Welche Form passt zu Deinen Namen?</h2>
+    <div class="reiter" id="motivreiter" role="tablist" aria-label="Themen"></div>
+    <div class="formgitter" id="motivgitter"></div>
+  </section>
+
+  <section class="produkte" id="produkte">
+    <h2>Worauf willst Du drucken?</h2>
+    <p class="breit">Silbenschnitt verkauft keine Drucke. Du bekommst die fertige Datei und gibst sie in die Druckerei Deiner Wahl.</p>
+    <div class="produktliste" id="produktliste"></div>
+  </section>
+
+  <section class="fragen" id="fragen">
+    <h2>Häufige Fragen</h2>
+    <details><summary>Reichen 300 dpi?</summary><p>Ja. 300 dpi sind der übliche Wert für Drucke, die man aus der Nähe ansieht, also Shirts und Poster bis etwa 50 × 70 cm. Bei großen Wandbildern reichen 200 dpi, weil Du weiter weg stehst. Bei 100 dpi siehst Du an den Buchstaben Treppenstufen. Silbenschnitt berechnet jede Größe neu aus den Umrissen und vergrößert nie ein fertiges Bild.</p></details>
+    <details><summary>Wann brauche ich ein PNG mit transparentem Hintergrund?</summary><p>Immer wenn nur das Motiv gedruckt werden soll: auf Shirts, auf durchsichtigem Acrylglas und auf gebürstetem Metall. Für ein Poster nimmst Du das PNG mit Hintergrundfarbe.</p></details>
+    <details><summary>Werden meine Namen oder Fotos übertragen?</summary><p>Nein. Alles wird in Deinem Browser berechnet. Deine Eingaben und Bilder verlassen Dein Gerät nicht.</p></details>
+    <details><summary>Darf ich Namen von Bands, Vereinen oder Filmen verwenden?</summary><p>Für Dich zu Hause ist das in der Regel unproblematisch. Willst Du Drucke verkaufen oder öffentlich dafür werben, können Marken-, Namens- und Urheberrechte betroffen sein. Kläre das vorher. Das hier ist keine Rechtsberatung.</p></details>
+    <details><summary>Warum sieht das Motiv auf Größe XS anders aus als auf 3XL?</summary><p>Weil der Druck gleich groß bleibt. 28 cm füllen bei XS fast die ganze Brust, bei 3XL bleibt links und rechts viel Stoff. Im Studio siehst Du alle Größen nebeneinander und kannst die Druckbreite anpassen.</p></details>
+    <details><summary>Kann ich das Ergebnis noch weiter bearbeiten?</summary><p>Ja. Lade zusätzlich die SVG-Datei. Darin ist jeder Name eine eigene Form, die Du in Inkscape, Illustrator oder Affinity verschieben und umfärben kannst.</p></details>
+    <details><summary>Kostet das etwas?</summary><p>Nein. Es gibt kein Konto, keine Werbung und kein Wasserzeichen.</p></details>
+  </section>
+
+  <section class="schluss"><h2>Welche Namen gehören an Deine Wand?</h2><a class="knopf gelb" href="#studio">Motiv gestalten</a></section>
+</div>
+
+<!-- ================= Studio ================= -->
+<div id="ansicht-studio" class="ansicht" hidden>
+  <h1 class="sr">Motiv gestalten</h1>
+  <nav class="leiste" aria-label="Arbeitsschritte"><ol id="schrittleiste"></ol></nav>
+  <div class="studio" id="studio">
+    <div class="eingaben">
+      <section class="schritt" data-s="1" aria-labelledby="t1">
+        <h2 id="t1" tabindex="-1">Welche Form soll es werden?</h2>
+        <div class="suchzeile"><label class="sr" for="formsuche">Form suchen</label><input id="formsuche" type="search" placeholder="Suchen, zum Beispiel Auto oder Geige"></div>
+        <div class="reiter" id="studioreiter" role="tablist" aria-label="Themen"></div>
+        <div class="formgitter klein" id="studiogitter"></div>
+        <details class="fach"><summary>Eigenes Bild als Form</summary><p>Am besten funktioniert ein Scherenschnitt: dunkle Figur auf hellem Grund oder ein PNG mit transparentem Hintergrund. Silbenschnitt sucht den Umriss selbst.</p><label class="knopf hell datei">Bild auswählen<input type="file" id="eigeneform" accept="image/*"></label><p class="meldung" id="formmeldung" role="status"></p></details>
+        <details class="fach"><summary>Buchstaben oder Zahl als Form</summary><p>Gut für Initialen, Jahreszahlen oder die Rückennummer.</p><div class="zeile"><label class="feld"><span>Text, höchstens 5 Zeichen</span><input id="textform" type="text" maxlength="5" placeholder="50"></label><button type="button" class="knopf hell" id="textformknopf">Als Form nehmen</button></div></details>
+      </section>
+
+      <section class="schritt" data-s="2" aria-labelledby="t2" hidden>
+        <h2 id="t2" tabindex="-1">Welche Namen gehören hinein?</h2>
+        <form id="namenform" class="namenform">
+          <label for="neuername">Name oder Begriff</label>
+          <div class="zeile eng"><input id="neuername" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Tippen, dann Enter"><button class="knopf dunkel" type="submit">Hinzufügen</button></div>
+          <fieldset class="stufenwahl"><legend>Neue Namen bekommen</legend><label><input type="radio" name="neustufe" value="1"><span>Stufe 1, sehr groß</span></label><label><input type="radio" name="neustufe" value="2"><span>Stufe 2, groß</span></label><label><input type="radio" name="neustufe" value="3" checked><span>Stufe 3, klein</span></label></fieldset>
+        </form>
+        <details class="fach"><summary>Ganze Liste einfügen oder laden</summary><p>Ein Name pro Zeile oder mit Komma getrennt. Schreibst Du eine 1, 2 oder 3 davor, ist das die Stufe. Ohne Zahl gilt Stufe 3.</p><label class="sr" for="listenfeld">Namensliste</label><textarea id="listenfeld" rows="6" placeholder="1 Moppelwolf&#10;2 Neon Dackel&#10;Basalt Betty"></textarea><div class="zeile"><button type="button" class="knopf dunkel" id="listeknopf">Liste übernehmen</button><label class="knopf hell datei">Textdatei laden<input type="file" id="listendatei" accept=".txt,.csv,text/plain,text/csv"></label></div></details>
+        <details class="fach"><summary>Beispielnamen einsetzen</summary><p>Zum Ausprobieren. Bands, Filme, Lieder und Rennfahrer sind ausgedacht.</p><div class="zeile"><label class="feld"><span>Thema</span><select id="beispielliste"></select></label><button type="button" class="knopf hell" id="beispielknopf">Einsetzen</button></div></details>
+        <div class="namenkopf"><p id="namenzahl" role="status"></p><button type="button" class="textknopf" id="namenleeren">Alle entfernen</button></div>
+        <p class="tipp" id="namentipp"></p>
+        <ul class="namenliste" id="namenliste"></ul>
+      </section>
+
+      <section class="schritt" data-s="3" aria-labelledby="t3" hidden>
+        <h2 id="t3" tabindex="-1">Wie soll es aussehen?</h2>
+        <h3>Farbwelt</h3>
+        <div class="farbwelten" id="farbwelten" role="group" aria-label="Farbwelten"></div>
+        <p class="warnung" id="kontrast" role="status" hidden></p>
+        <details class="fach" open><summary>Schrift</summary>
+          <div class="schriften" id="schriften" role="radiogroup" aria-label="Schriftart"></div>
+          <div class="schalter"><label><input type="checkbox" data-k="bold"><span><b>Fett</b></span></label><label><input type="checkbox" data-k="italic"><span><i>Kursiv</i></span></label><label><input type="checkbox" data-k="upper"><span>GROSSBUCHSTABEN</span></label></div>
+        </details>
+        <details class="fach"><summary>Schriftfarben</summary><div class="farbfelder"><label><input type="color" data-k="t1"><span>Stufe 1</span></label><label><input type="color" data-k="t2"><span>Stufe 2</span></label><label><input type="color" data-k="t3"><span>Stufe 3</span></label></div><label class="haken nurbild" hidden><input type="checkbox" data-k="textImg"><span>Mein Foto in den Buchstaben zeigen statt dahinter</span></label></details>
+        <details class="fach"><summary>Hintergrund in der Form</summary>
+          <div class="segment vier"><label><input type="radio" name="bgMode" data-k="bgMode" value="farbe"><span>Farbe</span></label><label><input type="radio" name="bgMode" data-k="bgMode" value="verlauf"><span>Verlauf</span></label><label><input type="radio" name="bgMode" data-k="bgMode" value="bild"><span>Foto</span></label><label><input type="radio" name="bgMode" data-k="bgMode" value="ohne"><span>Ohne</span></label></div>
+          <div class="farbfelder" data-wenn="bgMode=farbe|verlauf|bild"><label><input type="color" data-k="bg1"><span>Farbe</span></label><label data-wenn="bgMode=verlauf"><input type="color" data-k="bg2"><span>Zweite Farbe</span></label></div>
+          <label class="regler" data-wenn="bgMode=verlauf"><span>Richtung des Verlaufs</span><input type="range" min="0" max="345" step="15" data-k="angle"><output data-o="angle"> Grad</output></label>
+          <div data-wenn="bgMode=bild"><p>Dein Foto ist rechteckig, die Form nicht. Silbenschnitt schneidet es am Umriss zu. Mit den Reglern bestimmst Du, welcher Teil zu sehen ist.</p><label class="knopf hell datei">Foto auswählen<input type="file" id="bilddatei" accept="image/*"></label><p class="meldung" id="bildmeldung" role="status"></p>
+            <div class="nurbild" hidden><label class="regler"><span>Vergrößern</span><input type="range" min="1" max="4" step="0.05" data-k="imgZoom"><output data-o="imgZoom">fach</output></label><label class="regler"><span>Links, rechts</span><input type="range" min="0" max="1" step="0.01" data-k="imgX"></label><label class="regler"><span>Oben, unten</span><input type="range" min="0" max="1" step="0.01" data-k="imgY"></label><label class="regler"><span>Abdunkeln, damit die Schrift lesbar bleibt</span><input type="range" min="0" max="0.85" step="0.05" data-k="imgDim"></label></div></div>
+          <p data-wenn="bgMode=ohne">Nur die Buchstaben und die Kontur werden gedruckt. Das Produkt scheint dazwischen durch.</p>
+        </details>
+        <details class="fach"><summary>Umrisslinie</summary><label class="haken"><input type="checkbox" data-k="contour"><span>Linie um die Form ziehen</span></label><div data-wenn="contour=true"><div class="farbfelder"><label><input type="color" data-k="contourC"><span>Farbe der Linie</span></label></div><label class="regler"><span>Stärke</span><input type="range" min="2" max="20" step="1" data-k="contourW"><output data-o="contourW"></output></label></div></details>
+        <details class="fach"><summary>Abstand und Wiederholungen</summary><div class="segment drei"><label><input type="radio" name="gap" data-k="gap" data-t="n" value="2.8"><span>Eng</span></label><label><input type="radio" name="gap" data-k="gap" data-t="n" value="4.2"><span>Normal</span></label><label><input type="radio" name="gap" data-k="gap" data-t="n" value="7"><span>Luftig</span></label></div><label class="feld"><span>Namen mehrfach verwenden, um Lücken zu füllen</span><select data-k="repeat"><option value="auto">Nur wenn es nötig ist</option><option value="ja">Ja, möglichst dicht</option><option value="nein">Nein, jeder Name höchstens einmal</option></select></label></details>
+      </section>
+
+      <section class="schritt" data-s="4" aria-labelledby="t4" hidden>
+        <h2 id="t4" tabindex="-1">Worauf wird gedruckt, und wo hängt oder sitzt es?</h2>
+        <div class="produktwahl" id="produktwahl" role="radiogroup" aria-label="Produkt"></div>
+        <p class="produkttext" id="produkttext"></p>
+
+        <div data-wenn="art=wand">
+          <h3>Größe</h3>
+          <label class="feld"><span>Übliche Formate</span><select id="formate"></select></label>
+          <div class="masse"><label class="feld"><span>Breite in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="wcm" data-t="n"></label><button type="button" class="tausch" id="masstausch" aria-label="Breite und Höhe tauschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><label class="feld"><span>Höhe in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="hcm" data-t="n"></label></div>
+          <label class="feld"><span>Motiv drehen</span><select data-k="rot" data-t="n"><option value="0">Nicht drehen</option><option value="90">Viertel nach rechts</option><option value="270">Viertel nach links</option></select></label>
+          <p class="tipp" id="drehtipp" hidden></p>
+          <label class="regler"><span>Rand um das Motiv</span><input type="range" min="0" max="20" step="1" data-k="margin"><output data-o="margin"> %</output></label>
+          <div data-wenn="product=poster"><h3>Rahmen</h3><div class="segment vier"><label><input type="radio" name="frame" data-k="frame" value="schwarz"><span>Schwarz</span></label><label><input type="radio" name="frame" data-k="frame" value="weiss"><span>Weiß</span></label><label><input type="radio" name="frame" data-k="frame" value="eiche"><span>Eiche</span></label><label><input type="radio" name="frame" data-k="frame" value="ohne"><span>Ohne</span></label></div></div>
+          <label class="haken" data-wenn="product=acryl"><input type="checkbox" data-k="clear"><span>Durchsichtig lassen. Neben dem Motiv sieht man die Wand.</span></label>
+          <label class="haken" data-wenn="product=metall"><input type="checkbox" data-k="brushed"><span>Gebürstetes Metall. Neben dem Motiv sieht man das Aluminium.</span></label>
+          <div class="farbfelder" data-wenn="untergrund=true"><label><input type="color" data-k="base"><span>Farbe rund um das Motiv</span></label></div>
+          <h3>Raum</h3>
+          <div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Raum"></div>
+        </div>
+
+        <div data-wenn="art=kleidung">
+          <h3>Wer trägt es?</h3>
+          <div class="segment zwei"><label><input type="radio" name="who" data-k="who" value="frau"><span>Frau</span></label><label><input type="radio" name="who" data-k="who" value="mann"><span>Mann</span></label></div>
+          <div class="zweispaltig"><label class="feld"><span>Statur</span><select data-k="build"><option value="schmal">Schmal</option><option value="mittel">Mittel</option><option value="korpulent">Korpulent</option></select></label><label class="feld"><span>Körpergröße</span><select data-k="height"><option value="klein">Klein</option><option value="mittel">Mittel</option><option value="gross">Groß</option></select></label></div>
+          <h3>Größe und Seite</h3>
+          <div class="segment sieben" id="groessen"></div>
+          <div class="segment zwei"><label><input type="radio" name="side" data-k="side" value="vorn"><span>Vorderseite</span></label><label><input type="radio" name="side" data-k="side" value="hinten"><span>Rückseite</span></label></div>
+          <label class="regler"><span>Druckbreite</span><input type="range" min="8" max="45" step="1" data-k="printW"><output data-o="printW"> cm</output></label>
+          <p class="tipp" id="drucktipp"></p>
+          <h3>Stofffarbe</h3>
+          <div class="stoffe" id="stoffe" role="radiogroup" aria-label="Stofffarbe"></div>
+          <details class="fach"><summary>Maße der Größen</summary><div id="masstabelle"></div><p>Richtwerte. Jede Marke schneidet etwas anders, maßgeblich ist die Tabelle Deiner Druckerei.</p></details>
+        </div>
+      </section>
+
+      <section class="schritt" data-s="5" aria-labelledby="t5" hidden>
+        <h2 id="t5" tabindex="-1">Dein Ergebnis</h2>
+        <div class="variantenwahl" id="variantenwahl" role="radiogroup" aria-label="Variante"></div>
+        <p class="variantentext" id="variantentext"></p>
+        <p class="warnung" id="fehlend" hidden></p>
+        <div class="zeile"><button type="button" class="knopf blau" id="neuanordnen">Neu anordnen</button><button type="button" class="knopf hell" id="farbenaendern">Farben und Schrift ändern</button></div>
+
+        <details class="fach" open><summary>Szene ändern</summary>
+          <div data-wenn="art=wand"><label class="feld"><span>Raum</span><select data-k="room" id="raumselect"></select></label></div>
+          <div data-wenn="art=kleidung"><div class="zweispaltig"><label class="feld"><span>Person</span><select data-k="who"><option value="frau">Frau</option><option value="mann">Mann</option></select></label><label class="feld"><span>Seite</span><select data-k="side"><option value="vorn">Vorderseite</option><option value="hinten">Rückseite</option></select></label><label class="feld"><span>Statur</span><select data-k="build"><option value="schmal">Schmal</option><option value="mittel">Mittel</option><option value="korpulent">Korpulent</option></select></label><label class="feld"><span>Größe</span><select data-k="size" id="groesseselect"></select></label></div>
+          <h3>Gleicher Druck, andere Größe</h3><canvas id="vergleich" width="1000" height="860" role="img" aria-label="Größenvergleich von XS bis 3XL"></canvas></div>
+        </details>
+
+        <div class="laden" id="laden">
+          <h3>Druckdatei herunterladen</h3>
+          <div class="dateiarten" role="radiogroup" aria-label="Dateiart">
+            <label><input type="radio" name="datei" data-k="file" value="png"><span><b>PNG, transparent</b>Nur das Motiv. Für Shirts, durchsichtiges Acrylglas und Metall.</span></label>
+            <label><input type="radio" name="datei" data-k="file" value="pngbg"><span><b>PNG mit Hintergrund</b>Die ganze Fläche mit Farbe. Für Poster, Leinwand und Platten.</span></label>
+            <label><input type="radio" name="datei" data-k="file" value="svg"><span><b>SVG</b>Ohne Pixel, beliebig groß. Zum Weiterbearbeiten und Schneiden.</span></label>
+            <label><input type="radio" name="datei" data-k="file" value="szene"><span><b>Bild der Szene</b>Die Vorschau als JPG zum Zeigen und Verschicken.</span></label>
+          </div>
+          <div data-wenn="datei=pixel">
+            <label class="feld"><span>Auflösung</span><select id="dpiwahl"><option value="100">100 dpi, nur zum Ansehen</option><option value="150">150 dpi, sehr große Bilder</option><option value="200">200 dpi, große Wandbilder</option><option value="300">300 dpi, empfohlen</option><option value="400">400 dpi, besonders fein</option><option value="600">600 dpi, nur für kleine Formate</option><option value="eigen">Eigener Wert</option></select></label>
+            <label class="feld" id="dpieigen" hidden><span>Eigener Wert in dpi</span><input type="number" min="50" max="1200" step="10" data-k="dpi" data-t="n"></label>
+            <div class="ampel" id="ampel" role="status"></div>
+            <details class="fach"><summary>Mehr Einstellungen für die Druckerei</summary>
+              <label class="feld" data-wenn="art=wand"><span>Größe der Datei</span><select data-k="crop"><option value="format">Ganzes Produktformat, Motiv in der Mitte</option><option value="motiv">Nur das Motiv, ohne Rand</option></select></label>
+              <label class="feld" data-wenn="art=wand"><span>Beschnittzugabe je Seite</span><select data-k="bleed" data-t="n"><option value="0">Keine</option><option value="2">2 mm</option><option value="3">3 mm</option><option value="5">5 mm</option></select></label>
+              <p>Für durchsichtiges Acrylglas und dunkle Stoffe legen Druckereien oft eine weiße Schicht unter das Motiv. Manche möchten dafür eine eigene Datei.</p><button type="button" class="knopf hell" id="weissmaske">Weißform als PNG speichern</button>
+            </details>
+          </div>
+          <button type="button" class="knopf gelb breit" id="speichern">PNG speichern</button>
+          <progress id="fortschritt" max="1" value="0" hidden></progress>
+          <p class="meldung" id="ladenmeldung" role="status"></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="buehne" id="buehne">
+      <div class="buehnenkopf"><div class="segment zwei schmal" id="ansichtwahl"><label><input type="radio" name="view" data-k="view" value="motiv"><span>Motiv</span></label><label><input type="radio" name="view" data-k="view" value="szene"><span>Szene</span></label></div><button type="button" class="knopf klein weiss" id="zoomknopf" aria-pressed="false">Näher ran</button></div>
+      <div class="bildflaeche" id="bildflaeche"><canvas id="bild" role="img" aria-label="Vorschau Deines Motivs"></canvas><div class="warten" id="warten" hidden><div class="schere" aria-hidden="true"></div><p id="wartetext">Namen werden angeordnet …</p></div></div>
+      <p class="bildunterschrift" id="bildunterschrift"></p>
+    </div>
+  </div>
+  <div class="fussleiste"><button type="button" class="knopf hell" id="zurueck">Zurück</button><button type="button" class="knopf dunkel" id="weiter">Weiter</button></div>
+</div>
+
+<!-- ================= Rechtliches ================= -->
+<div id="ansicht-impressum" class="ansicht text" hidden>
+  <h1>Impressum</h1>
+  <h2>Angaben zum Anbieter</h2><p>Lars Kober<br>Hintere Buchwiese 7<br>57586 Weitefeld</p>
+  <h2>Kontakt</h2><p>E-Mail: <a href="mailto:lars.kober@web.de">lars.kober@web.de</a></p>
+  <h2>Bilder und Schriften</h2><p>Räume und Personen in den Szenen wurden mit künstlicher Intelligenz erzeugt. Die gezeigten Personen gibt es nicht. Die Silhouetten sind eigene Zeichnungen. Die Schriften stehen unter freien Lizenzen, Einzelheiten in der Datei LIZENZEN.md.</p>
+</div>
+<div id="ansicht-datenschutz" class="ansicht text" hidden>
+  <h1>Datenschutz</h1>
+  <h2>Verantwortlich</h2><p>Lars Kober, Hintere Buchwiese 7, 57586 Weitefeld, <a href="mailto:lars.kober@web.de">lars.kober@web.de</a></p>
+  <h2>Deine Eingaben bleiben auf Deinem Gerät</h2><p>Namen, Fotos und Motive werden ausschließlich in Deinem Browser verarbeitet. Sie werden nicht übertragen und nicht auf einem Server gespeichert.</p>
+  <h2>Zwischenspeicher im Browser</h2><p>Damit Dein Entwurf nach dem Schließen noch da ist, legt die Seite ihn im Speicher Deines Browsers ab (localStorage). Fotos gehören nicht dazu. Damit die Seite auch ohne Netz startet, speichert der Browser außerdem ihre Dateien. Du kannst den Entwurf hier löschen:</p><p><button type="button" class="knopf hell" id="entwurfloeschen">Gespeicherten Entwurf löschen</button> <span id="geloescht" role="status"></span></p>
+  <h2>Aufruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub Inc., USA. Beim Aufruf verarbeitet GitHub Deine IP-Adresse, um die Seite auszuliefern und den Betrieb zu sichern. Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f DSGVO, das berechtigte Interesse daran, die Seite sicher und zuverlässig bereitzustellen. Dabei können Daten in die USA gelangen. GitHub ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert. Einzelheiten stehen in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+  <h2>Keine Cookies, keine Statistik</h2><p>Die Seite setzt keine Cookies, bindet keine fremden Dienste ein und zählt keine Besuche. Alle Schriften werden von der Seite selbst geladen.</p>
+  <h2>Deine Rechte</h2><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde. In Rheinland-Pfalz ist das der Landesbeauftragte für den Datenschutz und die Informationsfreiheit.</p>
+</div>
+</main>
+
+<footer class="fuss"><p>Räume und Personen in den Szenen sind mit KI erzeugt.</p><nav aria-label="Rechtliches"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
+
+<script src="js/vendor/opentype.min.js"></script>
+<script src="js/vendor/fflate.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/motif.js"></script>
+<script src="js/export.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ideen.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
