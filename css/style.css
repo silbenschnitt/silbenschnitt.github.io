@@ -429,3 +429,4 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--kobalt)}
 .burger{flex:none}
 @media (max-width:860px){.im-studio .marke .schnitt{font-size:clamp(1.05rem,5.2vw,1.45rem)}}
 @media (max-width:400px){.im-studio .hilfeknopf{padding:4px 10px;gap:5px;font-size:.9rem}.im-studio .hilfeknopf svg{width:16px;height:16px}.leiste button.fertig::after{margin-left:3px;width:4px;height:8px}}
+@media (max-width:560px){.auftakt .probeformen{display:grid;grid-template-columns:repeat(6,minmax(0,54px));justify-content:space-between;gap:4px}.auftakt .probeformen button{width:auto;aspect-ratio:1;height:auto}}
