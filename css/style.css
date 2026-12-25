@@ -136,7 +136,7 @@ details[open]>summary::after{transform:translateY(-20%) rotate(225deg)!important
 .leiste ol{display:flex;padding:0 clamp(16px,4vw,48px);gap:4px;overflow-x:auto;scrollbar-width:none}
 .leiste button{background:none;border:0;border-bottom:4px solid transparent;padding:14px 14px 11px;font-weight:700;color:var(--grau);white-space:nowrap;min-height:52px}
 .leiste button:hover{color:var(--tinte)}.leiste button[aria-current=step]{color:var(--tinte);border-color:var(--kobalt)}
-.studio{display:grid;grid-template-columns:minmax(380px,500px) minmax(0,1fr);align-items:start}
+.studio{display:grid;grid-template-columns:max(380px,min(500px,41.6vw)) minmax(0,1fr);align-items:start}
 .eingaben{padding:28px clamp(16px,3vw,40px) 130px clamp(16px,4vw,48px)}
 .schritt h2{font-size:1.65rem;margin-bottom:18px;outline:0}.schritt h3{margin:26px 0 10px}
 .schritt p{max-width:60ch}
