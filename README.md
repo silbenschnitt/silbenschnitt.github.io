@@ -19,11 +19,13 @@ und `http://localhost:8000` öffnen.
 | Datei | Aufgabe |
 | --- | --- |
 | `index.html` | Startseite, Studio, Impressum, Datenschutz |
-| `css/style.css` | Gestaltung |
+| `css/style.css` | Gestaltung der Seite |
+| `css/studio.css` | Gestaltung des Studios: Skala, Kacheln, Farbtafel, Karte zum angetippten Teil |
 | `formen/*.json` | 286 Silhouetten, nach Themen getrennt |
 | `js/formen.js` | Verzeichnis der Silhouetten (Name, Thema, Maße) |
 | `js/shapes.js` | lädt Silhouetten bei Bedarf |
-| `js/ideen.js` | Beispiele, Namenslisten, Farbwelten |
+| `js/ideen.js` | Beispiele, Namenslisten, fertige Farbkombinationen |
+| `js/farben.js` | findet zu jedem Hintergrund passende Farben für Rahmen, kleine Elemente und Namen |
 | `js/engine.js` | Generator für Klar, Kontur und Mosaik, läuft im Hintergrund |
 | `js/core.js` | verbindet Eingaben und Generator, setzt Rillen und Rundungen, prüft am Ende jeden Namen |
 | `js/kontur.js` | zeichnet Umrisse aus Pixeln als Kurven nach |
@@ -37,6 +39,14 @@ und `http://localhost:8000` öffnen.
 | `js/startfilm.js` | Startfilm beim Öffnen, speichert nichts und lässt sich überspringen |
 | `video/`, `img/anleitung/` | Film und Bilder der Anleitung (hoch für Handys, quer für Bildschirme) |
 | `sw.js`, `manifest.webmanifest` | Installation als App und Start ohne Netz |
+
+## Schritte im Studio
+
+Wand: Produkt, Namen, Kontur, Größe, Anordnung, Szene. Kleidung: nach der Größe kommt der Schritt Person dazu. Die Reihenfolge steht in `ablauf()` in `js/app.js`, die Adresse ist `#studio-` und der Name des Schritts. Ab dem dritten Schritt braucht es mindestens drei Namen.
+
+## Farben
+
+Rahmen, Hintergrund in der Form, kleine Elemente und die drei Namensgrößen sind einzeln wählbar. Wechselt der Hintergrund, passt `anpassen()` in `js/app.js` alles an, was darauf schlecht zu sehen wäre. Selbst gewählte Farben bleiben, solange sie sich abheben.
 
 ## Regeln für die Anordnung
 

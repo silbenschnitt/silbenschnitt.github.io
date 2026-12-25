@@ -26,20 +26,29 @@
   var CAT_LIST = { musik: 'bands', film: 'filme', buch: 'autoren', reise: 'reise', fahrzeuge: 'reise', sport: 'team', familie: 'familie', tiere: 'tiere', natur: 'familie', hobby: 'werkstatt', wort: 'familie', eigene: 'familie', text: 'familie' };
   var SHAPE_LIST = { schlagzeug: 'drummer', rennwagen: 'fahrer', helm: 'fahrer', tennis: 'tennis', tennisspieler: 'tennis', basketball: 'basket', basketballer: 'basket', hantel: 'fitness', boxhandschuh: 'fitness', laeufer: 'fitness', globus: 'staedte', dino: 'dinos', camper: 'camping', zelt: 'camping', anker: 'kueste', segelboot: 'kueste', leuchtturm: 'kueste', kreuzfahrt: 'kueste', schallplatte: 'songs', plattenspieler: 'songs', plattenhuelle: 'bands', kassette: 'songs', note: 'songs', schluesselviolin: 'songs', mikrofon: 'songs', kopfhoerer: 'songs', kamera: 'reise', weinglas: 'reise', flasche: 'reise', bierkrug: 'staedte', kochmuetze: 'familie', tasse: 'familie', cupcake: 'familie', wanderer: 'reise', ballett: 'songs', birne: 'familie' };
 
-  /* Farbwelten: Hintergrund, Stufe 1, 2, 3, Kontur */
+  /* Farbkombinationen: bg = Hintergrund in der Form, t = große, mittlere, kleine Namen, c = Rahmen, e = kleine Elemente */
   var LOOKS = [
-    { id: 'nacht', name: 'Nachtschicht', bg: '#17161b', t: ['#ffcf1a', '#ffffff', '#b9c2ff'], c: '#ffffff' },
-    { id: 'papier', name: 'Papier', bg: '#fbf7ec', t: ['#c8321f', '#1b1a1f', '#5d6470'], c: '#1b1a1f' },
-    { id: 'kreide', name: 'Tafelkreide', bg: '#23483f', t: ['#ffffff', '#ffd98a', '#a9d3c0'], c: '#ffffff' },
-    { id: 'signal', name: 'Signal', bg: '#d8281c', t: ['#ffffff', '#ffd21f', '#ffc2b5'], c: '#ffffff' },
-    { id: 'meer', name: 'Tiefsee', bg: '#0d2f57', t: ['#ffffff', '#6fd3e8', '#9db7dc'], c: '#ffffff' },
-    { id: 'zitrone', name: 'Zitrone', bg: '#ffcf1a', t: ['#1b1a1f', '#2a3cff', '#7a4a00'], c: '#1b1a1f' },
-    { id: 'beere', name: 'Beere', bg: '#4a1238', t: ['#ffd0e2', '#ff7fae', '#e2a4c8'], c: '#ffd0e2' },
-    { id: 'wald', name: 'Waldweg', bg: '#2d3a24', t: ['#f2c14e', '#f4efe0', '#a8bd8b'], c: '#f4efe0' },
-    { id: 'pastell', name: 'Kinderzimmer', bg: '#fff6e6', t: ['#e2603b', '#2f7f8f', '#8a72b8'], c: '#2f7f8f' },
-    { id: 'schwarz', name: 'Nur Schwarz', bg: '#ffffff', t: ['#111111', '#111111', '#111111'], c: '#111111' },
-    { id: 'weiss', name: 'Nur Weiß', bg: '#111111', t: ['#ffffff', '#ffffff', '#ffffff'], c: '#ffffff' },
-    { id: 'kupfer', name: 'Kupfer', bg: '#1f1c1b', t: ['#e59a63', '#f5e2d0', '#b98a6d'], c: '#e59a63' }
+    { id: 'nacht', name: 'Nachtschicht', bg: '#17161b', t: ['#ffcf1a', '#ffffff', '#b9c2ff'], c: '#ffffff', e: '#ffffff' },
+    { id: 'papier', name: 'Papier', bg: '#fbf7ec', t: ['#c8321f', '#1b1a1f', '#5d6470'], c: '#1b1a1f', e: '#1b1a1f' },
+    { id: 'schiefer', name: 'Schiefer', bg: '#4b5160', t: ['#ffcf1a', '#ffffff', '#d5dcec'], c: '#ffffff', e: '#ffcf1a' },
+    { id: 'silber', name: 'Silber', bg: '#c9ccd3', t: ['#1b1a1f', '#b3201a', '#3c4250'], c: '#1b1a1f', e: '#2a3cff' },
+    { id: 'meer', name: 'Tiefsee', bg: '#0d2f57', t: ['#ffffff', '#6fd3e8', '#9db7dc'], c: '#ffffff', e: '#6fd3e8' },
+    { id: 'zitrone', name: 'Zitrone', bg: '#ffcf1a', t: ['#1b1a1f', '#2a3cff', '#7a4a00'], c: '#1b1a1f', e: '#1b1a1f' },
+    { id: 'gold', name: 'Schwarzgold', bg: '#12110f', t: ['#f3d27a', '#ffffff', '#c79c55'], c: '#d9a441', e: '#d9a441' },
+    { id: 'kreide', name: 'Tafelkreide', bg: '#23483f', t: ['#ffffff', '#ffd98a', '#a9d3c0'], c: '#ffffff', e: '#ffd98a' },
+    { id: 'bordeaux', name: 'Bordeaux', bg: '#6b1726', t: ['#f3e7d3', '#e9b44c', '#eab0b4'], c: '#f3e7d3', e: '#e9b44c' },
+    { id: 'beere', name: 'Beere', bg: '#4a1238', t: ['#ffd0e2', '#ff7fae', '#e2a4c8'], c: '#ffd0e2', e: '#ff7fae' },
+    { id: 'flieder', name: 'Flieder', bg: '#b9c2ff', t: ['#1b1a1f', '#2a3cff', '#4a3f9a'], c: '#1b1a1f', e: '#2a3cff' },
+    { id: 'signal', name: 'Signal', bg: '#d8281c', t: ['#ffffff', '#ffd21f', '#ffd9d0'], c: '#ffffff', e: '#ffd21f' },
+    { id: 'apfelsine', name: 'Apfelsine', bg: '#e8641b', t: ['#1b1a1f', '#ffffff', '#5a1d00'], c: '#1b1a1f', e: '#1b1a1f' },
+    { id: 'himmel', name: 'Himmel', bg: '#8fd0ee', t: ['#0d2f57', '#a81e14', '#1f5786'], c: '#0d2f57', e: '#0d2f57' },
+    { id: 'wald', name: 'Waldweg', bg: '#2d3a24', t: ['#f2c14e', '#f4efe0', '#a8bd8b'], c: '#f4efe0', e: '#f2c14e' },
+    { id: 'minze', name: 'Minze', bg: '#d8f0e3', t: ['#17663b', '#1b1a1f', '#3f7466'], c: '#17663b', e: '#17663b' },
+    { id: 'rose', name: 'Rosé', bg: '#f6c9d4', t: ['#7a1f2b', '#1b1a1f', '#9c3059'], c: '#7a1f2b', e: '#7a1f2b' },
+    { id: 'pastell', name: 'Kinderzimmer', bg: '#fff6e6', t: ['#c94a26', '#2f7f8f', '#7a5fb0'], c: '#2f7f8f', e: '#c94a26' },
+    { id: 'kupfer', name: 'Kupfer', bg: '#1f1c1b', t: ['#e59a63', '#f5e2d0', '#b98a6d'], c: '#e59a63', e: '#e59a63' },
+    { id: 'schwarz', name: 'Nur Schwarz', bg: '#ffffff', t: ['#111111', '#111111', '#111111'], c: '#111111', e: '#111111' },
+    { id: 'weiss', name: 'Nur Weiß', bg: '#111111', t: ['#ffffff', '#ffffff', '#ffffff'], c: '#ffffff', e: '#ffffff' }
   ];
 
   /* bunte Palette, die auf dem Grund lesbar ist */

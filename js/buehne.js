@@ -5,7 +5,7 @@
   function ruhig() { return RED.matches; }
   function mk(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
   function create(o) { // o: box, cv, grip, label, onMove(dx,dy,ende), onSize(cm,ende), onStart()
-    var box = o.box, cv = o.cv, gv = o.grip, sc = null, z = 1, px = 0, py = 0, W = 0, H = 0, dpr = 1, last = null, job = 0, slow = 0, raf = 0, ptr = {}, act = null, hover = false, busy = false, again = false, fade = null, playing = null;
+    var box = o.box, cv = o.cv, gv = o.grip, sc = null, z = 1, px = 0, py = 0, W = 0, H = 0, dpr = 1, last = null, job = 0, slow = 0, raf = 0, ptr = {}, act = null, hover = false, busy = false, again = false, fade = null, playing = null, fest = null, zeig = null, tief = null;
     function measure() { var b = box.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.round(b.width * dpr); H = Math.round(b.height * dpr); if (W * H > 3.4e6) { var q = Math.sqrt(3.4e6 / W / H); dpr *= q; W = Math.round(W * q); H = Math.round(H * q); } if (cv.width !== W || cv.height !== H) { cv.width = gv.width = Math.max(1, W); cv.height = gv.height = Math.max(1, H); last = null; } return W > 20 && H > 20; }
     function view() { var f = sc.fit(W, H), B = f.base, k = f.k * z, w = W / k, h = H / k, cx = f.x + W / f.k / 2 + px, cy = f.y + H / f.k / 2 + py; if (z > 1.001 && B) { cx = w >= B.w ? B.x + B.w / 2 : Math.max(B.x + w / 2, Math.min(B.x + B.w - w / 2, cx)); cy = h >= B.h ? (B.fill ? B.y + B.h - h / 2 : B.y + B.h / 2) : Math.max(B.y + h / 2, Math.min(B.y + B.h - h / 2, cy)); px = cx - f.x - W / f.k / 2; py = cy - f.y - H / f.k / 2; } else px = py = 0; if (z <= 1.001) { cx = f.x + W / f.k / 2; cy = f.y + H / f.k / 2; } return { k: k, x: cx - w / 2, y: cy - h / 2 }; }
     function blit(v) { var x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#eceaf1'; x.fillRect(0, 0, W, H); if (last) { var q = v.k / last.v.k; x.imageSmoothingQuality = 'high'; x.drawImage(last.c, (last.v.x - v.x) * v.k, (last.v.y - v.y) * v.k, last.c.width * q / last.s, last.c.height * q / last.s); } grips(v); }
@@ -26,7 +26,7 @@
     /* ---- Anfasser um den Druck ---- */
     function rectPx(v) { var r = sc && sc.rect && sc.rect(); if (!r) return null; return { x: (r.x - v.x) * v.k, y: (r.y - v.y) * v.k, w: r.w * v.k, h: r.h * v.k, cm: r.cm * v.k }; }
     function grips(v) {
-      var x = gv.getContext('2d'), r = rectPx(v); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); if (!r || playing || !(hover || act || (sc.hint && sc.hint()))) return; var on = hover || act, L = Math.min(26 * dpr, r.w * 0.3, r.h * 0.3), g = 5 * dpr; x.lineWidth = (on ? 3 : 2) * dpr; x.globalAlpha = on ? 1 : 0.75; x.lineCap = 'round'; x.lineJoin = 'round';
+      var x = gv.getContext('2d'), r = rectPx(v); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); if (!playing) [zeig, fest].forEach(function (q) { if (!q) return; x.lineWidth = 2.5 * dpr; x.strokeStyle = '#fff'; x.setLineDash([]); var a = (q[0] - v.x) * v.k, b = (q[1] - v.y) * v.k; x.strokeRect(a, b, q[2] * v.k, q[3] * v.k); x.strokeStyle = '#2a3cff'; x.setLineDash(q === fest ? [] : [7 * dpr, 5 * dpr]); x.strokeRect(a, b, q[2] * v.k, q[3] * v.k); x.setLineDash([]); }); if (!r || playing || !(hover || act || (sc.hint && sc.hint()))) return; var on = hover || act, L = Math.min(26 * dpr, r.w * 0.3, r.h * 0.3), g = 5 * dpr; x.lineWidth = (on ? 3 : 2) * dpr; x.globalAlpha = on ? 1 : 0.75; x.lineCap = 'round'; x.lineJoin = 'round';
       [['#fff', 5], ['#2a3cff', 0]].forEach(function (q) { x.strokeStyle = q[0]; x.lineWidth = ((on ? 3 : 2) + q[1] * 0.6) * dpr; x.beginPath(); [[r.x - g, r.y - g, 1, 1], [r.x + r.w + g, r.y - g, -1, 1], [r.x - g, r.y + r.h + g, 1, -1], [r.x + r.w + g, r.y + r.h + g, -1, -1]].forEach(function (c) { x.moveTo(c[0] + c[2] * L, c[1]); x.lineTo(c[0], c[1]); x.lineTo(c[0], c[1] + c[3] * L); }); x.stroke(); });
       if (sc.size) { x.globalAlpha = 1; x.beginPath(); x.arc(r.x + r.w + g, r.y + r.h + g, 9 * dpr, 0, 7); x.fillStyle = '#2a3cff'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2.5 * dpr; x.stroke(); }
       if (act && act.t === 'move' && sc.guide) { x.setLineDash([6 * dpr, 6 * dpr]); x.lineWidth = 1.5 * dpr; x.strokeStyle = sc.guide() ? '#2a3cff' : 'rgba(42,60,255,.35)'; x.beginPath(); x.moveTo(r.x + r.w / 2, 0); x.lineTo(r.x + r.w / 2, H); x.stroke(); }
@@ -37,21 +37,22 @@
     box.addEventListener('dblclick', function (e) { var p = pos(e); if (z > 1.3) reset(true); else zoomAt(2.6, p[0], p[1]); });
     box.addEventListener('touchstart', function (e) { if (e.touches.length > 1 || z > 1.01 || (sc && hit(pos(e.touches[0])))) e.preventDefault(); }, { passive: false });
     box.addEventListener('pointerdown', function (e) {
-      if (!sc || e.button > 0) return; ptr[e.pointerId] = pos(e); var ids = Object.keys(ptr), p = pos(e); try { box.setPointerCapture(e.pointerId); } catch (x) {}
+      if (!sc || e.button > 0) return; ptr[e.pointerId] = pos(e); var ids = Object.keys(ptr), p = pos(e); tief = ids.length === 1 ? { p: p, t: performance.now() } : null; try { box.setPointerCapture(e.pointerId); } catch (x) {}
       if (ids.length === 2) { var a = ptr[ids[0]], b = ptr[ids[1]]; if (act && act.moved) finish(); act = { t: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
       var h = hit(p); if (h && (h !== 'move' || sc.move)) { act = { t: h, p: p, r: rectPx(view()) }; o.onStart && o.onStart(); quick(); } else if (z > 1.01) act = { t: 'pan', p: p };
     });
     box.addEventListener('pointermove', function (e) {
-      var p = pos(e); if (!ptr[e.pointerId]) { var h0 = hit(p), hv = !!h0; box.style.cursor = h0 === 'size' ? 'nwse-resize' : h0 && sc.move ? 'grab' : z > 1.01 ? 'move' : ''; if (hv !== hover) { hover = hv; quick(); } return; } ptr[e.pointerId] = p; if (!act) return;
+      var p = pos(e); if (!ptr[e.pointerId]) { var h0 = hit(p), hv = !!h0; var t0 = !h0 && e.pointerType === 'mouse' && o.onHover && sc && last && !playing ? o.onHover.apply(null, welt(p)) : null, n0 = t0 && t0.rahmen || null; box.style.cursor = h0 === 'size' ? 'nwse-resize' : h0 && sc.move ? 'grab' : t0 ? 'pointer' : z > 1.01 ? 'move' : ''; if (hv !== hover || String(n0) !== String(zeig)) { hover = hv; zeig = n0; quick(); } return; } ptr[e.pointerId] = p; if (!act) return;
       if (act.t === 'pinch') { var ids = Object.keys(ptr); if (ids.length < 2) return; var a = ptr[ids[0]], b = ptr[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], v = view(); px -= (m[0] - act.m[0]) / v.k; py -= (m[1] - act.m[1]) / v.k; zoomAt(d / (act.d || 1), m[0], m[1]); quick(); act.d = d; act.m = m; return; }
       if (act.t === 'pan') { var v2 = view(); px -= (p[0] - act.p[0]) / v2.k; py -= (p[1] - act.p[1]) / v2.k; act.p = p; quick(); later(140); return; }
-      if (act.t === 'move') { act.moved = true; box.style.cursor = 'grabbing'; o.onMove((p[0] - act.p[0]) / act.r.cm, (p[1] - act.p[1]) / act.r.cm, false); }
+      if (!act.moved && tief && Math.hypot(p[0] - tief.p[0], p[1] - tief.p[1]) < 5 * dpr) return; if (act.t === 'move') { act.moved = true; box.style.cursor = 'grabbing'; o.onMove((p[0] - act.p[0]) / act.r.cm, (p[1] - act.p[1]) / act.r.cm, false); }
       if (act.t === 'size') { act.moved = true; o.onSize(Math.max(3, act.r.w / act.r.cm + 2 * (p[0] - act.p[0]) / act.r.cm), false); }
       if (act.moved) render({ fast: true });
     });
     function finish() { var a = act; act = null; if (a && a.moved) { if (a.t === 'move') o.onMove(0, 0, true); if (a.t === 'size') o.onSize(0, true); render(); } else quick(); }
-    function up(e) { delete ptr[e.pointerId]; if (act && act.t === 'pinch') { act = null; later(60); return; } finish(); }
-    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('pointerleave', function (e) { if (!ptr[e.pointerId] && hover) { hover = false; quick(); } });
+    function welt(p) { var v = view(); return [v.x + p[0] / v.k, v.y + p[1] / v.k]; }
+    function up(e) { delete ptr[e.pointerId]; var d = tief, p = pos(e); tief = null; if (e.type === 'pointerup' && d && o.onTap && last && !playing && !(act && act.moved) && !(act && act.t === 'pinch') && performance.now() - d.t < 500 && Math.hypot(p[0] - d.p[0], p[1] - d.p[1]) < 7 * dpr && (!act || act.t !== 'size')) { var q = welt(p), im = act && act.t === 'move'; if (!im) o.onTap(q[0], q[1], e.clientX, e.clientY); } if (act && act.t === 'pinch') { act = null; later(60); return; } finish(); }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('pointerleave', function (e) { if (!ptr[e.pointerId] && (hover || zeig)) { hover = false; zeig = null; quick(); } });
     box.addEventListener('keydown', function (e) { var k = e.key; if (k === '+' || k === '=') zoomAt(1.3, W / 2, H / 2); else if (k === '-') zoomAt(1 / 1.3, W / 2, H / 2); else if (k === '0') reset(true); else if (sc && sc.move && /^Arrow/.test(k)) { var s = e.shiftKey ? 2 : 0.5; o.onStart && o.onStart(); o.onMove(k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0, k === 'ArrowUp' ? -s : k === 'ArrowDown' ? s : 0, false); o.onMove(0, 0, true); render(); } else return; e.preventDefault(); });
 
     /* ---- Namen fliegen an ihren Platz ---- */
@@ -70,8 +71,8 @@
     }
     new ResizeObserver(function () { if (sc) { last = null; render(); } }).observe(box);
     return {
-      show: function (s, opt) { var neu = !sc || sc.id !== s.id; sc = s; if (neu) { z = 1; px = py = 0; if (hover) hover = false; } label(); return render(opt); },
-      render: render, reset: reset, zoom: function (f) { zoomAt(f, W / 2, H / 2); }, reveal: reveal, stop: function () { if (playing) playing.stop = true; }, playing: function () { return !!playing; }, size: function () { return [W, H]; }
+      show: function (s, opt) { var neu = !sc || sc.id !== s.id; sc = s; if (neu) { z = 1; px = py = 0; if (hover) hover = false; zeig = fest = null; } label(); return render(opt); },
+      render: render, reset: reset, marke: function (q) { if (String(q) === String(fest)) return; fest = q; quick(); }, zoom: function (f) { zoomAt(f, W / 2, H / 2); }, reveal: reveal, stop: function () { if (playing) playing.stop = true; }, playing: function () { return !!playing; }, size: function () { return [W, H]; }
     };
   }
   /* ---- Warten: die Form wird ausgeschnitten ---- */
