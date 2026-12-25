@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -40,38 +40,39 @@
       <h1><span class="schnitt gross" style="--c:62.4%" data-t="Aus Namen" aria-hidden="true"></span><span class="schnitt gross" style="--c:43.3%" data-t="wird eine Form" aria-hidden="true"></span><span class="sr">Aus Namen wird eine Form</span></h1>
       <p class="vorspann">Schreib auf, was Du liebst: Bands, Reiseziele, Filme, Deine Familie. Silbenschnitt setzt die Namen dicht an dicht in einen Umriss. Du druckst das Ergebnis auf Poster, Acrylglas, Metall oder Shirt.</p>
       <form class="probe" id="probe">
-        <label for="probename">Probier es gleich hier: ein Name, der groß erscheinen soll</label>
-        <div class="probezeile"><input id="probename" type="text" maxlength="22" autocomplete="off" placeholder="zum Beispiel Moppelwolf"><button class="knopf dunkel" type="submit">Einsetzen</button></div>
+        <label for="probename">Probier es gleich hier: Tipp einen Namen ein</label>
+        <div class="probezeile"><input id="probename" type="text" maxlength="22" autocomplete="off" placeholder="zum Beispiel Moppelwolf"><button class="knopf dunkel" type="submit">Damit gestalten</button></div>
         <div class="probeformen" id="probeformen" role="group" aria-label="Form für die Probe"></div>
       </form>
-      <p class="auftaktlinks"><a class="knopf blau" href="#studio">Eigenes Motiv gestalten</a><a class="textlink" href="#so-gehts">Erst ansehen, wie es geht</a></p>
+      <p class="auftaktlinks"><a class="knopf blau" href="#studio-1">Eigenes Motiv gestalten</a><a class="textlink" href="#so-gehts">Erst ansehen, wie es geht</a></p>
     </div>
     <div class="auftaktbild"><canvas id="probebild" width="900" height="900" role="img" aria-label="Vorschau: Namen in der gewählten Form"></canvas></div>
   </section>
 
   <section class="laufband" aria-label="Beispiele für fertige Drucke">
-    <div class="bandkopf"><h2>So kann es bei Dir aussehen</h2><button type="button" class="knopf klein hell" id="bandstopp" aria-pressed="false">Anhalten</button></div>
+    <div class="bandkopf"><div><h2>So kann es bei Dir aussehen</h2><p>Tippe auf ein Bild, um damit zu starten.</p></div><button type="button" class="knopf klein hell" id="bandstopp" aria-pressed="false">Anhalten</button></div>
     <div class="bandspur" id="bandspur" tabindex="0"></div>
-    <p class="bandfuss">Tippe auf ein Bild, um das Beispiel zu öffnen und mit Deinen eigenen Namen zu füllen.</p>
   </section>
 
   <section class="ablauf" id="so-gehts">
     <h2>So geht’s</h2>
     <ol class="schritte">
+      <li><h3>Produkt wählen</h3><p>Poster, Leinwand, Acrylglas, Metall, T-Shirt, Pullover oder Hoodie. Dazu Größe, Raum oder Person, damit der Maßstab stimmt.</p><div class="mini mini-produkte" id="miniprodukte" aria-hidden="true"></div></li>
       <li><h3>Form aussuchen</h3><p>Du wählst aus <span id="formenzahl">286</span> Umrissen, jedes Tier gibt es in vier Ansichten. Oder Du lädst ein eigenes Foto hoch, und Silbenschnitt zeichnet den Umriss nach.</p><div class="mini mini-formen" id="miniformen" aria-hidden="true"></div></li>
-      <li><h3>Namen eintragen</h3><p>Für jeden Namen bestimmst Du, ob er groß, mittel oder klein erscheint und welche Farbe er hat.</p><div class="mini mini-stufen" aria-hidden="true"><b style="color:#c8321f">Moppelwolf</b><i>Neon Dackel</i><span style="color:#2a3cff">Basalt Betty</span></div></li>
-      <li><h3>Aussehen bestimmen</h3><p>Du legst Schrift, Farben und Kontur fest. In die Form und dahinter passt eine Farbe, ein Verlauf oder ein eigenes Foto.</p><div class="mini mini-farben" id="minifarben" aria-hidden="true"></div></li>
-      <li><h3>Ansehen und laden</h3><p>Du siehst jede Variante im echten Maßstab an der Wand oder am Körper und schiebst sie an die richtige Stelle. Die beste lädst Du als Druckdatei herunter.</p><div class="mini mini-datei" aria-hidden="true"><span>PNG</span><span>300 dpi</span><span>transparent</span></div></li>
+      <li><h3>Namen eintragen</h3><p>Du siehst jeden Buchstaben sofort im Motiv. Für jeden Namen bestimmst Du Größe und Farbe.</p><div class="mini mini-stufen" aria-hidden="true"><b style="color:#c8321f">Moppelwolf</b><i>Neon Dackel</i><span style="color:#2a3cff">Basalt Betty</span></div></li>
+      <li><h3>Gestalten und laden</h3><p>Schrift, Farben, Kontur und Hintergrund. Danach lädst Du die fertige Druckdatei herunter.</p><div class="mini mini-datei" aria-hidden="true"><span>PNG</span><span>300 dpi</span><span>transparent</span></div></li>
     </ol>
 
-    <h2 class="abstand">Drei Beispiele: das wird eingegeben, das kommt heraus</h2>
-    <div class="beispiele" id="beispiele"></div>
+    <div class="werkbank" id="beispiele">
+      <div class="werkkopf"><h2>Aus diesen Namen wird dieses Bild</h2><div class="reiter" id="beispielreiter" role="tablist" aria-label="Beispiele"></div></div>
+      <div class="werkflaeche" id="werkflaeche"></div>
+    </div>
 
-    <h2 class="abstand">Ein Motiv, mehrere Anordnungen</h2>
+    <h2 class="abstand">Vier Arten, Namen anzuordnen</h2>
     <p class="breit">Silbenschnitt ordnet Deine Namen auf drei Arten an, auf Schallplatte, Plattenspieler und DVD sogar auf vier. Gefällt Dir keine, lässt Du neu anordnen, so oft Du willst.</p>
     <div class="varianten">
-      <figure><img src="img/variante-rille.png" alt="Schallplatte, auf der die Namen in einer Spirale von außen nach innen laufen" loading="lazy" width="520" height="520"><figcaption><h3>Rille</h3><p>Alle Namen sind gleich groß und laufen wie eine Rille vom Rand bis zum Etikett. Nur für runde Formen.</p></figcaption></figure>
-      <figure><img src="img/variante-klar.png" alt="Sitzende Katze mit gerade gesetzten Tiernamen" loading="lazy" width="520" height="520"><figcaption><h3>Klar</h3><p>Alle Namen stehen waagerecht oder senkrecht. Das ist am besten lesbar.</p></figcaption></figure>
+      <figure><img src="img/variante-rille.png" alt="Schallplatte, auf der die Namen in einer Spirale von außen nach innen laufen" loading="lazy" width="520" height="520"><figcaption><h3>Rille</h3><p>Alle Namen sind gleich groß und stehen auf der Rille wie auf einer Linie im Schreibheft. Nur für runde Formen.</p></figcaption></figure>
+      <figure><img src="img/variante-klar.png" alt="Sitzende Katze mit gerade gesetzten Tiernamen" loading="lazy" width="520" height="520"><figcaption><h3>Klar</h3><p>Die Namen stehen gerade. Nur an Rundungen, etwa am Schwanz oder am Reifen, folgen sie der Form.</p></figcaption></figure>
       <figure><img src="img/variante-kontur.png" alt="Herz, in dem sich die Familiennamen dem Rand anpassen" loading="lazy" width="520" height="520"><figcaption><h3>Kontur</h3><p>Die Buchstaben werden gebogen und gestreckt, bis sie dem Rand folgen.</p></figcaption></figure>
       <figure><img src="img/variante-mosaik.png" alt="Elefant mit Reisezielen und kleinen Wiederholungen in den Lücken" loading="lazy" width="520" height="520"><figcaption><h3>Mosaik</h3><p>Gerade gesetzt, und jede freie Stelle wird mit kleinen Wiederholungen gefüllt.</p></figcaption></figure>
     </div>
@@ -112,7 +113,35 @@
   <div class="studio" id="studio">
     <div class="eingaben">
       <section class="schritt" data-s="1" aria-labelledby="t1">
-        <h2 id="t1" tabindex="-1">Welche Form soll es werden?</h2>
+        <h2 id="t1" tabindex="-1">Was möchtest Du drucken?</h2>
+        <div class="produktwahl" id="produktwahl" role="radiogroup" aria-label="Produkt"></div>
+        <p class="produkttext" id="produkttext"></p>
+
+        <div data-wenn="art=wand">
+          <h3>Größe</h3>
+          <label class="feld"><span>Übliche Formate</span><select id="formate"></select></label>
+          <div class="masse"><label class="feld"><span>Breite in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="wcm" data-t="n"></label><button type="button" class="tausch" id="masstausch" aria-label="Breite und Höhe tauschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><label class="feld"><span>Höhe in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="hcm" data-t="n"></label></div>
+          <div data-wenn="product=poster"><h3>Rahmen</h3><div class="segment vier"><label><input type="radio" name="frame" data-k="frame" value="schwarz"><span>Schwarz</span></label><label><input type="radio" name="frame" data-k="frame" value="weiss"><span>Weiß</span></label><label><input type="radio" name="frame" data-k="frame" value="eiche"><span>Eiche</span></label><label><input type="radio" name="frame" data-k="frame" value="ohne"><span>Ohne</span></label></div></div>
+          <h3>Raum</h3>
+          <div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Raum"></div>
+        </div>
+
+        <div data-wenn="art=kleidung">
+          <h3>Vorne oder hinten</h3>
+          <div class="segment zwei"><label><input type="radio" name="side" data-k="side" value="vorn"><span>Vorderseite</span></label><label><input type="radio" name="side" data-k="side" value="hinten"><span>Rückseite</span></label></div>
+          <h3>Wer trägt es?</h3>
+          <div class="segment zwei"><label><input type="radio" name="who" data-k="who" value="frau"><span>Frau</span></label><label><input type="radio" name="who" data-k="who" value="mann"><span>Mann</span></label></div>
+          <div class="zweispaltig"><label class="feld"><span>Statur</span><select data-k="build"><option value="schmal">Schmal</option><option value="mittel">Mittel</option><option value="korpulent">Korpulent</option></select></label><label class="feld"><span>Körpergröße</span><select data-k="height"><option value="klein">Klein</option><option value="mittel">Mittel</option><option value="gross">Groß</option></select></label></div>
+          <p class="feldname">Kleidergröße</p>
+          <div class="segment sieben" id="groessen"></div>
+          <h3>Stofffarbe</h3>
+          <div class="stoffe" id="stoffe" role="radiogroup" aria-label="Stofffarbe"></div>
+          <details class="fach"><summary>Maße der Größen</summary><div id="masstabelle"></div><p id="massquelle"></p></details>
+        </div>
+      </section>
+
+      <section class="schritt" data-s="2" aria-labelledby="t2" hidden>
+        <h2 id="t2" tabindex="-1">Welche Form soll es werden?</h2>
         <div class="fotokasten" id="fotokasten">
           <div><h3>Eigenes Foto als Form</h3><p>Dein Auto, Deine Katze, Dein Buch: Silbenschnitt stellt das Motiv frei und zeichnet den Umriss nach. Das Foto bleibt auf Deinem Gerät.</p></div>
           <label class="knopf dunkel datei">Foto auswählen<input type="file" id="eigeneform" accept="image/*"></label>
@@ -145,9 +174,10 @@
           <label class="haken"><input type="checkbox" data-k="sh"><span>Schatten hinter der Form</span></label>
           <div data-wenn="sh=true"><label class="regler"><span>Abstand des Schattens</span><input type="range" min="4" max="60" step="1" data-k="shD"></label><label class="regler"><span>Richtung</span><input type="range" min="0" max="355" step="5" data-k="shA"><output data-o="shA"> Grad</output></label><div class="farbfelder"><label><input type="color" data-k="shC"><span>Farbe des Schattens</span></label></div></div>
 
-          <div id="innenteil"><h3>Innenzeichnung</h3><p>Augen, Fenster, Fell oder Knöpfe in der Form.</p>
-          <div class="segment drei"><label><input type="radio" name="det" data-k="det" value="aus"><span>Aus</span></label><label><input type="radio" name="det" data-k="det" value="dezent"><span>Hinter den Namen</span></label><label><input type="radio" name="det" data-k="det" value="frei"><span>Namen weichen aus</span></label></div>
-          <div data-wenn="det=dezent|frei"><label class="regler" data-wenn="det=dezent"><span>Deutlichkeit der Linien</span><input type="range" min="0.1" max="1" step="0.05" data-k="detA"></label><label class="regler"><span>Stärke der Linien</span><input type="range" min="0.5" max="4" step="0.1" data-k="detW"></label><div class="farbfelder"><label><input type="color" data-k="detC"><span>Farbe der Innenzeichnung</span></label></div></div></div>
+          <div id="innenteil"><h3>Innenzeichnung</h3><p>Augen, Fenster, Fell oder Rillen in der Form. Die Namen halten immer Abstand dazu.</p>
+          <div class="segment zwei"><label><input type="radio" name="det" data-k="det" value="frei"><span>Zeigen</span></label><label><input type="radio" name="det" data-k="det" value="aus"><span>Weglassen</span></label></div>
+          <div data-wenn="det=frei"><label class="regler"><span>Stärke der Linien</span><input type="range" min="0.5" max="4" step="0.1" data-k="detW"></label><div class="farbfelder"><label><input type="color" data-k="detC"><span>Farbe der Innenzeichnung</span></label></div></div>
+          <label class="haken" id="bogenteil"><input type="checkbox" data-k="bogen"><span>Namen folgen den Rundungen, zum Beispiel am Reifen</span></label></div>
 
           <div id="etikettteil" hidden><h3>Etikett in der Mitte</h3><div class="zweispaltig"><label class="feld"><span>Zeile oben</span><input type="text" maxlength="24" data-k="lab1" placeholder="Lieblinge"></label><label class="feld"><span>Zeile unten</span><input type="text" maxlength="24" data-k="lab2" placeholder="Seite A"></label></div><div class="farbfelder"><label><input type="color" data-k="labC"><span>Farbe des Etiketts</span></label></div></div>
 
@@ -159,10 +189,10 @@
         </details>
       </section>
 
-      <section class="schritt" data-s="2" aria-labelledby="t2" hidden>
-        <h2 id="t2" tabindex="-1">Welche Namen gehören hinein?</h2>
+      <section class="schritt" data-s="3" aria-labelledby="t3" hidden>
+        <h2 id="t3" tabindex="-1">Welche Namen gehören hinein?</h2>
         <p>Trag mindestens drei Namen ein. Ab etwa 15 wird es schön dicht.</p>
-        <div class="beispielhinweis" id="beispielhinweis" hidden><p>Hier stehen Beispielnamen. Du kannst sie überschreiben oder leer anfangen.</p><button type="button" class="knopf dunkel klein" id="leeranfangen">Eigene Namen eintragen</button></div>
+        <div class="beispielhinweis" id="beispielhinweis"><p>Der lateinische Text in der Vorschau ist nur ein Platzhalter. Sobald Du tippst, siehst Du dort Dein eigenes Wort.</p></div>
         <div class="namenkopfzeile" aria-hidden="true"><span>Farbe</span><span>Name</span><span>Größe</span></div>
         <ol class="namenliste" id="namenliste"></ol>
         <button type="button" class="mehrknopf" id="namemehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Weiteren Namen hinzufügen</span></button>
@@ -174,8 +204,8 @@
         <button type="button" class="textknopf" id="namenleeren">Alle Namen entfernen</button>
       </section>
 
-      <section class="schritt" data-s="3" aria-labelledby="t3" hidden>
-        <h2 id="t3" tabindex="-1">Wie soll es aussehen?</h2>
+      <section class="schritt" data-s="4" aria-labelledby="t4" hidden>
+        <h2 id="t4" tabindex="-1">Wie soll es aussehen?</h2>
         <h3>Farbwelt</h3>
         <div class="farbwelten" id="farbwelten" role="group" aria-label="Farbwelten"></div>
         <p class="warnung" id="kontrast" role="status" hidden></p>
@@ -202,51 +232,29 @@
         <details class="fach"><summary>Abstand und Wiederholungen</summary><div class="segment drei"><label><input type="radio" name="gap" data-k="gap" data-t="n" value="2.8"><span>Eng</span></label><label><input type="radio" name="gap" data-k="gap" data-t="n" value="4.2"><span>Normal</span></label><label><input type="radio" name="gap" data-k="gap" data-t="n" value="7"><span>Luftig</span></label></div><label class="feld"><span>Namen mehrfach verwenden, um Lücken zu füllen</span><select data-k="repeat"><option value="auto">Nur wenn es nötig ist</option><option value="ja">Ja, möglichst dicht</option><option value="nein">Nein, jeder Name höchstens einmal</option></select></label><label class="regler"><span>Wiederholungen blasser machen</span><input type="range" min="0" max="0.75" step="0.05" data-k="fade"></label></details>
       </section>
 
-      <section class="schritt" data-s="4" aria-labelledby="t4" hidden>
-        <h2 id="t4" tabindex="-1">Worauf wird gedruckt, und wo hängt oder sitzt es?</h2>
-        <div class="produktwahl" id="produktwahl" role="radiogroup" aria-label="Produkt"></div>
-        <p class="produkttext" id="produkttext"></p>
-
-        <div data-wenn="art=wand">
-          <h3>Größe</h3>
-          <label class="feld"><span>Übliche Formate</span><select id="formate"></select></label>
-          <div class="masse"><label class="feld"><span>Breite in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="wcm" data-t="n"></label><button type="button" class="tausch" id="masstausch" aria-label="Breite und Höhe tauschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><label class="feld"><span>Höhe in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="hcm" data-t="n"></label></div>
-          <label class="feld"><span>Motiv drehen</span><select data-k="rot" data-t="n"><option value="0">Nicht drehen</option><option value="90">Viertel nach rechts</option><option value="270">Viertel nach links</option></select></label>
-          <p class="tipp" id="drehtipp" hidden></p>
-          <label class="regler"><span>Rand um das Motiv</span><input type="range" min="0" max="25" step="1" data-k="margin"><output data-o="margin"> %</output></label>
-          <div data-wenn="product=poster"><h3>Rahmen</h3><div class="segment vier"><label><input type="radio" name="frame" data-k="frame" value="schwarz"><span>Schwarz</span></label><label><input type="radio" name="frame" data-k="frame" value="weiss"><span>Weiß</span></label><label><input type="radio" name="frame" data-k="frame" value="eiche"><span>Eiche</span></label><label><input type="radio" name="frame" data-k="frame" value="ohne"><span>Ohne</span></label></div></div>
-          <h3>Raum</h3>
-          <div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Raum"></div>
-          <p class="tipp">Zieh das Bild in der Vorschau an die Stelle, an der es hängen soll. <button type="button" id="wandmitte">Wieder in die Mitte</button></p>
-        </div>
-
-        <div data-wenn="art=kleidung">
-          <h3>Vorne oder hinten</h3>
-          <div class="segment zwei"><label><input type="radio" name="side" data-k="side" value="vorn"><span>Vorderseite</span></label><label><input type="radio" name="side" data-k="side" value="hinten"><span>Rückseite</span></label></div>
-          <h3>Größe und Lage des Drucks</h3>
-          <p>Zieh den Druck in der Vorschau direkt an die richtige Stelle oder nimm die Regler.</p>
-          <label class="regler"><span>Druckbreite</span><input type="range" min="5" max="45" step="0.5" data-k="printW"><output data-o="printW"> cm</output></label>
-          <label class="regler"><span>Höher oder tiefer</span><input type="range" min="-20" max="30" step="0.5" data-k="posY" id="posY"><output id="posYtext"></output></label>
-          <label class="regler"><span>Nach links oder rechts</span><input type="range" min="-20" max="20" step="0.5" data-k="posX" id="posX"><output id="posXtext"></output></label>
-          <div class="lagen" id="lagen" role="group" aria-label="Übliche Lagen"></div>
-          <p class="tipp" id="drucktipp"></p>
-          <h3>Wer trägt es?</h3>
-          <div class="segment zwei"><label><input type="radio" name="who" data-k="who" value="frau"><span>Frau</span></label><label><input type="radio" name="who" data-k="who" value="mann"><span>Mann</span></label></div>
-          <div class="zweispaltig"><label class="feld"><span>Statur</span><select data-k="build"><option value="schmal">Schmal</option><option value="mittel">Mittel</option><option value="korpulent">Korpulent</option></select></label><label class="feld"><span>Körpergröße</span><select data-k="height"><option value="klein">Klein</option><option value="mittel">Mittel</option><option value="gross">Groß</option></select></label></div>
-          <p class="feldname">Kleidergröße</p>
-          <div class="segment sieben" id="groessen"></div>
-          <h3>Stofffarbe</h3>
-          <div class="stoffe" id="stoffe" role="radiogroup" aria-label="Stofffarbe"></div>
-          <details class="fach"><summary>Maße der Größen</summary><div id="masstabelle"></div><p id="massquelle"></p></details>
-        </div>
-      </section>
-
       <section class="schritt" data-s="5" aria-labelledby="t5" hidden>
         <h2 id="t5" tabindex="-1">Dein Ergebnis</h2>
         <div class="variantenwahl" id="variantenwahl" role="radiogroup" aria-label="Variante"></div>
         <p class="variantentext" id="variantentext"></p>
         <p class="warnung" id="fehlend" hidden></p>
         <div class="zeile"><button type="button" class="knopf blau" id="neuanordnen">Neu anordnen</button><button type="button" class="knopf hell" id="farbenaendern">Farben und Schrift ändern</button></div>
+
+        <details class="fach" id="lagefach" open><summary><span data-wenn="art=wand">Lage und Rand</span><span data-wenn="art=kleidung">Größe und Lage des Drucks</span></summary>
+          <div data-wenn="art=wand">
+          <p class="tipp">Zieh das Bild in der Vorschau an die Stelle, an der es hängen soll. <button type="button" id="wandmitte">Wieder in die Mitte</button></p>
+          <label class="feld"><span>Motiv drehen</span><select data-k="rot" data-t="n"><option value="0">Nicht drehen</option><option value="90">Viertel nach rechts</option><option value="270">Viertel nach links</option></select></label>
+          <p class="tipp" id="drehtipp" hidden></p>
+          <label class="regler"><span>Rand um das Motiv</span><input type="range" min="0" max="25" step="1" data-k="margin"><output data-o="margin"> %</output></label>
+          </div>
+          <div data-wenn="art=kleidung">
+          <p>Zieh den Druck in der Vorschau direkt an die richtige Stelle oder nimm die Regler.</p>
+          <label class="regler"><span>Druckbreite</span><input type="range" min="5" max="45" step="0.5" data-k="printW"><output data-o="printW"> cm</output></label>
+          <label class="regler"><span>Höher oder tiefer</span><input type="range" min="-20" max="30" step="0.5" data-k="posY" id="posY"><output id="posYtext"></output></label>
+          <label class="regler"><span>Nach links oder rechts</span><input type="range" min="-20" max="20" step="0.5" data-k="posX" id="posX"><output id="posXtext"></output></label>
+          <div class="lagen" id="lagen" role="group" aria-label="Übliche Lagen"></div>
+          <p class="tipp" id="drucktipp"></p>
+          </div>
+        </details>
 
         <details class="fach" open><summary>Szene ändern</summary>
           <div data-wenn="art=wand"><label class="feld"><span>Raum</span><select data-k="room" id="raumselect"></select></label></div>
@@ -285,6 +293,11 @@
         <div class="zoom" role="group" aria-label="Zoom"><button type="button" class="ikon" id="zoomminus" aria-label="Kleiner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="zoomwert" id="zoomwert" title="Ganz zeigen">100 %</button><button type="button" class="ikon" id="zoomplus" aria-label="Größer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
       <div class="bildflaeche" id="bildflaeche" tabindex="0" role="group" aria-label="Vorschau. Plus und Minus zoomen, Null zeigt alles."><canvas id="bild" role="img" aria-label="Vorschau Deines Motivs"></canvas><canvas id="griff" aria-hidden="true"></canvas><div class="warten" id="warten" hidden><canvas id="wartebild" aria-hidden="true"></canvas><p id="wartetext">Namen werden angeordnet …</p></div></div>
       <p class="bildunterschrift" id="bildunterschrift"></p>
+      <div class="namensleiste" id="namensleiste">
+        <form id="schnellform"><label class="sr" for="schnellname">Name hinzufügen</label><input type="text" id="schnellname" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Name eintippen"><button type="submit" class="knopf blau" aria-label="Namen hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></form>
+        <p id="leistentext"></p>
+        <ul id="leistennamen" aria-label="Deine Namen im Motiv"></ul>
+      </div>
     </div>
   </div>
   <div class="fussleiste"><button type="button" class="knopf hell" id="zurueck">Zurück</button><button type="button" class="knopf dunkel" id="weiter">Weiter</button></div>
@@ -325,19 +338,19 @@
 
 <footer class="fuss"><p>Räume und Personen in den Szenen sind mit KI erzeugt.</p><nav aria-label="Rechtliches"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=2"></script>
-<script src="js/vendor/fflate.js?v=2"></script>
-<script src="js/formen.js?v=2"></script>
-<script src="js/shapes.js?v=2"></script>
-<script src="js/kontur.js?v=2"></script>
-<script src="js/schriftzug.js?v=2"></script>
-<script src="js/motif.js?v=2"></script>
-<script src="js/export.js?v=2"></script>
-<script src="js/scene.js?v=2"></script>
-<script src="js/core.js?v=2"></script>
-<script src="js/ideen.js?v=2"></script>
-<script src="js/eigen.js?v=2"></script>
-<script src="js/buehne.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/vendor/opentype.min.js?v=5"></script>
+<script src="js/vendor/fflate.js?v=5"></script>
+<script src="js/formen.js?v=5"></script>
+<script src="js/shapes.js?v=5"></script>
+<script src="js/kontur.js?v=5"></script>
+<script src="js/schriftzug.js?v=5"></script>
+<script src="js/motif.js?v=5"></script>
+<script src="js/export.js?v=5"></script>
+<script src="js/scene.js?v=5"></script>
+<script src="js/core.js?v=5"></script>
+<script src="js/ideen.js?v=5"></script>
+<script src="js/eigen.js?v=5"></script>
+<script src="js/buehne.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

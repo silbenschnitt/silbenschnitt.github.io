@@ -85,6 +85,7 @@
     }
     m = S.m; S.a = (s.a || []).map(function (d) { return P2(d, m); }); S.b = s.b ? P2(s.b, m) : null; S.l = (s.l || []).map(function (l) { return [P2(l[0], m), l[1] * S.u]; });
     S.feld = s.feld ? s.feld.map(function (d) { return P2(d, m); }) : null; S.block = (s.block || []).map(function (d) { return P2(d, m); });
+    S.bahn = (s.bahn || []).map(function (b) { var p = []; for (var i = 1; i < b.length; i += 3) p.push([m[0] * b[i] + m[2] * b[i + 1] + m[4], m[1] * b[i] + m[3] * b[i + 1] + m[5], b[i + 2] * S.u]); return { zu: !!b[0], p: p }; });
     if (s.disc) S.disc = Object.assign({ p: function (x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; } }, s.disc);
     if (s.solo) { var z = s.solo, cx = z.x + z.w / 2, cy = z.y + z.h / 2, C = [m[0] * cx + m[2] * cy + m[4], m[1] * cx + m[3] * cy + m[5]], qr = ang % 180, w = z.w * st * S.u / Math.sqrt(st), h = z.h * S.u / Math.sqrt(st); if (qr > 45 && qr < 135) { var t = w; w = h; h = t; } if (ang % 90 > 1 && ang % 90 < 89) { w *= 0.62; h *= 0.62; } S.solo = { x: C[0] - w / 2, y: C[1] - h / 2, w: w, h: h }; }
     return S;
@@ -95,12 +96,12 @@
     S.out.forEach(function (p) { x.fill(p, S.rule); }); if (d) { if (d < 0) x.globalCompositeOperation = 'destination-out'; S.out.forEach(function (p) { x.stroke(p); }); }
     return (S.ring[key] = root.Kontur.trace(alphaOf(c), c.width, c.height, { min: 30, step: 1, corner: 6, angle: 0.9, smooth: 1.1, tol: 0.16, scale: 1 / q, x: mg * q, y: mg * q }) || null);
   }
-  /* Bereich, in dem Namen stehen dürfen. det: aus | dezent | frei */
-  function shapeMask(S, gap, det, solo) {
+  /* Bereich, in dem Namen stehen dürfen. Innenzeichnung (det nicht aus) ist immer ausgespart. */
+  function shapeMask(S, gap, det, solo, detW) {
     var W = Math.ceil(S.W), H = Math.ceil(S.H), c = mk(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000';
     if (S.feld) S.feld.forEach(function (p) { x.fill(p); }); else S.out.forEach(function (p) { x.fill(p, S.rule); });
     x.globalCompositeOperation = 'destination-out'; x.lineJoin = x.lineCap = 'round';
-    if (det !== 'aus') S.a.forEach(function (p) { x.fill(p, 'evenodd'); }); if (det === 'frei') { if (S.b) x.fill(S.b, 'evenodd'); S.l.forEach(function (l) { x.lineWidth = Math.max(l[1], 2); x.stroke(l[0]); }); }
+    if (det !== 'aus') { S.a.forEach(function (p) { x.fill(p, 'evenodd'); }); if (S.b) { x.fill(S.b, 'evenodd'); if (detW > 1) { x.lineWidth = (detW - 1) * 3 + 1; x.stroke(S.b); } } S.l.forEach(function (l) { x.lineWidth = Math.max(l[1] * (detW || 1), 2); x.stroke(l[0]); }); }
     S.block.forEach(function (p) { x.fill(p); }); if (S.disc && S.disc.label) { x.fill(discPath(S, S.disc.label)); }
     if (S.solo && solo) x.fillRect(S.solo.x - gap, S.solo.y - gap, S.solo.w + 2 * gap, S.solo.h + 2 * gap);
     var d = x.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); for (var i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 140 ? 1 : 0; return { m: m, W: W, H: H };
@@ -192,7 +193,8 @@
       if (st.bgMode === 'bild' && st.img && !mono) { var q = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); S.out.forEach(function (p) { x.save(); x.clip(p, S.rule); x.globalAlpha = st.imgOp === undefined ? 1 : st.imgOp; x.imageSmoothingQuality = 'high'; x.drawImage(st.img, q.x, q.y, q.w, q.h); x.restore(); }); }
     }
     if (st.det !== 'aus' && !(mono && st.bgMode !== 'ohne')) {
-      var dc = mono || st.detC; x.fillStyle = x.strokeStyle = dc; S.a.forEach(function (p) { x.fill(p, 'evenodd'); }); if (st.det === 'frei' || !mono) { x.globalAlpha = st.det === 'frei' ? 1 : st.detA; if (S.b) { x.fill(S.b, 'evenodd'); if (st.detW > 1) { x.lineWidth = (st.detW - 1) * 3; x.stroke(S.b); } } S.l.forEach(function (l) { x.lineWidth = Math.max(0.6, l[1] * st.detW); x.stroke(l[0]); }); x.globalAlpha = 1; }
+      x.fillStyle = x.strokeStyle = mono || st.detC; S.a.forEach(function (p) { x.fill(p, 'evenodd'); }); if (S.b) { x.fill(S.b, 'evenodd'); if (st.detW > 1) { x.lineWidth = (st.detW - 1) * 3; x.stroke(S.b); } } S.l.forEach(function (l) { x.lineWidth = Math.max(0.6, l[1] * st.detW); x.stroke(l[0]); });
+      if (D.rille) { if (!D.rilleP) D.rilleP = new Path2D(D.rille.d); x.globalAlpha = mono ? 1 : 0.62; x.lineWidth = D.rille.w * Math.min(1.5, st.detW); x.lineCap = 'round'; x.stroke(D.rilleP); x.globalAlpha = 1; }
     }
     if (S.disc && S.disc.label && !(mono && st.bgMode !== 'ohne')) { x.fillStyle = mono || st.labC || st.contourC; x.fill(discPath(S, S.disc.label)); if (!mono) { x.fillStyle = st.bg1; x.fill(discPath(S, S.disc.hole || 12)); x.strokeStyle = st.bg1; x.lineWidth = 2; x.stroke(discPath(S, S.disc.label * 0.94)); var lt = labelText(D, st); if (lt) { x.fillStyle = st.bg1; x.fill(lt.path); } } }
     if (!opt.ohneText) {
@@ -229,7 +231,7 @@
       var f = '<rect x="-3" y="-3" width="' + n2(S.W + 6) + '" height="' + n2(S.H + 6) + '" fill="' + (st.bgMode === 'verlauf' ? 'url(#verlauf)' : st.bg1) + '"/>'; if (st.bgMode === 'bild' && imgData) { var q = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); f += '<image href="' + imgData + '" x="' + n2(q.x) + '" y="' + n2(q.y) + '" width="' + n2(q.w) + '" height="' + n2(q.h) + '" opacity="' + (st.imgOp === undefined ? 1 : st.imgOp) + '" preserveAspectRatio="none"/>'; }
       o.push('<g clip-path="url(#form)">' + f + '</g>');
     }
-    if (st.det !== 'aus') { var R = S.raw, al = st.det === 'frei' ? 1 : st.detA, t = '<g' + M(S.m) + ' fill="' + st.detC + '" stroke="none">' + (R.a || []).map(function (d) { return '<path d="' + d + '" fill-rule="evenodd"/>'; }).join('') + '</g>'; if (R.b || (R.l || []).length) t += '<g' + M(S.m) + ' opacity="' + al + '" stroke-linecap="round" stroke-linejoin="round">' + (R.b ? '<path d="' + R.b + '" fill="' + st.detC + '" fill-rule="evenodd"' + (st.detW > 1 ? ' stroke="' + st.detC + '" stroke-width="' + n2((st.detW - 1) * 3 / S.u) + '"' : '') + '/>' : '') + (R.l || []).map(function (l) { return '<path d="' + l[0] + '" fill="none" stroke="' + st.detC + '" stroke-width="' + n2(l[1] * st.detW) + '"/>'; }).join('') + '</g>'; o.push(t); }
+    if (st.det !== 'aus') { var R = S.raw; o.push('<g' + M(S.m) + ' stroke-linecap="round" stroke-linejoin="round">' + (R.a || []).map(function (d) { return '<path d="' + d + '" fill="' + st.detC + '" fill-rule="evenodd"/>'; }).join('') + (R.b ? '<path d="' + R.b + '" fill="' + st.detC + '" fill-rule="evenodd"' + (st.detW > 1 ? ' stroke="' + st.detC + '" stroke-width="' + n2((st.detW - 1) * 3 / S.u) + '"' : '') + '/>' : '') + (R.l || []).map(function (l) { return '<path d="' + l[0] + '" fill="none" stroke="' + st.detC + '" stroke-width="' + n2(l[1] * st.detW) + '"/>'; }).join('') + '</g>' + (D.rille ? '<path d="' + D.rille.d + '" fill="none" stroke="' + st.detC + '" stroke-opacity="0.62" stroke-linecap="round" stroke-width="' + n2(D.rille.w * Math.min(1.5, st.detW)) + '"/>' : '')); }
     if (S.disc && S.disc.label) { o.push('<path d="' + discD(S, S.disc.label) + '" fill="' + (st.labC || st.contourC) + '"/><path d="' + discD(S, S.disc.hole || 12) + '" fill="' + st.bg1 + '"/>'); var lt = labelText(D, st); if (lt) o.push('<path d="' + lt.d + '" fill="' + st.bg1 + '"/>'); }
     var inText = st.bgMode2 === 'schrift' && imgData, txt; if (inText) { defs += '<clipPath id="schrift">' + D.paths.map(function (w) { return '<path d="' + w.d + '"/>'; }).join('') + '</clipPath>'; var z = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); txt = '<g clip-path="url(#schrift)"><image href="' + imgData + '" x="' + n2(z.x) + '" y="' + n2(z.y) + '" width="' + n2(z.w) + '" height="' + n2(z.h) + '" preserveAspectRatio="none"/></g>'; }
     else txt = D.paths.map(function (w) { var c = colorOf(st, w); return '<path d="' + w.d + '" fill="' + c + '"' + (D.faux ? ' stroke="' + c + '" stroke-width="' + n2(Math.min(w.cap * 0.055, D.gap * 1.1)) + '" stroke-linejoin="round"' : '') + '><title>' + esc(w.text) + '</title></path>'; }).join('\n');

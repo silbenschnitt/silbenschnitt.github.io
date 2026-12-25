@@ -25,7 +25,7 @@ und `http://localhost:8000` öffnen.
 | `js/shapes.js` | lädt Silhouetten bei Bedarf |
 | `js/ideen.js` | Beispiele, Namenslisten, Farbwelten |
 | `js/engine.js` | Generator für Klar, Kontur und Mosaik, läuft im Hintergrund |
-| `js/core.js` | verbindet Eingaben und Generator, setzt die Rille für Schallplatten |
+| `js/core.js` | verbindet Eingaben und Generator, setzt Rillen und Rundungen, prüft am Ende jeden Namen |
 | `js/kontur.js` | zeichnet Umrisse aus Pixeln als Kurven nach |
 | `js/schriftzug.js` | baut Formen aus eigenem Text |
 | `js/motif.js` | Schriften, Konturen, Zeichnen, SVG |
@@ -35,6 +35,15 @@ und `http://localhost:8000` öffnen.
 | `js/export.js` | PNG in beliebiger Größe mit dpi-Angabe |
 | `js/app.js` | Bedienung |
 | `sw.js`, `manifest.webmanifest` | Installation als App und Start ohne Netz |
+
+## Regeln für die Anordnung
+
+- Kein Name liegt über einer Innenlinie, einem Innenteil oder dem Rand. Eine letzte Prüfung in `js/core.js` (`sauber`) verkleinert oder entfernt jeden Namen, der etwas berührt.
+- Auf Schallplatte, Plattenspieler und DVD stehen die Namen knapp über der Rille wie auf einer Linie im Schreibheft.
+- An Reifen, Ringen, Schwänzen und ähnlichen Rundungen laufen die Namen im Bogen. Diese Bögen stehen als `bahn` in den Formdateien.
+- Ohne eigene Namen erscheint lateinischer Platzhaltertext (`latein` in `js/ideen.js`). Er verschwindet beim ersten getippten Buchstaben.
+
+## Neue Formen und Listen
 
 Eine neue Silhouette kommt als Eintrag in die passende Datei unter `formen` und in `js/formen.js`, eine neue Namensliste in `js/ideen.js`.
 
