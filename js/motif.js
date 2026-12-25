@@ -141,7 +141,7 @@
           }
         });
       }
-      return { d: d, path: new Path2D(d), p: it.p, cap: cap, x0: x0, x1: x1, y0: y0, y1: y1, text: w.text, raw: w.raw };
+      return { d: d, path: new Path2D(d), p: it.p, cap: cap, verz: it.vz || 1, scher: it.sc || 0, x0: x0, x1: x1, y0: y0, y1: y1, text: w.text, raw: w.raw, faux: w.faux };
     });
   }
 
@@ -201,7 +201,7 @@
       var tx = x, inText = st.bgMode2 === 'schrift' && st.img && !mono; if (inText) tx = layer('b', cw, ch); unit(tx); tx.lineJoin = 'round';
       (D.paths || []).forEach(function (w, i) {
         if (w.y1 < tp - 6 || w.y0 > bt + 6) return; var c = mono || (inText ? '#000' : colorOf(st, w)), an = opt.anim && opt.anim(i, w); if (opt.anim) { if (!an) return; var mx = (w.x0 + w.x1) / 2, my = (w.y0 + w.y1) / 2; unit(tx); tx.translate(mx + an.x, my + an.y); tx.rotate(an.r); tx.scale(an.s, an.s); tx.translate(-mx, -my); tx.globalAlpha = an.a; }
-        tx.fillStyle = c; tx.fill(w.path); if (D.faux) { tx.strokeStyle = c; tx.lineWidth = Math.min(w.cap * 0.055, D.gap * 1.1); tx.stroke(w.path); }
+        tx.fillStyle = c; tx.fill(w.path); if (w.faux) { tx.strokeStyle = c; tx.lineWidth = Math.min(w.cap * 0.055, D.gap * 1.1); tx.stroke(w.path); }
       }); tx.globalAlpha = 1; unit(tx);
       if (inText) { tx.globalCompositeOperation = 'source-atop'; var z = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); tx.drawImage(st.img, z.x, z.y, z.w, z.h); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tx.canvas, 0, 0); }
     }
@@ -234,7 +234,7 @@
     if (st.det !== 'aus') { var R = S.raw; o.push('<g' + M(S.m) + ' stroke-linecap="round" stroke-linejoin="round">' + (R.a || []).map(function (d) { return '<path d="' + d + '" fill="' + st.detC + '" fill-rule="evenodd"/>'; }).join('') + (R.b ? '<path d="' + R.b + '" fill="' + st.detC + '" fill-rule="evenodd"' + (st.detW > 1 ? ' stroke="' + st.detC + '" stroke-width="' + n2((st.detW - 1) * 3 / S.u) + '"' : '') + '/>' : '') + (R.l || []).map(function (l) { return '<path d="' + l[0] + '" fill="none" stroke="' + st.detC + '" stroke-width="' + n2(l[1] * st.detW) + '"/>'; }).join('') + '</g>' + (D.rille ? '<path d="' + D.rille.d + '" fill="none" stroke="' + st.detC + '" stroke-opacity="0.62" stroke-linecap="round" stroke-width="' + n2(D.rille.w * Math.min(1.5, st.detW)) + '"/>' : '')); }
     if (S.disc && S.disc.label) { o.push('<path d="' + discD(S, S.disc.label) + '" fill="' + (st.labC || st.contourC) + '"/><path d="' + discD(S, S.disc.hole || 12) + '" fill="' + st.bg1 + '"/>'); var lt = labelText(D, st); if (lt) o.push('<path d="' + lt.d + '" fill="' + st.bg1 + '"/>'); }
     var inText = st.bgMode2 === 'schrift' && imgData, txt; if (inText) { defs += '<clipPath id="schrift">' + D.paths.map(function (w) { return '<path d="' + w.d + '"/>'; }).join('') + '</clipPath>'; var z = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); txt = '<g clip-path="url(#schrift)"><image href="' + imgData + '" x="' + n2(z.x) + '" y="' + n2(z.y) + '" width="' + n2(z.w) + '" height="' + n2(z.h) + '" preserveAspectRatio="none"/></g>'; }
-    else txt = D.paths.map(function (w) { var c = colorOf(st, w); return '<path d="' + w.d + '" fill="' + c + '"' + (D.faux ? ' stroke="' + c + '" stroke-width="' + n2(Math.min(w.cap * 0.055, D.gap * 1.1)) + '" stroke-linejoin="round"' : '') + '><title>' + esc(w.text) + '</title></path>'; }).join('\n');
+    else txt = D.paths.map(function (w) { var c = colorOf(st, w); return '<path d="' + w.d + '" fill="' + c + '"' + (w.faux ? ' stroke="' + c + '" stroke-width="' + n2(Math.min(w.cap * 0.055, D.gap * 1.1)) + '" stroke-linejoin="round"' : '') + '><title>' + esc(w.text) + '</title></path>'; }).join('\n');
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(W * mmPerUnit) + 'mm" height="' + n2(H * mmPerUnit) + 'mm" viewBox="' + n2(X0) + ' ' + n2(Y0) + ' ' + n2(W) + ' ' + n2(H) + '"><defs>' + defs + '</defs>' + o.join('\n') + '\n' + txt + '</svg>';
   }
 

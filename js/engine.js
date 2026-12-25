@@ -171,6 +171,107 @@ function fillGaps(job, m, items, words, R, area) {
   return out;
 }
 
+/* ===== Glieder finden: Arme, Beine, Schwänze, Äste =====
+   Die Mittellinie eines Gliedes liegt dort, wo die nächsten Randpunkte einander gegenüberliegen.
+   Entlang dieser Linie laufen die Namen, statt schräg zerschnitten oder in winzige Stücke zerlegt zu werden. */
+function glieder(m, W, H, o) {
+  var w = Math.ceil(W / 2), h = Math.ceil(H / 2), N = w * h, i, x, y, q, M = new Uint8Array(N), INF = 1e4;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var X = Math.min(W - 1, 2 * x), Y = Math.min(H - 1, 2 * y), X1 = Math.min(W - 1, X + 1), Y1 = Math.min(H - 1, Y + 1); if (m[Y * W + X] + m[Y * W + X1] + m[Y1 * W + X] + m[Y1 * W + X1] >= 3) M[y * w + x] = 1; }
+  // nächster Randpunkt je Bildpunkt (Vektoren in vier Durchläufen)
+  var dx = new Int16Array(N), dy = new Int16Array(N), D = new Float32Array(N);
+  for (i = 0; i < N; i++) { x = i % w; y = (i / w) | 0; if (!M[i]) D[i] = 0; else if (!x || !y || x === w - 1 || y === h - 1) { D[i] = 1; dx[i] = !x ? -1 : x === w - 1 ? 1 : 0; dy[i] = dx[i] ? 0 : !y ? -1 : 1; } else { D[i] = INF; dx[i] = INF; } }
+  function sieh(i, j, a, b) { var u = dx[j] + a, v = dy[j] + b, d = u * u + v * v; if (d < D[i] * D[i]) { D[i] = Math.sqrt(d); dx[i] = u; dy[i] = v; } }
+  for (y = 1; y < h - 1; y++) { for (x = 1; x < w - 1; x++) { i = y * w + x; if (!M[i]) continue; sieh(i, i - 1, -1, 0); sieh(i, i - w, 0, -1); sieh(i, i - w - 1, -1, -1); sieh(i, i - w + 1, 1, -1); } for (x = w - 2; x > 0; x--) { i = y * w + x; if (M[i]) sieh(i, i + 1, 1, 0); } }
+  for (y = h - 2; y > 0; y--) { for (x = w - 2; x > 0; x--) { i = y * w + x; if (!M[i]) continue; sieh(i, i + 1, 1, 0); sieh(i, i + w, 0, 1); sieh(i, i + w + 1, 1, 1); sieh(i, i + w - 1, -1, 1); } for (x = 1; x < w - 1; x++) { i = y * w + x; if (M[i]) sieh(i, i - 1, -1, 0); } }
+  // Mittellinie: benachbarte Punkte, deren nächste Randpunkte weit auseinander liegen
+  var K = new Uint8Array(N), rmin = o.rmin / 2, stark = 1.5;
+  for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { i = y * w + x; if (!M[i] || D[i] < rmin) continue; for (q = 0; q < 2; q++) { var j = q ? i + w : i + 1; if (!M[j]) continue; var u = dx[j] + (q ? 0 : 1) - dx[i], v = dy[j] + (q ? 1 : 0) - dy[i], r = Math.max(D[i], D[j]); if (u * u + v * v > stark * stark * r * r) K[D[i] >= D[j] ? i : j] = 1; } }
+  // kleine Unterbrechungen schließen, dann auf eine Linie ausdünnen
+  var K2 = new Uint8Array(N); for (y = 2; y < h - 2; y++) for (x = 2; x < w - 2; x++) { i = y * w + x; if (K[i]) for (q = -1; q <= 1; q++) for (var z = -1; z <= 1; z++) if (M[i + q * w + z]) K2[i + q * w + z] = 1; } K = duenn(K2, w, h);
+  function nb(i) { var l = [], a = [1, -1, w, -w, w + 1, w - 1, -w + 1, -w - 1]; for (var z = 0; z < 8; z++) if (K[i + a[z]]) l.push(i + a[z]); return l; }
+  function grad(i) { var l = nb(i), n = 0; l.forEach(function (a, k) { if (!l.slice(0, k).some(function (b) { return Math.abs(a - b) === 1 || Math.abs(a - b) === w; })) n++; }); return n; }
+  // Linienzüge zwischen Enden und Verzweigungen
+  var G = new Int8Array(N), seen = new Uint8Array(N), wege = [], P = []; for (i = 0; i < N; i++) if (K[i]) { G[i] = grad(i); P.push(i); }
+  function lauf(s, n) { var l = [s]; seen[s] = 1; var c = n; while (c !== undefined) { l.push(c); seen[c] = 1; if (G[c] !== 2) break; var f = nb(c).filter(function (a) { return !seen[a]; }); f.sort(function (a, b) { var A = Math.abs(a - c), B = Math.abs(b - c); return (A === 1 || A === w ? 0 : 1) - (B === 1 || B === w ? 0 : 1); }); c = f[0]; } return l; }
+  P.filter(function (i) { return G[i] > 2; }).forEach(function (s) { nb(s).forEach(function (n) { if (!seen[n] && G[n] <= 2) wege.push(lauf(s, n)); }); });
+  P.filter(function (i) { return G[i] <= 1 && !seen[i]; }).forEach(function (s) { var n = nb(s)[0]; if (n !== undefined && !seen[n]) wege.push(lauf(s, n)); });
+  P.forEach(function (s) { if (seen[s]) return; var n = nb(s).filter(function (a) { return !seen[a]; })[0]; if (n !== undefined) wege.push(lauf(s, n)); });
+  // Züge, die an einer Verzweigung fast gerade weiterlaufen, verbinden
+  function ende(l, e) { var a = e ? l[l.length - 1] : l[0], k = Math.min(l.length - 1, 14), b = e ? l[l.length - 1 - k] : l[k]; return { x: a % w, y: (a / w) | 0, tx: (a % w) - (b % w), ty: ((a / w) | 0) - ((b / w) | 0) }; }
+  wege = wege.filter(function (l) { return l.length > 5; });
+  for (var rund = 0; rund < 40; rund++) { var bp = null; for (i = 0; i < wege.length; i++) for (j = i + 1; j < wege.length; j++) for (q = 0; q < 4; q++) { var A = ende(wege[i], q & 1), B = ende(wege[j], q >> 1), d = Math.hypot(A.x - B.x, A.y - B.y); if (d > 7) continue; var la = Math.hypot(A.tx, A.ty) || 1, lb = Math.hypot(B.tx, B.ty) || 1, c = -(A.tx * B.tx + A.ty * B.ty) / la / lb, ra = D[wege[i][wege[i].length >> 1]], rb = D[wege[j][wege[j].length >> 1]]; if (c > 0.86 && Math.max(ra, rb) < 1.9 * Math.min(ra, rb) && (!bp || c > bp.c)) bp = { c: c, i: i, j: j, q: q }; } if (!bp) break; var la2 = wege[bp.i], lb2 = wege[bp.j]; if (!(bp.q & 1)) la2.reverse(); if (bp.q >> 1) lb2.reverse(); wege[bp.i] = la2.concat(lb2); wege.splice(bp.j, 1); }
+  var out = [];
+  wege.forEach(function (l) {
+    var p = l.map(function (i) { return [2 * (i % w) + 1, 2 * ((i / w) | 0) + 1, 2 * D[i]]; }); p = glatt(p, 4); teil(p, 0);
+  });
+  function laenge(p) { var L = 0; for (var i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
+  /* dort abschneiden, wo das Glied in den Körper übergeht, und an scharfen Knicken teilen */
+  function teil(p, tief) {
+    if (p.length < 6) return; p = takt(p, 4); var n = p.length, i, k = 5, ok = new Uint8Array(n); if (n < 5) return;
+    for (i = 0; i < n; i++) { var a = Math.max(0, i - k), b = Math.min(n - 1, i + k), ds = 4 * (b - a) || 1; ok[i] = Math.abs(p[b][2] - p[a][2]) / ds < 0.42 ? 1 : 0; }
+    for (i = 0; i < n;) { while (i < n && !ok[i]) i++; var s = i; while (i < n && ok[i]) i++; if (i - s >= 4) knick(p.slice(s, i), s === 0, i === n, tief); }
+  }
+  function knick(p, freiA, freiB, tief) {
+    var n = p.length, r = p.map(function (q) { return q[2]; }).sort(function (a, b) { return a - b; })[n >> 1], k = Math.max(3, Math.round(r * 0.9 / 4)), best = 0, bi = -1, i;
+    for (i = k; i < n - k; i++) { var a = p[i - k], b = p[i], c = p[i + k], u = b[0] - a[0], v = b[1] - a[1], s = c[0] - b[0], t = c[1] - b[1], w1 = Math.acos(Math.max(-1, Math.min(1, (u * s + v * t) / (Math.hypot(u, v) * Math.hypot(s, t) || 1)))); if (w1 > best) { best = w1; bi = i; } }
+    if (best > 0.8 && tief < 6) { var c1 = Math.max(1, Math.round(r * 0.35 / 4)); knick(p.slice(0, Math.max(0, bi - c1)), freiA, false, tief + 1); knick(p.slice(bi + c1), false, freiB, tief + 1); return; }
+    if (n < 4) return; out.push({ p: p, r: r, L: laenge(p), A: freiA, B: freiB });
+  }
+  return out;
+}
+/* Zhang-Suen, nur auf den wenigen markierten Punkten */
+function duenn(K, w, h) {
+  var P = [], i; for (i = 0; i < K.length; i++) if (K[i]) P.push(i);
+  for (var r = 0; r < 60; r++) { var weg = 0; for (var s = 0; s < 2; s++) { var L = []; P.forEach(function (i) { if (!K[i]) return; var a = K[i - w], b = K[i - w + 1], c = K[i + 1], d = K[i + w + 1], e = K[i + w], f = K[i + w - 1], g = K[i - 1], h2 = K[i - w - 1], n = a + b + c + d + e + f + g + h2; if (n < 2 || n > 6) return; var t = (!a && b) + (!b && c) + (!c && d) + (!d && e) + (!e && f) + (!f && g) + (!g && h2) + (!h2 && a); if (t !== 1) return; if (s ? a * c * g || a * e * g : a * c * e || c * e * g) return; L.push(i); }); L.forEach(function (i) { K[i] = 0; }); weg += L.length; } if (!weg) break; P = P.filter(function (i) { return K[i]; }); }
+  return K;
+}
+function glatt(p, k) { return p.map(function (q, i) { var o = [0, 0, 0], n = 0; for (var j = -k; j <= k; j++) { var z = p[i + j]; if (i - Math.abs(j) < 0 || i + Math.abs(j) >= p.length) continue; o[0] += z[0]; o[1] += z[1]; o[2] += z[2]; n++; } return [o[0] / n, o[1] / n, o[2] / n]; }); }
+/* gleichmäßig neu abtasten */
+function takt(p, st) { var s = [0], i, n = p.length; for (i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); var L = s[n - 1], N = Math.max(1, Math.round(L / st)), o = [], j = 0; for (i = 0; i <= N; i++) { var z = L * i / N; while (j < n - 2 && s[j + 1] < z) j++; var f = (z - s[j]) / (s[j + 1] - s[j] || 1); o.push(p[j].map(function (v, k) { return v + (p[j + 1][k] - v) * f; })); } return o; }
+
+/* Glied abwickeln: Mittellinie bis an die Spitzen verlängern, links und rechts den wahren Rand messen und den Platz belegen */
+function abwickeln(g, m, W, H, G, min) {
+  function at(x, y) { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && m[y * W + x]; }
+  var st = 2, p = takt(g.p, st), n, i; p = glatt(p, Math.max(3, Math.min(24, Math.round(g.r / st * 0.55))));
+  function verl(a, b, r) { var dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1, o = []; for (var s = st; s < r * 1.5; s += st) { var X = a[0] + dx / l * s, Y = a[1] + dy / l * s; if (!at(X, Y)) break; o.push([X, Y, a[2]]); } return o; }
+  var k = Math.min(p.length - 1, 5); if (g.A) p = verl(p[0], p[k], p[0][2]).reverse().concat(p); n = p.length; if (g.B) p = p.concat(verl(p[n - 1], p[n - 1 - k], p[n - 1][2])); n = p.length; if (n < 8) return null;
+  // Leserichtung: von links nach rechts, bei steilen Teilen von unten nach oben
+  var dx = p[n - 1][0] - p[0][0], dy = p[n - 1][1] - p[0][1]; if (Math.abs(dx) > 0.3 * Math.abs(dy) ? dx < 0 : dy > 0) p.reverse();
+  var T = p.map(function (_, i) { var a = p[Math.max(0, i - 4)], b = p[Math.min(n - 1, i + 4)], u = b[0] - a[0], v = b[1] - a[1], l = Math.hypot(u, v) || 1; return [u / l, v / l]; });
+  // o = oberer Rand (links der Laufrichtung), u = unterer Rand
+  var O = [], U = []; for (i = 0; i < n; i++) { var q = p[i], t = T[i], mx = Math.max(q[2] * 1.55, 6) + 3, a = 0, b = 0; if (at(q[0], q[1])) { while (a < mx && at(q[0] + t[1] * (a + 1), q[1] - t[0] * (a + 1))) a++; while (b < mx && at(q[0] - t[1] * (b + 1), q[1] + t[0] * (b + 1))) b++; } O.push(a); U.push(b); }
+  function mm(A, r, f) { return A.map(function (_, i) { var v = f ? 0 : 1e9, c = 0; for (var j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) { if (f) { v += A[j]; c++; } else v = Math.min(v, A[j]); } return f ? v / c : v; }); }
+  O = mm(mm(O, 4), 4, 1); U = mm(mm(U, 4), 4, 1);
+  var w = O.map(function (v, i) { return v + U[i]; }), srt = w.slice().sort(function (a, b) { return a - b; }), med = srt[(n * 0.6) | 0], lim = Math.max(min, med * 0.42), a0 = 0, b0 = n - 1; while (a0 < n && w[a0] < lim) a0++; while (b0 > a0 && w[b0] < lim) b0--;
+  // Stufen im Rand (Knöpfe, Radläufe, Einschnitte) trennen das Glied
+  var kq = 6, wc = w.slice(); for (i = 0; i < n; i++) { var ia = Math.max(0, i - kq), ib = Math.min(n - 1, i + kq), dd = (ib - ia) * st; if (Math.abs(O[ib] - O[ia]) / dd > 0.62 || Math.abs(U[ib] - U[ia]) / dd > 0.62) wc[i] = -1; }
+  if (g.A || g.B) { for (i = 0; i < Math.min(n, 14); i++) if (wc[i] < 0) wc[i] = w[i] > lim ? w[i] : -1; for (i = Math.max(0, n - 14); i < n; i++) if (wc[i] < 0) wc[i] = w[i] > lim ? w[i] : -1; }
+  // längstes Stück ohne Engstelle
+  var bs = 0, be = -1, s0 = a0; for (i = a0; i <= b0 + 1; i++) if (i > b0 || w[i] < lim || wc[i] < 0) { if (i - s0 > be - bs) { bs = s0; be = i - 1; } s0 = i + 1; } if (be - bs < 6) return null;
+  p = p.slice(bs, be + 1); T = T.slice(bs, be + 1); O = O.slice(bs, be + 1); U = U.slice(bs, be + 1); w = w.slice(bs, be + 1); n = p.length;
+  var kr = 0, ki = 0; for (i = 0; i < n; i++) { var kw = Math.max(3, Math.round(w[i] / st / 2)), A1 = T[Math.max(0, i - kw)], B1 = T[Math.min(n - 1, i + kw)], an = Math.abs(Math.asin(Math.max(-1, Math.min(1, A1[0] * B1[1] - A1[1] * B1[0])))); if (A1[0] * B1[0] + A1[1] * B1[1] < 0) an = Math.PI - an; if (an > kr) { kr = an; ki = i; } }
+  if (kr > 0.62) return { knick: p[ki], wert: kr };
+  var L = (n - 1) * st, wm = w.reduce(function (a, b) { return a + b; }, 0) / n, La = [0]; for (i = 1; i < n; i++) La.push(La[i - 1] + st * 2 / (w[i] + w[i - 1])); var dreh = 0; for (i = 1; i < n; i++) dreh += Math.asin(Math.max(-1, Math.min(1, T[i - 1][0] * T[i][1] - T[i - 1][1] * T[i][0])));
+  var ex = p[n - 1][0] - p[0][0], ey = p[n - 1][1] - p[0][1], wi = Math.atan2(Math.abs(ey), Math.abs(ex)) * 57.3;
+  return { band: 1, p: p, T: T, O: O, U: U, w: w, n: n, L: L, wm: wm, La: La, lam: La[n - 1], a: L * wm, dreh: Math.abs(dreh) * 57.3, wi: Math.min(wi, 90 - wi), steil: wi > 45, rows: [] };
+}
+function belegen(b, m, W, H, G) { for (var i = 0; i < b.n; i++) for (var h = 0; h < 2; h++) { var j = Math.min(b.n - 1, i + h), x = (b.p[i][0] + b.p[j][0]) / 2, y = (b.p[i][1] + b.p[j][1]) / 2, t = b.T[i]; for (var s = -b.U[i] - G; s <= b.O[i] + G; s += 0.6) { var X = Math.round(x + t[1] * s), Y = Math.round(y - t[0] * s); if (X >= 0 && Y >= 0 && X < W && Y < H) m[Y * W + X] = 0; } } }
+/* alle Glieder einer Form; m wird dabei freigeräumt. art 'k' = Kontur, 'g' = gerade: nur schräge und gebogene Glieder */
+function baender(m, W, H, G, min, art) {
+  var L = glieder(m, W, H, { rmin: Math.max(min * 0.55, 5) }), out = [], area = 0, i; for (i = 0; i < m.length; i++) area += m[i];
+  L.forEach(function (g) { g.q = (g.L + (g.A ? g.r : 0) + (g.B ? g.r : 0)) / (2 * g.r); }); L = L.filter(function (g) { return g.q > 1.25; }).sort(function (a, b) { return b.q * Math.sqrt(b.L * b.r) - a.q * Math.sqrt(a.L * a.r); });
+  function nimm(g, tief) {
+    var b = abwickeln(g, m, W, H, G, min); if (!b) return;
+    if (b.knick) { if (tief > 3) return; var bi = 0, bd = 1e9; g.p.forEach(function (q, i) { var d = Math.hypot(q[0] - b.knick[0], q[1] - b.knick[1]); if (d < bd) { bd = d; bi = i; } }); [[0, bi, g.A, false], [bi + 1, g.p.length, false, g.B]].forEach(function (t) { var p = g.p.slice(t[0], t[1]); if (p.length < 5) return; var L = 0; for (var i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); var rr = p.map(function (q) { return q[2]; }).sort(function (a, b) { return a - b; })[p.length >> 1]; if (L > rr * 1.6) nimm({ p: p, r: rr, L: L, A: t[2], B: t[3] }, tief + 1); }); return; } var q = b.L / b.wm, schief = b.wi > 9 || b.dreh > 16;
+    if (b.a < area * 0.0025 || q < 1.7) return; if (b.a > area * 0.45 && (art === 'g' || b.steil)) return;
+    if (art === 'g' && !schief) return; if (b.steil && q < 2.2) return; if (art === 'g' && q < 2.1) return;
+    // sehr dicke Teile lesen sich mit waagerechten Zeilen besser
+    if (b.steil && b.wm > Math.sqrt(area) * 0.42) return;
+    out.push(b); belegen(b, m, W, H, G);
+  }
+  L.forEach(function (g) { nimm(g, 0); });
+  return out;
+}
 /* ===== Verfahren 2: an die Kontur anpassen ===== */
 function regionsOf(m, W, H, area) {
   var act = [], done = [], y, x, MIN = 12;
@@ -178,12 +279,12 @@ function regionsOf(m, W, H, area) {
     var runs = []; if (y < H) for (x = 0; x < W;) { while (x < W && !m[y * W + x]) x++; var a = x; while (x < W && m[y * W + x]) x++; if (x - a >= MIN) runs.push([a, x]); }
     var nx = [], used = new Array(runs.length).fill(0), links = act.map(function (r) { var n = r.R.length - 1, l = []; runs.forEach(function (q, i) { if (q[0] < r.R[n] && q[1] > r.L[n]) { l.push(i); used[i]++; } }); return l; });
     act.forEach(function (r, i) {
-      var l = links[i], n = r.L.length - 1;
-      if (l.length === 1 && used[l[0]] === 1) {
-        var q = runs[l[0]], jump = Math.abs(q[0] - r.L[n]) + Math.abs(q[1] - r.R[n]), wid = r.R[n] - r.L[n];
-        if (n > 10 && jump > Math.max(22, wid * 0.09)) { done.push(r); nx.push({ y0: y, L: [q[0]], R: [q[1]] }); }
-        else { r.L.push(q[0]); r.R.push(q[1]); nx.push(r); }
-      } else { done.push(r); l.forEach(function (z) { if (used[z] > 0) { used[z] = -1; nx.push({ y0: y, L: [runs[z][0]], R: [runs[z][1]] }); } }); }
+      var l = links[i], n = r.L.length - 1, wid = r.R[n] - r.L[n], h = -1, rest = 0; l.forEach(function (z) { var b = runs[z][1] - runs[z][0]; rest += b; if (h < 0 || b > runs[h][1] - runs[h][0]) h = z; });
+      if (h >= 0 && used[h] > 0) {
+        var q = runs[h], bq = q[1] - q[0], jump = Math.abs(q[0] - r.L[n]) + Math.abs(q[1] - r.R[n]), haupt = used[h] === 1; if (!haupt) { haupt = true; act.forEach(function (o, k) { if (k !== i && links[k].indexOf(h) >= 0 && o.R[o.R.length - 1] - o.L[o.L.length - 1] > wid * 0.24) haupt = false; }); }
+        if (haupt && rest - bq < bq * 0.24 && (n <= 10 || jump <= Math.max(22, wid * 0.24))) { r.L.push(q[0]); r.R.push(q[1]); nx.push(r); used[h] = -1; l.forEach(function (z) { if (z !== h && used[z] > 0) { used[z] = -1; nx.push({ y0: y, L: [runs[z][0]], R: [runs[z][1]] }); } }); return; }
+      }
+      done.push(r); l.forEach(function (z) { if (used[z] > 0) { var da = false; if (used[z] > 1) act.forEach(function (o, k) { if (k > i && links[k].indexOf(z) >= 0 && o.R[o.R.length - 1] - o.L[o.L.length - 1] > (runs[z][1] - runs[z][0]) * 0.76) da = true; }); if (da) { used[z]--; return; } used[z] = -1; nx.push({ y0: y, L: [runs[z][0]], R: [runs[z][1]] }); } });
     });
     runs.forEach(function (q, i) { if (!used[i]) nx.push({ y0: y, L: [q[0]], R: [q[1]] }); });
     act = nx;
@@ -201,96 +302,148 @@ function regionsOf(m, W, H, area) {
     return r;
   });
 }
-function packContour(job, m, area, words, R, ms) {
-  var W = job.W, H = job.H, G = job.gap, regs = regionsOf(m, W, H, area), n = words.length, i;
-  if (!regs.length) return { items: [], empty: 1 };
-  var tot = 0; regs.forEach(function (r) { tot += r.a; });
-  var sum = 0; words.forEach(function (w) { sum += w.vars[0][0] * KP[w.p] * KP[w.p]; });
-  var u = Math.sqrt(0.8 * tot / sum), low = Math.max(job.minCap, 5), asp = words.map(function (w) { return w.vars[0][0]; });
-  regs.forEach(function (r) { r.rot = r.h > r.avg * 2.1 || (r.h > r.avg * 1.35 && r.avg < u * 5) ? 1 : 0; r.fr = r.a / tot; r.rows = []; r.t0 = 0; r.t1 = r.h; while (r.t0 < r.h * 0.3 && r.R[r.t0] - r.L[r.t0] < r.avg * 0.62) r.t0++; while (r.t1 > r.h * 0.7 && r.R[r.t1 - 1] - r.L[r.t1 - 1] < r.avg * 0.62) r.t1--; r.loss = 0; for (var q = 0; q < r.h; q++) if (q < r.t0 || q >= r.t1) r.loss += r.R[q] - r.L[q]; r.loss = (r.h < r.avg * 1.6 ? 45 : 14) * r.loss / tot; });
-  function gx(h) { return Math.max(G * 1.7, h * 0.16); }
-  function width(r, a, b, first, last) {
-    // nutzbare Breite eines Bandes a..b (relativ zur Region)
-    if (r.rot) return r.t1 - r.t0;
+/* Zeilen auf Glieder und Flächen verteilen. Kosten: Verzerrung, Größe nach Wichtigkeit, Lesbarkeit, Wiederholungen */
+function verteile(job, zonen, words, R, ms, frei) {
+  var G = job.gap, n = words.length, nein = job.repeat === 'nein', W = words.map(function (w) { return { i: w.i, p: w.p, a: w.vars[0][0], vars: w.vars }; }), Z = zonen, tot = 0, i; Z.forEach(function (r) { tot += r.a; }); Z.forEach(function (r) { r.fr = r.a / tot; r.rows = []; });
+  var sum = 0; W.forEach(function (w) { sum += w.a * KP[w.p] * KP[w.p]; }); var u = Math.sqrt(0.8 * tot / sum), low = Math.max(job.klein || 13, job.minCap), basis = n, viel = Math.min(1, n / 7);
+  // größte sinnvolle Höhe: was das passendste Feld für einen Liebling hergibt
+  function gross(w) { var b = 0; Z.forEach(function (r) { var h = r.band ? Math.min(r.wm, r.L / (w.a * 1.02)) : r.frei ? Math.sqrt(r.a * 0.5 / w.a) : Math.min(r.h, r.avg / w.a); b = Math.max(b, h); }); return b; }
+  function deckel() { var c = 1e9; W.slice(0, basis).forEach(function (w) { if (w.p === 1 || n < 4) c = Math.min(c, gross(w) * 0.92 / KP[w.p]); }); return c; } var uM = deckel(); u = Math.min(u, uM);
+  function lue(h) { return Math.max(G * 1.7, h * 0.17); }
+  function breite(r, a, b, erste, letzte) {
     var i0 = Math.max(0, Math.min(r.h - 1, a | 0)), i1 = Math.max(0, Math.min(r.h - 1, b | 0)), mid = Math.max(0, Math.min(r.h - 1, ((a + b) / 2) | 0));
-    if (first && r.h > 20 && r.R[Math.min(2, r.h - 1)] - r.L[Math.min(2, r.h - 1)] < 0.8 * (r.R[i1] - r.L[i1])) { var k = Math.max(0, Math.min(r.h - 1, (a + (b - a) * 0.5) | 0)); return (r.R[k] - r.L[k]); }
-    if (last && r.R[r.h - 3] - r.L[r.h - 3] < 0.8 * (r.R[i0] - r.L[i0])) { var k2 = Math.max(0, Math.min(r.h - 1, (b - (b - a) * 0.5) | 0)); return (r.R[k2] - r.L[k2]); }
-    return r.R[mid] - r.L[mid];
+    if (erste && r.gT && r.R[Math.min(2, r.h - 1)] - r.L[Math.min(2, r.h - 1)] < 0.8 * (r.R[i1] - r.L[i1])) { var k = Math.max(0, Math.min(r.h - 1, (a + (b - a) * 0.5) | 0)); return r.R[k] - r.L[k]; }
+    if (letzte && r.gB && r.R[r.h - 3] - r.L[r.h - 3] < 0.8 * (r.R[i0] - r.L[i0])) { var k2 = Math.max(0, Math.min(r.h - 1, (b - (b - a) * 0.5) | 0)); return r.R[k2] - r.L[k2]; }
+    return Math.max(4, kante(r, a, b).b);
   }
-  function layout(r) {
-    var rows = r.rows, k = rows.length, Ht = r.rot ? r.avg : r.h; if (!k) return null;
-    var use = Ht - G * (k - 1); if (use < k * 3) return { bad: 1 };
-    var hs = new Array(k).fill(use / k), s = 1;
-    for (var ps = 0; ps < 3; ps++) {
-      var y = 0, nh = [], S = 0;
-      for (var i = 0; i < k; i++) { var A = 0; for (var j = 0; j < rows[i].length; j++) A += asp[rows[i][j]]; var h = Math.max(2, (width(r, y, y + hs[i], i === 0, i === k - 1) - gx(hs[i]) * (rows[i].length - 1)) / A); nh.push(h); S += h; y += hs[i] + G; }
-      s = use / S; hs = nh.map(function (h) { return h * s; });
+  function anlage(r) {
+    var rows = r.rows, k = rows.length, i, j; if (!k) return null;
+    if (r.frei) { var S = 0; rows.forEach(function (q) { q.forEach(function (w) { S += W[w].a * KP[W[w].p] * KP[W[w].p]; }); }); return { frei: Math.sqrt(0.72 * r.a / Math.max(S, 1e-6)), s: 1 }; }
+    if (r.band) {
+      var nutz = r.wm - G * (k - 1); if (nutz < 4 * k) return { bad: 1 }; var lam = r.lam * r.wm / nutz, f = [], F = 0; for (i = 0; i < k; i++) { var A = 0; for (j = 0; j < rows[i].length; j++) A += W[rows[i][j]].a; A += (rows[i].length - 1) * 0.2; f.push(lam / A); F += lam / A; }
+      return { f: f.map(function (v) { return v / F; }), hs: f.map(function (v) { return v / F * nutz; }), s: 1 / F };
     }
+    var use = r.h - G * (k - 1); if (use < k * 4) return { bad: 1 }; var hs = new Array(k).fill(use / k), s = 1;
+    for (var ps = 0; ps < 3; ps++) { var y = 0, nh = [], S2 = 0; for (i = 0; i < k; i++) { var A2 = 0; for (j = 0; j < rows[i].length; j++) A2 += W[rows[i][j]].a; var h = Math.max(2, (breite(r, y, y + hs[i], i === 0, i === k - 1) - lue(hs[i]) * (rows[i].length - 1)) / A2); nh.push(h); S2 += h; y += hs[i] + G; } s = use / S2; hs = nh.map(function (h) { return h * s; }); }
     return { hs: hs, s: s };
   }
-  function cost(r) {
-    if (!r.rows.length) return 9 * r.fr + (r.fr > 0.008 ? 2.4 : 0.05);
-    var L = layout(r); if (L.bad) return 60 + r.rows.length; var c = 0, l = Math.log(L.s), d = Math.max(0, Math.abs(l) - 0.1); c += d * d * 9 * (0.35 + r.fr) + (Math.abs(l) > 0.6 ? 3 * (Math.abs(l) - 0.6) : 0) + r.rot * (0.02 + r.loss);
-    var seen = {}; r.rows.forEach(function (row) { row.forEach(function (w) { var k = words[w].i; if (seen[k]) c += 0.35; seen[k] = 1; }); });
-    r.rows.forEach(function (row, i) { var h = L.hs[i]; row.forEach(function (w) { var p = words[w].p, q = Math.log(h / (u * KP[p])); c += q * q * (p === 1 ? 0.55 : 0.32); if (h < low) c += 2 * (low / h - 1) + 0.3; if (p === 1 && q < -0.35) c += 0.7 * (-0.35 - q); if (p >= 3 && q > 0.45) c += 0.7 * (q - 0.45); }); });
+  function kosten(r) {
+    if (!r.rows.length) return r.frei ? 6 * r.fr : nein ? 2 * r.fr : 9 + 30 * r.fr; var L = anlage(r); if (L.bad) return 60 + 3 * r.rows.length; var c = 0, l = Math.log(L.s), d = Math.max(0, Math.abs(l) - 0.1), da = {}; c += d * d * 16 * (0.45 + 2 * r.fr) + (Math.abs(l) > 0.38 ? 9 * (Math.abs(l) - 0.38) : 0);
+    r.rows.forEach(function (row, i) {
+      row.forEach(function (w, j) {
+        var o = W[w], h = r.frei ? L.frei * KP[o.p] : L.hs[i], q = Math.log(h / (u * KP[o.p])), wdh = w >= basis;
+        if (h < low) c += (wdh ? 7 : 5) * (low / h - 1) + 0.9; if (wdh) { c += r.frei ? 0.5 : 0.1; var z = Math.log(h / (u * KP[1])); if (z > -0.15) c += 1.6 * (z + 0.15); if (q < 0) c += 0.3 * q * q; } else { c += q * q * (o.p === 1 ? 0.75 : 0.38) * (q < 0 ? 1 : 0.7); if (o.p === 1 && q < -0.3) c += 1.1 * (-0.3 - q); if (o.p >= 3 && q > 0.5) c += 0.8 * (q - 0.5); }
+        if (!r.frei) { if (da[o.i]) c += 0.3 * viel + 0.04; da[o.i] = 1; if (j && W[row[j - 1]].i === o.i) c += 0.5; if (i) r.rows[i - 1].forEach(function (z) { if (W[z].i === o.i) c += 0.22; }); }
+      });
+    });
     return c;
   }
-  // Startbelegung
-  words.map(function (_, i) { return i; }).sort(function (a, b) { return words[a].p - words[b].p; }).forEach(function (w) {
-    var best = regs[0], bv = -1; regs.forEach(function (r) { var load = 0; r.rows.forEach(function (q) { q.forEach(function (z) { load += asp[z] * KP[words[z].p] * KP[words[z].p]; }); }); var v = r.a / (load + asp[w] * KP[words[w].p] * KP[words[w].p]); if (v > bv) { bv = v; best = r; } });
-    var hh = u * KP[words[w].p], lw = best.rot ? best.t1 - best.t0 : best.avg, lr = null; best.rows.forEach(function (q) { if (words[q[0]].p !== words[w].p) return; var s = asp[w]; q.forEach(function (z) { s += asp[z]; }); if (s * hh < lw * 1.08) lr = q; });
-    if (lr) lr.push(w); else best.rows.push([w]);
-  });
-  var cs = regs.map(cost), C = cs.reduce(function (a, b) { return a + b; }, 0), B = C, snap = JSON.stringify(regs.map(function (r) { return [r.rows, r.rot]; })), t0 = Date.now(), uu = 0, T = 0.8, it = 0;
-  var nR = regs.length;
-  function pick() { var q = R(), k = 0; while (k < nR - 1 && (q -= 0.5 * regs[k].fr + 0.5 / nR) > 0) k++; return k; }
-  while (true) {
-    if ((it++ & 63) === 0) { uu = (Date.now() - t0) / ms; if (uu >= 1) break; T = 0.6 * Math.pow(0.0015, uu); }
-    var a = pick(), b = R() < 0.45 ? a : pick(), ra = regs[a], rb = regs[b]; if (!ra.rows.length) continue;
-    var sa = ra.rows.map(function (q) { return q.slice(); }), sb = a === b ? null : rb.rows.map(function (q) { return q.slice(); }), rota = ra.rot, q = R();
-    var i1 = (R() * ra.rows.length) | 0, r1 = ra.rows[i1], j1 = (R() * r1.length) | 0;
-    if (q < 0.42) { // Wort verschieben
-      var w = r1.splice(j1, 1)[0]; if (!r1.length) ra.rows.splice(i1, 1);
-      if (!rb.rows.length || R() < 0.3) rb.rows.splice((R() * (rb.rows.length + 1)) | 0, 0, [w]); else { var r2 = rb.rows[(R() * rb.rows.length) | 0]; r2.splice((R() * (r2.length + 1)) | 0, 0, w); }
-    } else if (q < 0.8) { // Wörter tauschen
-      if (!rb.rows.length) continue; var i2 = (R() * rb.rows.length) | 0, r3 = rb.rows[i2], j2 = (R() * r3.length) | 0, t = r1[j1]; r1[j1] = r3[j2]; r3[j2] = t;
-    } else if (q < 0.9) { var i3 = (R() * ra.rows.length) | 0, z = ra.rows[i1]; ra.rows[i1] = ra.rows[i3]; ra.rows[i3] = z; b = a; sb = null; }
-    else if (q < 0.97) { if (r1.length > 1) { var cut = 1 + ((R() * (r1.length - 1)) | 0); ra.rows.splice(i1 + 1, 0, r1.splice(cut)); } else if (ra.rows.length > 1) { var o = ra.rows.splice(i1, 1)[0], tg = ra.rows[Math.min(i1, ra.rows.length - 1)]; Array.prototype.push.apply(tg, o); } b = a; sb = null; }
-    else { if (ra.h < ra.avg * 0.7 || ra.h > ra.avg * 2.6) continue; ra.rot = 1 - ra.rot; b = a; sb = null; }
-    var ca = cost(ra), cb = sb ? cost(rb) : 0, d = ca - cs[a] + (sb ? cb - cs[b] : 0);
-    if (d <= 0 || R() < Math.exp(-d / T)) { cs[a] = ca; if (sb) cs[b] = cb; C += d; if (C < B - 1e-9) { B = C; snap = JSON.stringify(regs.map(function (r) { return [r.rows, r.rot]; })); } }
-    else { ra.rows = sa; ra.rot = rota; if (sb) rb.rows = sb; }
+  // Startbelegung: jeder Name in das Feld mit der besten Last
+  function last(r) { var s = 0; r.rows.forEach(function (q) { q.forEach(function (z) { s += W[z].a * KP[W[z].p] * KP[W[z].p]; }); }); return s; }
+  function setze(w) { var o = W[w], best = null, bv = -1e9; Z.forEach(function (r) { var h = u * KP[o.p], mxh = r.band ? r.wm : r.frei ? 1e9 : r.h, v = r.a / (last(r) + o.a * KP[o.p] * KP[o.p]) * Math.min(1, Math.pow(mxh / h, 2) + 0.05); if (v > bv) { bv = v; best = r; } }); var hh = u * KP[o.p], lw = best.band ? best.L : best.frei ? 1e9 : best.avg, zl = null; if (best.frei) { if (!best.rows.length) best.rows.push([]); best.rows[0].push(w); return; } best.rows.forEach(function (q) { var s = o.a; q.forEach(function (z) { s += W[z].a; }); if (s * hh < lw * 1.1) zl = q; }); if (zl) zl.push(w); else best.rows.push([w]); }
+  W.map(function (_, i) { return i; }).sort(function (a, b) { return W[a].p - W[b].p || W[b].a - W[a].a; }).forEach(setze);
+  var zahl = {}; W.forEach(function (w) { zahl[w.i] = 1; }); var letzte = 0;
+  function neu() { var k = (R() * basis) | 0; for (var t = 0; t < 3; t++) { var j = (R() * basis) | 0; if (zahl[W[j].i] < zahl[W[k].i] || (zahl[W[j].i] === zahl[W[k].i] && W[j].p < W[k].p && R() < 0.4)) k = j; } W.push({ i: W[k].i, p: 3, a: W[k].a, vars: W[k].vars }); return W.length - 1; }
+  function zaehl(rows, sg) { rows.forEach(function (q) { q.forEach(function (w) { if (w >= basis) zahl[W[w].i] += sg; }); }); }
+  /* Feld neu belegen: passende Zeilenzahl, eigene Namen zuerst, dann Wiederholungen, bis die Zeilen ohne Verzerrung voll sind */
+  function fuelle(r) {
+    var eig = []; r.rows.forEach(function (q) { q.forEach(function (w) { if (w < basis) eig.push(w); }); }); var ho = r.band ? r.wm : r.h, la = r.band ? r.L : r.avg, c = u * KP[3] * (1 + R() * 1.5), k = Math.max(1, Math.min(Math.max(1, (ho / low) | 0), Math.round(ho / c))), rows = [], voll = []; for (var i = 0; i < k; i++) { rows.push([]); voll.push(r.band ? r.lam * k : la * k / ho); }
+    function leer() { var b = 0; for (var i = 1; i < k; i++) if (voll[i] > voll[b]) b = i; return b; }
+    eig.sort(function () { return R() - 0.5; }).forEach(function (w) { var b = leer(); rows[b].push(w); voll[b] -= W[w].a + 0.2; });
+    for (var t = 0; t < 60; t++) { var b = leer(); if (rows[b].length && voll[b] < 1) break; var w = neu(); if (rows[b].length && W[w].a > voll[b] * 1.5) { var w2 = neu(); if (W[w2].a < W[w].a) w = w2; if (W[w].a > voll[b] * 1.7) { voll[b] = 0; continue; } } rows[b].splice((R() * (rows[b].length + 1)) | 0, 0, w); voll[b] -= W[w].a + 0.2; zahl[W[w].i] += 0.001; }
+    r.rows = rows.filter(function (q) { return q.length; });
   }
-  JSON.parse(snap).forEach(function (z, i) { regs[i].rows = z[0]; regs[i].rot = z[1]; });
-  var items = [], empty = 0, NU = 30, NV = 6;
-  regs.forEach(function (r) {
-    var L = layout(r); if (!L || L.bad) { if (r.fr > 0.006) empty++; return; }
-    var y = 0, Ht = r.rot ? r.avg : r.h;
-    function lerp(A, t) { t = Math.max(0, Math.min(A.length - 1.001, t)); var i = t | 0; return A[i] + (A[i + 1] - A[i]) * (t - i); }
-    r.rows.forEach(function (row, ri) {
-      var h = L.hs[ri], A = 0, first = ri === 0, last = ri === r.rows.length - 1, wd = width(r, y, y + h, first, last), g = gx(h); row.forEach(function (w) { A += asp[w]; });
-      var usable = wd - g * (row.length - 1), x = 0, curT = false, curB = false, xl = 0, xr = 0;
-      if (!r.rot) {
-        var i1 = Math.min(r.h - 1, (y + h) | 0), i0 = Math.max(0, y | 0);
-        curT = first && r.h > 20 && r.R[Math.min(2, r.h - 1)] - r.L[Math.min(2, r.h - 1)] < 0.8 * (r.R[i1] - r.L[i1]);
-        curB = last && r.R[r.h - 3] - r.L[r.h - 3] < 0.8 * (r.R[i0] - r.L[i0]);
-        if (curT || curB) { var k = Math.max(0, Math.min(r.h - 1, (y + h * 0.5) | 0)); xl = r.L[k]; xr = r.R[k]; }
+  if (!nein) Z.forEach(function (r) { if (r.frei) return; var L = anlage(r); if (r.rows.length && L && !L.bad && Math.abs(Math.log(L.s)) < 0.3) return; var bv = 1e9, b = null, alt = r.rows; for (var t = 0; t < 8; t++) { r.rows = alt; fuelle(r); var c = kosten(r); if (c < bv) { bv = c; b = r.rows; } } r.rows = b; zaehl(b, 1); });
+  var cs = Z.map(kosten), C = cs.reduce(function (a, b) { return a + b; }, 0), B = C, snap = Z.map(function (r) { return r.rows.map(function (q) { return q.slice(); }); }), t0 = Date.now(), uu = 0, T = 0.8, it = 0, nZ = Z.length, bild = snap;
+  function wahl() { var q = R(), k = 0; while (k < nZ - 1 && (q -= 0.5 * Z[k].fr + 0.5 / nZ) > 0) k++; return k; }
+  while (true) {
+    if ((it++ & 63) === 0) {
+      uu = (Date.now() - t0) / ms; if (uu >= 1) break; T = 0.7 * Math.pow(0.0012, uu);
+      if (uu - letzte > 0.08 && uu < 0.7) { // Zielgröße nachführen
+        letzte = uu; var lg = 0, ng = 0; Z.forEach(function (r) { var L = anlage(r); if (!L || L.bad) return; r.rows.forEach(function (row, i) { row.forEach(function (w) { if (w >= basis) return; var g = W[w].p === 1 ? 2 : 1; lg += g * Math.log((r.frei ? L.frei * KP[W[w].p] : L.hs[i]) / KP[W[w].p]); ng += g; }); }); }); if (ng) { u = Math.min(uM, Math.max(low / KP[3], Math.exp(lg / ng) * 1.04)); cs = Z.map(kosten); C = cs.reduce(function (a, b) { return a + b; }, 0); B = C; snap = Z.map(function (r) { return r.rows.map(function (q) { return q.slice(); }); }); }
       }
+    }
+    var a = wahl(), b = R() < 0.45 ? a : wahl(), ra = Z[a], rb = Z[b], q = R(), sa = ra.rows.map(function (q) { return q.slice(); }), sb = a === b ? null : rb.rows.map(function (q) { return q.slice(); }), dz = false, nl = W.length;
+    if (q > 0.8 && !nein) { // Wiederholung dazu, weg, austauschen oder das ganze Feld neu belegen
+      if (ra.frei) continue; dz = true;
+      if (q < 0.835) fuelle(ra);
+      else if (q < 0.89) { var w = neu(); if (!ra.rows.length || R() < 0.45) ra.rows.splice((R() * (ra.rows.length + 1)) | 0, 0, [w]); else { var r2 = ra.rows[(R() * ra.rows.length) | 0]; r2.splice((R() * (r2.length + 1)) | 0, 0, w); } }
+      else { if (!ra.rows.length) continue; var i1 = (R() * ra.rows.length) | 0, r1 = ra.rows[i1], j1 = (R() * r1.length) | 0; if (r1[j1] < basis) continue; if (q < 0.945) { r1.splice(j1, 1); if (!r1.length) ra.rows.splice(i1, 1); } else r1[j1] = neu(); }
+      sb = null; b = a;
+    } else {
+      if (!ra.rows.length) continue; i1 = (R() * ra.rows.length) | 0; r1 = ra.rows[i1]; j1 = (R() * r1.length) | 0;
+      if (q < 0.36) { w = r1.splice(j1, 1)[0]; if (!r1.length) ra.rows.splice(i1, 1); if (rb.frei) { if (!rb.rows.length) rb.rows.push([]); rb.rows[0].push(w); } else if (!rb.rows.length || R() < 0.32) rb.rows.splice((R() * (rb.rows.length + 1)) | 0, 0, [w]); else { r2 = rb.rows[(R() * rb.rows.length) | 0]; r2.splice((R() * (r2.length + 1)) | 0, 0, w); } }
+      else if (q < 0.68) { if (!rb.rows.length) continue; var i2 = (R() * rb.rows.length) | 0, r3 = rb.rows[i2], j2 = (R() * r3.length) | 0, t = r1[j1]; r1[j1] = r3[j2]; r3[j2] = t; }
+      else if (q < 0.74) { var i3 = (R() * ra.rows.length) | 0, z = ra.rows[i1]; ra.rows[i1] = ra.rows[i3]; ra.rows[i3] = z; b = a; sb = null; }
+      else { if (ra.frei) continue; if (r1.length > 1) { var cut = 1 + ((R() * (r1.length - 1)) | 0); ra.rows.splice(i1 + 1, 0, r1.splice(cut)); } else if (ra.rows.length > 1) { var o = ra.rows.splice(i1, 1)[0], tg = ra.rows[Math.min(i1, ra.rows.length - 1)]; Array.prototype.push.apply(tg, o); } b = a; sb = null; }
+    }
+    var ca = kosten(ra), cb = sb ? kosten(rb) : 0, d = ca - cs[a] + (sb ? cb - cs[b] : 0);
+    if (d <= 0 || R() < Math.exp(-d / T)) { cs[a] = ca; if (sb) cs[b] = cb; C += d; if (dz) { zaehl(sa, -1); zaehl(ra.rows, 1); } if (C < B - 1e-9) { B = C; snap = Z.map(function (r) { return r.rows.map(function (q) { return q.slice(); }); }); } }
+    else { ra.rows = sa; if (sb) rb.rows = sb; W.length = nl; }
+    if (W.length > 60000) break;
+  }
+  Z.forEach(function (r, i) { r.rows = snap[i]; if (r.frei) return; // zu kleine Zeilen aus reinen Wiederholungen streichen
+    for (var t = 0; t < 6 && r.rows.length > 1; t++) { var L = anlage(r), k = -1; if (!L || L.bad) break; r.rows.forEach(function (q, j) { if (L.hs[j] < low * 0.92 && q.every(function (w) { return w >= basis; }) && (k < 0 || L.hs[j] < L.hs[k])) k = j; }); if (k < 0) break; var alt = r.rows; r.rows = r.rows.filter(function (_, j) { return j !== k; }); if (Math.abs(Math.log(anlage(r).s)) > 0.42) { r.rows = alt; break; } }
+  }); return { W: W, basis: basis, anlage: anlage, lue: lue, breite: breite, u: u, low: low };
+}
+/* Ränder einer Zeile in einer Fläche, höchstens leicht geneigt, damit die Buchstaben nicht umkippen */
+function kante(r, a, b) {
+  var k0 = 'k' + (a | 0) + '_' + (b | 0), c = r.kc || (r.kc = {}); if (c[k0]) return c[k0]; var i0 = Math.max(0, Math.min(r.h - 1, a | 0)), i1 = Math.max(i0, Math.min(r.h - 1, b | 0)), h = Math.max(1, i1 - i0), MX = 0.42;
+  function lin(A, sg) { var s = (A[i1] - A[i0]) / h; s = Math.max(-MX, Math.min(MX, s)); var o = sg > 0 ? -1e9 : 1e9; for (var i = i0; i <= i1; i += 2) { var v = A[i] - s * (i - i0); o = sg > 0 ? Math.max(o, v) : Math.min(o, v); } var ab = 0, sr = (A[i1] - A[i0]) / h; for (i = i0; i <= i1; i += 2) ab = Math.max(ab, Math.abs(A[i] - A[i0] - sr * (i - i0))); return { s: s, o: o, steil: Math.abs(sr) > MX || ab > Math.max(5, h * 0.13) }; }
+  var l = lin(r.sL, 1), rr = lin(r.sR, -1); return (c[k0] = { l: l, r: rr, i0: i0, h: h, b: rr.o + rr.s * h / 2 - l.o - l.s * h / 2 });
+}
+/* aus der Verteilung verformte Namen machen */
+function formen(job, Z, V) {
+  var G = job.gap, items = [], NU = 30, NV = 6, W = V.W; function lerp(A, t) { t = Math.max(0, Math.min(A.length - 1.001, t)); var i = t | 0; return A[i] + (A[i + 1] - A[i]) * (t - i); }
+  Z.forEach(function (r) {
+    if (r.frei || !r.rows.length) return; var L = V.anlage(r); if (!L || L.bad) return;
+    if (r.band) {
+      var k = r.rows.length, f0 = 0, nutz = r.wm - G * (k - 1), gf = G / r.wm;
+      // Stelle zu einer Strecke im Maß der örtlichen Höhe
+      function stelle(l) { var A = r.La, lo = 0, hi = r.n - 1; if (l <= 0) return 0; if (l >= A[hi]) return hi; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (A[m] <= l) lo = m; else hi = m; } return lo + (l - A[lo]) / (A[hi] - A[lo] || 1); }
+      r.rows.forEach(function (row, ri) {
+        var ff = L.f[ri] * nutz / r.wm, A = 0; row.forEach(function (w) { A += W[w].a; }); A += (row.length - 1) * 0.2; var je = r.lam / A, x = 0; if (row.length === 1 && L.s < 0.9) { }
+        row.forEach(function (w) {
+          var a = W[w].a, M = new Float32Array((NU + 1) * (NV + 1) * 2), o = 0, q0 = stelle(x * je), q1 = stelle((x + a) * je), cap = 1e9;
+          for (var iv = 0; iv <= NV; iv++) for (var iu = 0; iu <= NU; iu++) { var q = stelle((x + a * iu / NU) * je), i = Math.min(r.n - 2, q | 0), t = q - i, px = r.p[i][0] + (r.p[i + 1][0] - r.p[i][0]) * t, py = r.p[i][1] + (r.p[i + 1][1] - r.p[i][1]) * t, tx = r.T[i][0] + (r.T[i + 1][0] - r.T[i][0]) * t, ty = r.T[i][1] + (r.T[i + 1][1] - r.T[i][1]) * t, O = r.O[i] + (r.O[i + 1] - r.O[i]) * t, U = r.U[i] + (r.U[i + 1] - r.U[i]) * t, s = O - (O + U) * (f0 + ff * iv / NV); M[o++] = px + ty * s; M[o++] = py - tx * s; if (!iv) cap = Math.min(cap, (O + U) * ff); }
+          items.push({ t: 'm', w: W[w].i, p: w >= V.basis ? 3 : W[w].p, nu: NU, nv: NV, m: M, cap: cap, vz: Math.exp(Math.abs(Math.log(L.s))), sc: 0 }); x += a + 0.2;
+        });
+        f0 += ff + gf;
+      });
+      return;
+    }
+    var y = 0; r.rows.forEach(function (row, ri) {
+      var h = L.hs[ri], A = 0, erste = ri === 0, letzte = ri === r.rows.length - 1, wd = V.breite(r, y, y + h, erste, letzte), g = V.lue(h); row.forEach(function (w) { A += W[w].a; }); var usable = wd - g * (row.length - 1), x = 0, i1 = Math.min(r.h - 1, (y + h) | 0), i0 = Math.max(0, y | 0), xl = 0, xr = 0, K = kante(r, y, y + h);
+      var cT = erste && r.gT && r.R[Math.min(2, r.h - 1)] - r.L[Math.min(2, r.h - 1)] < 0.8 * (r.R[i1] - r.L[i1]), cB = letzte && r.gB && r.R[r.h - 3] - r.L[r.h - 3] < 0.8 * (r.R[i0] - r.L[i0]); if (cT || cB) { var k2 = Math.max(0, Math.min(r.h - 1, (y + h * 0.5) | 0)); xl = r.L[k2]; xr = r.R[k2]; }
       row.forEach(function (w) {
-        var ww = usable * asp[w] / A, M = new Float32Array((NU + 1) * (NV + 1) * 2), o = 0;
+        var ww = usable * W[w].a / A, M = new Float32Array((NU + 1) * (NV + 1) * 2), o = 0;
         for (var iv = 0; iv <= NV; iv++) for (var iu = 0; iu <= NU; iu++) {
           var s = (x + ww * iu / NU) / wd, v = iv / NV, X, Y;
-          if (r.rot) { var yy = r.t1 - (r.t1 - r.t0) * s, l = lerp(r.sL, yy), rr = lerp(r.sR, yy), t = (y + h * v) / Ht; X = l + (rr - l) * t; Y = r.y0 + yy; }
-          else if (curT || curB) { X = xl + (xr - xl) * s; var q = Math.max(0, Math.min(r.T.length - 1.001, X - r.x0)), tp = curT ? lerp(r.T, q) : y, bt = curB ? lerp(r.B, q) : y + h; Y = r.y0 + tp + (bt - tp) * v; }
-          else { var y2 = y + h * v, l2 = lerp(r.sL, y2), r2 = lerp(r.sR, y2); X = l2 + (r2 - l2) * s; Y = r.y0 + y2; }
+          if (cT || cB) { X = xl + (xr - xl) * s; var q = Math.max(0, Math.min(r.T.length - 1.001, X - r.x0)), tp = cT ? lerp(r.T, q) : y, bt = cB ? lerp(r.B, q) : y + h; if (cT) tp = Math.min(tp, y + h * 0.5); if (cB) bt = Math.max(bt, y + h * 0.5); Y = r.y0 + tp + (bt - tp) * v; }
+          else { var y2 = y + h * v, z = y2 - K.i0, l2 = K.l.steil ? K.l.o + K.l.s * z : lerp(r.sL, y2), rz = K.r.steil ? K.r.o + K.r.s * z : lerp(r.sR, y2); X = l2 + (rz - l2) * s; Y = r.y0 + y2; }
           M[o++] = X; M[o++] = Y;
         }
-        items.push({ t: 'm', w: words[w].i, p: words[w].p, nu: NU, nv: NV, m: M, cap: h }); x += ww + g;
-      });
-      y += h + G;
+        items.push({ t: 'm', w: W[w].i, p: w >= V.basis ? 3 : W[w].p, nu: NU, nv: NV, m: M, cap: h, vz: Math.exp(Math.abs(Math.log(L.s))), sc: Math.max(Math.abs(K.l.s), Math.abs(K.r.s)) }); x += ww + g;
+      }); y += h + G;
     });
   });
-  return { items: items, empty: empty };
+  return items;
+}
+/* Ober- und Unterkante einer Fläche: Ist sie ruhig gewölbt, folgen ihr die Namen. Hat sie Zacken oder Stufen, wird sie abgeschnitten und später mit kleinen Namen gefüllt. */
+function bereiche(m, W, H, area) {
+  function ruhig(r, oben) { // Verlauf zwischen den Rändern auf halber Höhe der ersten 22 Prozent
+    if (r.h <= 20) return false; var y = Math.max(3, Math.round(Math.min(r.h * 0.22, r.avg * 0.3))), k = oben ? y : r.h - 1 - y, a = r.L[k] - r.x0, b = r.R[k] - r.x0 - 1, A = oben ? r.T : r.B, s = 0, auf = 0, d0 = 0; for (var x = a; x + 8 <= b; x += 4) { var d = (A[x + 8] - A[x]) / 8; s = Math.max(s, Math.abs(d)); if (Math.abs(d) > 0.12) { if (d0 && d * d0 < 0) auf++; d0 = d; } } return s < 1.7 && auf <= 1; }
+  return regionsOf(m, W, H, area).map(function (r) {
+    r.gT = ruhig(r, 1); r.gB = ruhig(r, 0); var t0 = 0, t1 = r.h, br = function (y) { return r.R[y] - r.L[y]; }; if (!r.gT) while (t0 < r.h * 0.35 && br(t0) < r.avg * 0.66) t0++; if (!r.gB) while (t1 > r.h * 0.65 && br(t1 - 1) < r.avg * 0.66) t1--;
+    if (t0 || t1 < r.h) { r.y0 += t0; r.L = r.L.slice(t0, t1); r.R = r.R.slice(t0, t1); r.sL = r.sL.slice(t0, t1); r.sR = r.sR.slice(t0, t1); r.h = t1 - t0; r.a = 0; for (var i = 0; i < r.h; i++) r.a += r.R[i] - r.L[i]; r.avg = r.a / Math.max(1, r.h); for (i = 0; i < r.T.length; i++) { r.T[i] = Math.max(0, r.T[i] - t0); r.B[i] = Math.min(r.h, r.B[i] - t0); } }
+    return r;
+  }).filter(function (r) { return r.h >= 14 && r.avg >= 16; });
+}
+function packContour(job, m, area, words, R, ms) {
+  var W = job.W, H = job.H, G = job.gap, rest = m.slice(), B = baender(rest, W, H, G, Math.max(job.minCap * 1.3, 10), 'k'), regs = bereiche(rest, W, H, area), Z = B.concat(regs); if (!Z.length) return { items: [], rest: rest };
+  var V = verteile(job, Z, words, R, ms), items = formen(job, Z, V);
+  regs.forEach(function (r) { if (!r.rows.length) return; for (var y = 0; y < r.h; y++) rest.fill(0, (r.y0 + y) * W + Math.max(0, r.L[y] - 1), (r.y0 + y) * W + Math.min(W, r.R[y] + 1)); });
+  return { items: items, rest: rest };
 }
 
 function addRepeats(words, count, p) { var o = words.slice(), k = 0, s = words.slice().sort(function (a, b) { return a.p - b.p; }); while (o.length < count) { var w = s[k++ % s.length]; o.push({ i: w.i, p: p, vars: w.vars }); } return o; }
@@ -300,22 +453,24 @@ self.onmessage = function (ev) {
   try {
     var e = erode(j.mask, j.W, j.H, j.pad), area = e.n, words = j.words, items, n = words.length;
     if (area < 400 || !n) { self.postMessage({ id: j.id, variant: j.variant, items: [], error: 'leer' }); return; }
+    var nie = j.repeat === 'nein'; j.klein = Math.max(j.minCap, Math.min(13, Math.sqrt(area) * 0.03));
     if (j.variant === 'kontur') {
-      var res, ws = words, tries = 0, miss = 0;
-      if (j.repeat === 'ja') ws = addRepeats(ws, Math.max(n + 6, 24), 3);
-      if (j.repeat === 'auto') { miss = regionsOf(e.m, j.W, j.H, area).length * 1.6 + 3; if (n < miss) ws = addRepeats(ws, Math.ceil(miss), 3); }
-      do { res = packContour(j, e.m, area, ws, R, tries ? j.ms * 0.35 : j.ms * 0.72); if (res.empty && j.repeat !== 'nein' && tries < 2) ws = addRepeats(ws, ws.length + res.empty + 2, 3); else break; } while (++tries < 3);
-      items = res.items;
-    } else if (j.variant === 'mosaik') {
-      items = packStraight(j, e.m, area, words, n < 5 ? 0.55 : 0.74, R, j.ms * 0.85);
-      items = items.concat(fillGaps(j, e.m, items, words, R, area));
+      var res = packContour(j, e.m, area, words, R, j.ms * 0.85); items = res.items;
+      if (!nie) { var ra = 0; for (var z = 0; z < res.rest.length; z++) ra += res.rest[z]; if (ra > 300) { j.minCap = Math.max(j.minCap, j.klein * 0.85); items = items.concat(fillGaps(j, res.rest, [], words, R, area)); } }
     } else {
-      var w2 = words; if (j.repeat === 'ja') w2 = addRepeats(words, Math.max(n + 10, 30), 4); else if (j.repeat !== 'nein' && n < 14) w2 = addRepeats(words, 18, 4);
-      items = packStraight(j, e.m, area, w2, 0.8, R, j.ms);
-      // große Lücken mit gut lesbaren Wiederholungen schließen
-      if (j.repeat !== 'nein') { j.lowF = 0.62; items = items.concat(fillGaps(j, e.m, items, words, R, area)); }
+      // schräge und gebogene Glieder zuerst, der Rest wird gerade gesetzt
+      var rest = e.m.slice(), B = baender(rest, j.W, j.H, j.gap, Math.max(j.minCap * 1.3, 10), 'g'), ar = 0; for (z = 0; z < rest.length; z++) ar += rest[z]; var wf = words, fertig = [];
+      if (B.length) {
+        var Z = B.slice(), F = { frei: 1, a: ar * 0.92, rows: [] }; if (ar > area * 0.03) Z.push(F); var V = verteile(j, Z, words, R, Math.min(900, j.ms * 0.3)); fertig = formen(j, Z, V);
+        wf = []; (F.rows[0] || []).forEach(function (w) { if (w < V.basis) wf.push(words[w]); }); if (!nie && ar > area * 0.03) { var hat = {}; wf.forEach(function (w) { hat[w.i] = 1; }); words.slice().sort(function (a, b) { return a.p - b.p; }).forEach(function (w) { if (!hat[w.i] && (wf.length < 3 || w.p === 1 && wf.length < n)) wf.push(w); }); }
+      }
+      items = []; if (wf.length && ar > 300) {
+        if (j.variant === 'mosaik') items = packStraight(j, rest, ar, wf, wf.length < 5 ? 0.55 : 0.74, R, j.ms * (B.length ? 0.6 : 0.85));
+        else { var w2 = wf; if (j.repeat === 'ja') w2 = addRepeats(wf, Math.max(wf.length + 10, 30), 4); else if (!nie && wf.length < 14) w2 = addRepeats(wf, Math.max(wf.length, Math.round(18 * Math.min(1, ar / area * 1.2))), 4); items = packStraight(j, rest, ar, w2, 0.8, R, j.ms * (B.length ? 0.7 : 1)); }
+      }
+      if (!nie) { if (j.variant === 'mosaik') j.minCap = Math.max(j.minCap, j.klein * 0.92); else { j.lowF = 0.62; j.minCap = Math.max(j.minCap, j.klein * 0.95); } items = items.concat(fillGaps(j, rest, items, words, R, area)); }
+      items = fertig.concat(items);
     }
     self.postMessage({ id: j.id, variant: j.variant, items: items, area: area, ms: Date.now() - t0 });
   } catch (err) { self.postMessage({ id: j.id, variant: j.variant, items: [], error: String(err && err.stack || err) }); }
 };
-if (typeof module !== 'undefined') module.exports = { packStraight: packStraight, packContour: packContour };

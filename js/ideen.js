@@ -4,27 +4,33 @@
   'use strict';
   function w(a, b, c) { var o = []; [a, b, c].forEach(function (s, i) { s.split(',').forEach(function (t) { t = t.trim(); if (t) o.push({ t: t, p: i + 1 }); }); }); return o; }
   var LISTS = {
-    bands: { name: 'Bands (ausgedacht)', words: w('Kaputte Kometen, Velvet Toaster, Moppelwolf', 'Die Dachbodenkinder, Rusty Teacups, Radio Rübezahl, Captain Kohlrabi, Neon Dackel', 'Echo im Eimer, Basalt Betty, Lauwarm 84, Staubzuckerbande, Glasvogel Sieben, The Soft Crumbs, Wurzelwerk Wild, Hollow Pumpkins, Papierwolf Pauli, Kellerlichtorgel, Tin Tiger Tea, Nachtfähre Nord') },
+    bands: { name: 'Bands (ausgedacht)', words: w('Steelhammers, Metallheads, Moppelwolf', 'Velvet Toaster, Thunder Tanten, Neon Dackel, Rusty Teacups', 'Bass Bandits, Doktor Donner, Captain Kohlrabi, Basalt Betty, Die Dachbodenkinder, Radio Rübezahl, Lauwarm 84, Glasvogel Sieben, The Soft Crumbs, Hollow Pumpkins, Kellerlichtorgel, Tin Tiger Tea, Gitarren-Gerd') },
     filme: { name: 'Filme (ausgedacht)', words: w('Mitternacht in Kapstadt, Der Leuchtturm am Gleis, Staub über Sektor Neun', 'Operation Nebelkrähe, Sieben Sommer im Stau, Das Haus ohne Montag, Codename Kohlmeise', 'Rückwärts nach Riga, Kalter Kaffee in Kairo, Neon Diner 3000, Zone Zwölfeinhalb, Fährmann Fritz, Zwei Koffer zu viel, Tiefdruck über Tirol, Der dritte Regenschirm, Rotlicht im Radio, Uhrmacher von Oslo, Ostkurve Nord, Die Kartenleserin von Kiel') },
     autoren: { name: 'Schriftsteller', words: w('Johann Wolfgang von Goethe, Franz Kafka, Jane Austen', 'William Shakespeare, Theodor Fontane, Edgar Allan Poe, Jules Verne, Oscar Wilde', 'Schiller, Droste-Hülshoff, Rilke, Dickens, Tolstoi, Dostojewski, Heine, Mary Shelley, Storm, Balzac, Mark Twain, Lessing, Emily Brontë, Novalis, Kleist, Flaubert') },
-    drummer: { name: 'Schlagzeug-Begriffe', words: w('Groove, Backbeat, Snare', 'Double Bass, Paradiddle, Hi-Hat, Shuffle', 'Rimshot, Fill, Crash, Ride, Tom-Tom, Half Time, Ghost Note, Sticks, Offbeat, Flam, Swing, Takt, Solo, Wirbel, Becken, Blast Beat') },
+    drummer: { name: 'Schlagzeug (ausgedacht)', words: w('Bongo-Benno, Metallheads, Snare-Sissi', 'Trommel-Tom, Crash-Carla, Doktor Donner, Becken-Bert', 'Steelhammers, Hi-Hat-Hanna, Wirbel-Willi, Paula Paradiddle, Rimshot-Rudi, Groove-Greta, Takt-Tina, Bass Bandits, Schlegel-Schorsch, Solo-Susi, Offbeat-Otto') },
     reise: { name: 'Reiseziele', words: w('Lissabon, Neuseeland, Island', 'Westerwald, Kapstadt, Kyoto, Lofoten, Patagonien', 'Rom, Bali, Azoren, Oslo, Kreta, Hanoi, Dublin, Tirol, Porto, Sansibar, Quebec, Andalusien, Sylt, Havanna, Korsika, Nepal, Bergen, Wien') },
-    fahrer: { name: 'Rennfahrer (ausgedacht)', words: w('Kurven-Karla, Turbo-Toni, Jack Vollgas', 'Milo Slalom, Rosa Ratterfeld, Boxenstopp-Bert', 'Vera Vorsprung, Benno Bremse, Rita Regenreifen, Otto Oktan, Lotte Linkskurve, Gina Gaspedal, Willi Windschatten, Siggi Spoiler, Dora Drift, Paule Poleposition') },
-    team: { name: 'Mannschaft', words: w('Anstoß, Lina, Emil', 'Matteo, Ella, Noah, Frida, Ben', 'Abseits, Eckball, Elfmeter, Doppelpass, Mia, Paul, Hattrick, Jonas, Tor, Kapitän, Ida, Leon, Pokal, Grätsche, Oskar, Kurvenjubel') },
+    fahrer: { name: 'Rennfahrer (ausgedacht)', words: w('Rikki Messoratti, Turbo-Toni, Jack Vollgas', 'Kurven-Karla, Milo Slalom, Rosa Ratterfeld, Boxenstopp-Bert', 'Vera Vorsprung, Benno Bremse, Rita Regenreifen, Otto Oktan, Lotte Linkskurve, Gina Gaspedal, Willi Windschatten, Siggi Spoiler, Dora Drift, Paule Poleposition') },
+    team: { name: 'Fußball (ausgedacht)', words: w('Hanna Hattrick, Flanken-Fred, Paul Pfosten', 'Dribbel-Dora, Tore Torwald, Rita Rabona, Ecki Eckball', 'Gerd Grätsche, Lina Libero, Kalle Konter, Olli Ollé, Freistoß-Frida, Emil Elfer, Mona Mittelkreis, Sepp Seitfallzieher, Doppelpass-Dirk, Jubel-Jule') },
     staedte: { name: 'Städte', words: w('Berlin, Tokio, New York', 'London, Singapur, São Paulo, Nairobi, Sydney', 'Köln, Paris, Mumbai, Toronto, Madrid, Seoul, Hamburg, Kairo, Mailand, Lima, Wien, Dubai, Zürich, Chicago, Prag, Bogotá, Helsinki') },
     familie: { name: 'Familie', words: w('Mama, Papa, Oma Hilde', 'Emma, Theo, Opa Karl, Zuhause', 'Clara, Ben, Tante Ute, Onkel Jo, Liebe, Lachen, Luis, Mathilda, Anton, Geborgen, Miteinander, Paula, Henry, Frieda, Bello') },
     songs: { name: 'Lieblingslieder (ausgedacht)', words: w('Sommer auf Kassette, Low Moon Motel, Gegenlicht im August', 'Tanz im Regenmantel, Blue Motel Breakfast, Kurz vor halb vier, Paper Planes to Passau', 'Zuckerwattewetter, Slow Radio Rodeo, Nachtbus Nummer 9, Honigstatik, Fernweh im Fahrstuhl, Ebbe im Eisfach, Korallenrock, Samtpfotentango, Drift nach Dienstag, Kirmes im Kopf, Golden Hour Garage') },
-    tennis: { name: 'Tennis', words: w('Matchball, Aufschlag, Ass', 'Vorhand, Rückhand, Volley, Tiebreak', 'Slice, Topspin, Lob, Stopp, Einstand, Satz, Schmetterball, Grundlinie, Rasen, Sandplatz, Netzroller, Doppel, Return, Vorteil') },
+    tennis: { name: 'Tennis (ausgedacht)', words: w('Rita Rückhand, Volley-Volker, Anna Ass', 'Topspin-Tom, Stopp-Steffi, Bruno Break, Matchball-Mia', 'Netzroller-Nils, Lob-Lotte, Sandplatz-Sam, Vera Vorteil, Slice-Silke, Return-Ralf, Einstand-Emma, Schmetter-Schorsch') },
     werkstatt: { name: 'Werkstatt', words: w('Papas Werkstatt, Schrauben, Hämmern', 'Feilen, Bohren, Schleifen, Passt', 'Hobel, Zange, Dübel, Säge, Leim, Winkel, Mutter, Zollstock, Feierabend, Akku leer, Löten, Raspel, Gewinde, Öl, Bolzen') },
     kueste: { name: 'Küste', words: w('Sylt, Amrum, Rügen', 'Norderney, Warnemünde, Fehmarn, Hiddensee', 'Föhr, Juist, Borkum, Husum, Langeoog, Usedom, Büsum, Kiel, Ebbe, Flut, Moin, Greetsiel, Poel, Dangast, Kampen') },
-    basket: { name: 'Basketball', words: w('Freiwurf, Korbleger, Dunk', 'Fastbreak, Rebound, Dreier, Crossover', 'Assist, Block, Dribbling, Pass, Zone, Center, Steal, Pivot, Sprungball, Hook, Buzzer, Freiplatz, Alley-Oop, Overtime') },
+    basket: { name: 'Basketball (ausgedacht)', words: w('Dunk-Dieter, Korbleger-Kim, Rebound-Ria', 'Lou Langarm, Dreier-Dana, Crossover-Chris, Sprungball-Sina', 'Assist-Ada, Block-Björn, Buzzer-Berta, Freiwurf-Finn, Steal-Stella, Pivot-Peer, Fastbreak-Fee, Hook-Hugo') },
     dinos: { name: 'Dinosaurier', words: w('Triceratops, Stegosaurus, Mathis', 'Brachiosaurus, Velociraptor, Diplodocus, Ankylosaurus', 'Iguanodon, Allosaurus, Spinosaurus, Raptor, Urzeit, Ei, Kreide, Jura, Trias, Pteranodon, Baryonyx, Plateosaurus, Fossil, Krallen') },
     camping: { name: 'Camping', words: w('Gardasee, Bretagne, Freiheit', 'Vogesen, Nordkap, Kroatien, Algarve', 'Mosel, Kaffee, Toskana, Stellplatz, Sonne, Jütland, Provence, Eifel, Sterne, Elba, Sauerland, Cornwall, Grillen, Roadtrip, Luftmatratze') },
-    fitness: { name: 'Training', words: w('Kniebeuge, Kreuzheben, Bankdrücken', 'Klimmzug, Rudern, Ausfallschritt, Dips', 'Plank, Burpees, Curls, Sprint, Satz, Pause, Beintag, Trizeps, Kettlebell, Rücken, Core, Mobility, Schulter, Crunch') },
+    fitness: { name: 'Kraftraum (ausgedacht)', words: w('Hantel-Heinz, Klimmzug-Karla, Bizeps-Björn', 'Plank-Paula, Kniebeugen-Kurt, Burpee-Babsi, Dip-Dirk', 'Rudi Rückenmuskel, Schulter-Schorsch, Beintag-Bea, Curls-Conny, Satzpause-Susi, Kettlebell-Kim, Core-Cora') },
+    namen: { name: 'Namen', words: w('Hermine, Kerstin', 'Max, Lars, Marla', 'Iris, Sven, Julia, Uta, Klaus, Fides, Peter, Lea, Steffen, Doris') },
+    laufen: { name: 'Laufen (ausgedacht)', words: w('Sprint-Sven, Rudi Rückenwind', 'Kilometer-Karla, Tempo-Toni, Marathon-Mia', 'Otto Ohnepause, Staffel-Steffi, Zielgeraden-Zoe, Hürden-Hugo, Lotte Langstrecke, Bruno Barfuß') },
+    sprung: { name: 'Turnen (ausgedacht)', words: w('Sissi Sprungbein, Salto-Sara', 'Flick-Flack-Flo, Rosi Reck, Barren-Bert', 'Balken-Berta, Spagat-Sophie, Trampolin-Tim, Radschlag-Rike, Kür-Karin') },
+    ski: { name: 'Ski (ausgedacht)', words: w('Schuss-Schorsch, Slalom-Sissi', 'Pulverschnee-Paul, Carving-Carla, Buckel-Bruno', 'Lawinen-Lotte, Hütten-Hans, Tiefschnee-Tina, Einkehr-Ede, Gipfel-Greta') },
+    reiten: { name: 'Reiten (ausgedacht)', words: w('Galopp-Greta, Trab-Tim', 'Oxer-Olga, Zügel-Zoe, Hufe-Hugo', 'Sattel-Sina, Parcours-Paula, Wassergraben-Willi, Mähnen-Mona, Hafer-Hans') },
+    boxen: { name: 'Boxen (ausgedacht)', words: w('Knockout-Knut, Rechte Rosi', 'Links-Lars, Gong-Gabi, Jab-Jakob', 'Runde-Rudi, Haken-Hilde, Ring-Rita, Deckung-Dieter, Uppercut-Ute') },
     tiere: { name: 'Haustiere', words: w('Bruno, Luna, Balu', 'Frieda, Sammy, Kalle, Nala', 'Leckerli, Gassi, Rocky, Bella, Körbchen, Wau, Emma, Paulchen, Lotte, Stöckchen, Pfote, Max, Treu, Kuscheln, Oskar') }
   };
-  var CAT_LIST = { musik: 'bands', film: 'filme', buch: 'autoren', reise: 'reise', fahrzeuge: 'reise', sport: 'team', familie: 'familie', tiere: 'tiere', natur: 'familie', hobby: 'werkstatt', wort: 'familie', eigene: 'familie', text: 'familie' };
-  var SHAPE_LIST = { schlagzeug: 'drummer', rennwagen: 'fahrer', helm: 'fahrer', tennis: 'tennis', tennisspieler: 'tennis', basketball: 'basket', basketballer: 'basket', hantel: 'fitness', boxhandschuh: 'fitness', laeufer: 'fitness', globus: 'staedte', dino: 'dinos', camper: 'camping', zelt: 'camping', anker: 'kueste', segelboot: 'kueste', leuchtturm: 'kueste', kreuzfahrt: 'kueste', schallplatte: 'songs', plattenspieler: 'songs', plattenhuelle: 'bands', kassette: 'songs', note: 'songs', schluesselviolin: 'songs', mikrofon: 'songs', kopfhoerer: 'songs', kamera: 'reise', weinglas: 'reise', flasche: 'reise', bierkrug: 'staedte', kochmuetze: 'familie', tasse: 'familie', cupcake: 'familie', wanderer: 'reise', ballett: 'songs', birne: 'familie' };
+  var CAT_LIST = { musik: 'bands', film: 'filme', buch: 'autoren', reise: 'reise', fahrzeuge: 'namen', sport: 'team', familie: 'namen', tiere: 'tiere', natur: 'namen', hobby: 'namen', wort: 'namen', eigene: 'namen', text: 'namen' };
+  var SHAPE_LIST = { schlagzeug: 'drummer', rennwagen: 'fahrer', helm: 'fahrer', tennis: 'tennis', tennisspieler: 'tennis', basketball: 'basket', basketballer: 'basket', hantel: 'fitness', boxhandschuh: 'boxen', laeufer: 'laufen', turnschuh: 'laufen', turnerin: 'sprung', skifahrer: 'ski', reiter: 'reiten', globus: 'staedte', camper: 'camping', zelt: 'camping', anker: 'kueste', segelboot: 'kueste', leuchtturm: 'kueste', kreuzfahrt: 'kueste', werkzeug: 'werkstatt', ballett: 'sprung', dino: 'dinos' };
 
   /* Farbkombinationen: bg = Hintergrund in der Form, t = große, mittlere, kleine Namen, c = Rahmen, e = kleine Elemente */
   var LOOKS = [
@@ -51,18 +57,26 @@
     { id: 'weiss', name: 'Nur Weiß', bg: '#111111', t: ['#ffffff', '#ffffff', '#ffffff'], c: '#ffffff', e: '#ffffff' }
   ];
 
+  /* Die sieben fertigen Muster: Silhouettenrand (c), Füllung (bg), Elemente (e) und Schriftfarben (t) gehören zusammen */
+  var MUSTER = [
+    { id: 'nacht', name: 'Klassik', bg: '#17161b', t: ['#ffcf1a', '#ffffff', '#b9c2ff'], c: '#ffffff', e: '#ffffff' },
+    { id: 'popart', name: 'Popart', bg: '#e5006d', t: ['#ffe600', '#ffffff', '#14121a'], c: '#14121a', e: '#3fe0ff' },
+    { id: 'antike', name: 'Antike', bg: '#b5502b', t: ['#1d130d', '#f9e8cb', '#ffd9a0'], c: '#1d130d', e: '#1d130d' },
+    { id: 'modern', name: 'Modern', bg: '#f1f1ee', t: ['#111111', '#d93a0b', '#5b6068'], c: '#111111', e: '#111111' },
+    { id: 'neon', name: 'Neon', bg: '#12082b', t: ['#39ff9c', '#ff6fdf', '#6fd3ff'], c: '#ff4fd8', e: '#39ff9c' },
+    { id: 'natur', name: 'Natur', bg: '#23483f', t: ['#ffffff', '#ffd98a', '#a9d3c0'], c: '#ffffff', e: '#ffd98a' },
+    { id: 'samt', name: 'Samt', bg: '#5b3a7a', t: ['#ffffff', '#ffcf1a', '#d3d8ff'], c: '#ffffff', e: '#cdb7ff' }
+  ];
   /* bunte Palette, die auf dem Grund lesbar ist */
   function lum(h) { var n = parseInt(h.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; }
   function palette(bg, look) { var p = (look ? look.t.slice() : []).concat(lum(bg) < 0.5 ? ['#ff7a59', '#6fd3e8', '#ffd21f', '#8fe3a2', '#ff9ecb', '#ffffff', '#b9c2ff'] : ['#c8321f', '#1d5fa8', '#17663b', '#7a3b9a', '#b35a00', '#1b1a1f', '#a3124e']), o = []; p.forEach(function (c) { if (o.indexOf(c) < 0 && Math.abs(lum(c) - lum(bg)) > 0.24) o.push(c); }); return o.slice(0, 7); }
 
-  /* Platzhaltertext, solange nichts eingetragen ist */
-  var LATEIN = [[1, 'Lorem ipsum'], [1, 'Dolor sit amet'], [1, 'Excepteur'], [2, 'Consectetur'], [2, 'Adipiscing elit'], [2, 'Sed do eiusmod'], [2, 'Tempor'], [3, 'Incididunt'], [3, 'Ut labore'], [3, 'Et dolore'], [3, 'Magna aliqua'], [3, 'Ut enim'], [3, 'Ad minim'], [3, 'Veniam'], [3, 'Quis nostrud'], [3, 'Ullamco'], [3, 'Laboris nisi'], [3, 'Aliquip'], [3, 'Commodo'], [3, 'Consequat'], [3, 'Duis aute'], [3, 'Irure'], [3, 'Voluptate'], [3, 'Velit esse'], [3, 'Fugiat'], [3, 'Nulla'], [3, 'Pariatur'], [3, 'Sint occaecat'], [3, 'Culpa'], [3, 'Mollit anim']].map(function (q) { return { p: q[0], t: q[1] }; });
 
   /* Beispiele für Laufband und Startseite. Das fertige Bild liegt unter img/band.
      out: ohne = durchsichtig, gebürstet oder nur Stoff; farbe = Fläche in base */
   var EX = [
     { id: 'gitarre', title: 'E-Gitarre mit Lieblingsbands', shape: 'gitarre', list: 'bands', look: 'nacht', font: 'anton', product: 'acryl', out: 'ohne', wcm: 60, hcm: 120, room: 'wohnzimmer', variant: 'klar' },
-    { id: 'platte', title: 'Schallplatte, die Namen laufen wie die Rille', shape: 'schallplatte', list: 'songs', look: 'nacht', font: 'anton', product: 'tshirt', gcolor: '#f1e8d6', who: 'frau', build: 'mittel', size: 'M', side: 'vorn', variant: 'rille', lab: ['Lieblinge', 'Seite A'] },
+    { id: 'platte', title: 'Schallplatte mit Liedern in der Rille', shape: 'schallplatte', list: 'songs', look: 'nacht', font: 'anton', product: 'tshirt', gcolor: '#f1e8d6', who: 'frau', build: 'mittel', size: 'M', side: 'vorn', variant: 'rille', lab: ['Lieblinge', 'Seite A'] },
     { id: 'loewe', title: 'Löwe mit dem ganzen Rudel', shape: 'loewe-2', list: 'familie', look: 'kupfer', font: 'anton', product: 'poster', frame: 'eiche', base: '#f3e7d3', wcm: 80, hcm: 100, room: 'schlafzimmer', variant: 'mosaik', bunt: true },
     { id: 'plattenspieler', title: 'Plattenspieler für das Musikzimmer', shape: 'plattenspieler', list: 'songs', look: 'nacht', font: 'oswald', bold: true, product: 'metall', out: 'farbe', base: '#f3ead9', wcm: 120, hcm: 95, room: 'musikzimmer', variant: 'rille', lab: ['Lieblinge', 'Seite A'] },
     { id: 'video', title: 'Videokassette mit Lieblingsfilmen', shape: 'video', list: 'filme', look: 'nacht', font: 'bebas', product: 'tshirt', gcolor: '#7a1f2b', who: 'mann', build: 'mittel', size: 'L', side: 'vorn', variant: 'klar' },
@@ -81,5 +95,5 @@
     { id: 'werkzeug', title: 'Hammer und Schlüssel für die Werkstatt', shape: 'werkzeug', list: 'werkstatt', look: 'nacht', font: 'alfa', product: 'metall', out: 'ohne', wcm: 100, hcm: 100, room: 'werkstatt', variant: 'mosaik' },
     { id: 'anker', title: 'Anker mit Lieblingsinseln', shape: 'anker', list: 'kueste', look: 'meer', font: 'bebas', product: 'poster', frame: 'weiss', base: '#ffffff', wcm: 70, hcm: 100, room: 'bad', variant: 'mosaik' }
   ];
-  root.Ideen = { latein: LATEIN, lists: LISTS, looks: LOOKS, examples: EX, palette: palette, listFor: function (s) { return (s && (SHAPE_LIST[s.id] || SHAPE_LIST[s.g] || CAT_LIST[s.cat])) || 'familie'; } };
+  root.Ideen = { lists: LISTS, looks: LOOKS, muster: MUSTER, examples: EX, palette: palette, listFor: function (s) { return (s && (SHAPE_LIST[s.id] || SHAPE_LIST[s.g] || CAT_LIST[s.cat])) || 'namen'; } };
 })(window);

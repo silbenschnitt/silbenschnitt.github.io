@@ -9,13 +9,15 @@
   /* cfg: {shape, form:{rot,tilt,flip,stretch,grow}, det, detW, bogen, words:[{text,p}], font, bold, italic, upper, gap, repeat, seed, ms, minCap, variants, tag} */
   function generate(cfg, onDone) {
     var id = ++jobs, S = Motif.prepShape(cfg.shape, cfg.form), det = cfg.det === 'aus' ? 'aus' : 'frei';
-    return Motif.loadFonts(cfg.font, cfg.bold).then(function (fs) {
-      var geo = {}, words = [], bad = [];
+    // jeder Name darf seine eigene Schrift haben; ohne Angabe gilt die gemeinsame
+    var ids = [cfg.font]; cfg.words.forEach(function (w) { if (w.font && ids.indexOf(w.font) < 0) ids.push(w.font); });
+    return Promise.all(ids.map(function (f) { return Motif.loadFonts(f, cfg.bold); })).then(function (alle) {
+      var fs = alle[0], fuer = {}, geo = {}, words = [], bad = []; ids.forEach(function (f, i) { fuer[f] = alle[i]; });
       cfg.words.forEach(function (w) {
         var t = String(w.text).trim().replace(/\s+/g, ' '), raw = t; if (!t) return; if (cfg.upper) t = t.replace(/ß/g, 'ẞ').toLocaleUpperCase('de-DE').replace(/ẞ/g, 'SS');
-        var q = Motif.clean(fs, t); if (q.bad) bad.push(t); t = q.t; if (!t) return;
-        var lines = Motif.splits(t).filter(function (l) { return l.every(function (q) { if (!geo[q]) geo[q] = Motif.outline(fs, q, cfg.italic); return geo[q]; }); });
-        if (lines.length) words.push({ text: t, raw: raw, p: w.p, lines: lines });
+        var fid = w.font || cfg.font, F = fuer[fid], q = Motif.clean(F, t); if (q.bad) bad.push(t); t = q.t; if (!t) return;
+        var lines = Motif.splits(t).map(function (l) { return l.map(function (q) { return fid + '\n' + q; }); }).filter(function (l) { return l.every(function (k) { if (!geo[k]) geo[k] = Motif.outline(F, k.slice(fid.length + 1), cfg.italic); return geo[k]; }); });
+        if (lines.length) words.push({ text: t, raw: raw, p: w.p, lines: lines, faux: F.faux });
       });
       if (!words.length) throw new Error(bad.length ? 'Diese Schriftzeichen kennt keine der Schriften.' : 'Gib mindestens einen Namen ein.');
       var gap = cfg.gap || 4.5, all = words.map(function (w, i) { return { i: i, p: w.p, vars: w.lines.map(function (l) { return l.map(function (t) { return geo[t].a; }); }) }; }), one = null;
@@ -28,13 +30,13 @@
       // was schon steht, muss im übrigen Motiv nicht noch einmal vorkommen
       var fest = {}; if (one) fest[one.w] = 1; rund.forEach(function (q) { fest[q.w] = 1; });
       var nein = cfg.repeat === 'nein', list = all.filter(function (w) { return !fest[w.i] || (!nein && w.p !== 3 && !(one && one.w === w.i)); }); if (!nein && list.length < Math.min(10, all.length - (one ? 1 : 0))) list = all.filter(function (w) { return !(one && one.w === w.i) || all.length === 1; }); if (!list.length) list = nein ? [] : all;
-      function finish(v, items, rille) { items = (one && v !== 'rille' ? [one] : []).concat(v === 'rille' ? [] : rund, items); if (v !== 'rille') items = sauber(items, words, geo, gap, frei, fs.faux); var D = { S: S, gap: gap, faux: fs.faux, fs: fs, variant: v, words: words, paths: Motif.buildPaths(items, words, geo, gap), rille: rille || null }; D.used = countUsed(D, words); D.bad = bad; res[v] = D; return D; }
+      function finish(v, items, rille) { items = (one && v !== 'rille' ? [one] : []).concat(v === 'rille' ? [] : rund, items); if (v !== 'rille') items = sauber(items, words, geo, gap, frei); var D = { S: S, gap: gap, faux: fs.faux, fs: fs, variant: v, words: words, paths: Motif.buildPaths(items, words, geo, gap), rille: rille || null }; D.used = countUsed(D, words); D.bad = bad; res[v] = D; return D; }
       return Promise.all(vs.map(function (v, n) {
         if (v === 'rille') { var sp = spiral(S, words, geo, cfg), Dr = finish(v, sp.items, sp.rille); if (onDone) onDone(v, Dr); return null; }
         if (!list.length) { finish(v, []); return null; }
         function lauf(enger) {
           return new Promise(function (ok, no) {
-            var k = new Worker('js/engine.js?v=12'), me = { k: k, tag: cfg.tag || '' }; laufend.push(me); function weg() { k.terminate(); laufend = laufend.filter(function (q) { return q !== me; }); }
+            var k = new Worker('js/engine.js?v=13'), me = { k: k, tag: cfg.tag || '' }; laufend.push(me); function weg() { k.terminate(); laufend = laufend.filter(function (q) { return q !== me; }); }
             k.onmessage = function (e) { weg(); var r = e.data; if (r.error === 'leer') { if (rund.length) { ok(finish(v, [])); return; } no(new Error('Die Form ist zu klein für Namen.')); return; } if (r.error) { no(new Error(r.error)); return; } ok(finish(v, r.items)); };
             k.onerror = function (e) { weg(); no(new Error(e.message || 'Generator konnte nicht starten')); };
             k.postMessage({ id: id, variant: v, W: mask.W, H: mask.H, mask: mask.m, words: list, gap: gap * enger, pad: (gap + 1.5) * enger, seed: (cfg.seed || 1) * 97 + n * 13 + (enger < 1 ? 5 : 0), ms: cfg.ms || 4000, repeat: cfg.repeat || 'auto', minCap: minCap * enger });
@@ -48,18 +50,25 @@
   /* Letzte Kontrolle: Kein Name darf eine Linie der Innenzeichnung oder den Rand berühren.
      Wer anstößt, wird kleiner. Hilft das nicht, fällt er weg, sofern er noch einmal vorkommt. */
   var pruefC = null;
-  function sauber(items, words, geo, gap, frei, faux) {
-    var W = frei.W, H = frei.H, m = frei.m; if (!pruefC) pruefC = document.createElement('canvas'); var x = pruefC.getContext('2d', { willReadFrequently: true }), zahl = {}; items.forEach(function (i) { zahl[i.w] = (zahl[i.w] || 0) + 1; });
+  function sauber(items, words, geo, gap, frei) {
+    var W = frei.W, H = frei.H, m = frei.m; if (!pruefC) pruefC = document.createElement('canvas'); var x = pruefC.getContext('2d', { willReadFrequently: true }), zahl = {}; items.forEach(function (i) { zahl[i.w] = (zahl[i.w] || 0) + 1; }); var belegt = new Uint8Array(W * H), letzter = null;
     function hits(it) {
       var q = Motif.buildPaths([it], words, geo, gap)[0], x0 = Math.floor(q.x0) - 2, y0 = Math.floor(q.y0) - 2, w = Math.ceil(q.x1) - x0 + 3, h = Math.ceil(q.y1) - y0 + 3; if (pruefC.width < w || pruefC.height < h) { pruefC.width = Math.max(pruefC.width, w); pruefC.height = Math.max(pruefC.height, h); }
-      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(1, 0, 0, 1, -x0, -y0); x.fillStyle = x.strokeStyle = '#000'; x.fill(q.path); if (faux) { x.lineJoin = 'round'; x.lineWidth = Math.min(q.cap * 0.055, gap * 1.1); x.stroke(q.path); }
-      var d = x.getImageData(0, 0, w, h).data, n = 0; for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 90) { var X = i + x0, Y = j + y0; if (X < 0 || Y < 0 || X >= W || Y >= H || !m[Y * W + X]) n++; } return n;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(1, 0, 0, 1, -x0, -y0); x.fillStyle = x.strokeStyle = '#000'; x.fill(q.path); if (q.faux) { x.lineJoin = 'round'; x.lineWidth = Math.min(q.cap * 0.055, gap * 1.1); x.stroke(q.path); }
+      var d = x.getImageData(0, 0, w, h).data, n = 0, u = 0; letzter = { d: d, w: w, h: h, x: x0, y: y0 }; for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 90) { var X = i + x0, Y = j + y0; if (X < 0 || Y < 0 || X >= W || Y >= H || !m[Y * W + X]) n++; else if (belegt[Y * W + X]) u++; } return n || (u > 2 ? u : 0);
     }
-    function klein(it, f) { var o = Object.assign({}, it), i; if (it.t === 'r') { o.x = it.x + it.W * (1 - f) / 2; o.y = it.y + it.H * (1 - f) / 2; o.W = it.W * f; o.H = it.H * f; } else { var M = new Float32Array(it.m), a = 0, b = 0, n = M.length / 2; for (i = 0; i < n; i++) { a += M[i * 2]; b += M[i * 2 + 1]; } a /= n; b /= n; for (i = 0; i < n; i++) { M[i * 2] = a + (M[i * 2] - a) * f; M[i * 2 + 1] = b + (M[i * 2 + 1] - b) * f; } o.m = M; o.cap = it.cap * f; } return o; }
-    return items.filter(function (it, k) {
-      if (!hits(it)) return true; for (var f = 0.95; f > 0.5; f -= 0.05) { var o = klein(it, f); if (!hits(o)) { items[k] = Object.assign(it, o); return true; } } if (zahl[it.w] > 1) { zahl[it.w]--; return false; }
-      for (; f > 0.12; f -= 0.04) { o = klein(it, f); if (!hits(o)) break; } Object.assign(it, o); return true;
+    function klein(it, f) { var o = Object.assign({}, it), i; if (it.t === 'r') { o.x = it.x + it.W * (1 - f) / 2; o.y = it.y + it.H * (1 - f) / 2; o.W = it.W * f; o.H = it.H * f; } else { // im eigenen Verlauf kleiner werden: Höhe um die Mittellinie, Länge um die Wortmitte
+        var A = it.m, nu = it.nu, nv = it.nv, M = new Float32Array(A.length), z = 0, l = 1 - (1 - f) * 0.7; for (var j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) { var U = (0.5 + (i / nu - 0.5) * l) * nu, V = (0.5 + (j / nv - 0.5) * f) * nv, p = Math.min(nu - 1, U | 0), q = Math.min(nv - 1, V | 0), u = U - p, v = V - q, c = (q * (nu + 1) + p) * 2, d = c + (nu + 1) * 2; M[z] = (A[c] * (1 - u) + A[c + 2] * u) * (1 - v) + (A[d] * (1 - u) + A[d + 2] * u) * v; M[z + 1] = (A[c + 1] * (1 - u) + A[c + 3] * u) * (1 - v) + (A[d + 1] * (1 - u) + A[d + 3] * u) * v; z += 2; } o.m = M; o.cap = it.cap * f; } return o; }
+    /* Platz merken, den ein gesetzter Name belegt: Kein Name darf einen anderen berühren */
+    function merke() { var q = letzter; for (var j = 0; j < q.h; j++) for (var i = 0; i < q.w; i++) if (q.d[(j * q.w + i) * 4 + 3] > 90) { var X = i + q.x, Y = j + q.y; if (X >= 0 && Y >= 0 && X < W && Y < H) belegt[Y * W + X] = 1; } return true; }
+    function hoehe(it) { return it.t === 'r' ? Math.min(it.W, it.H) : it.cap; } var reihe = items.map(function (_, i) { return i; }).sort(function (a, b) { return (items[a].p || 3) - (items[b].p || 3) || hoehe(items[b]) - hoehe(items[a]); }), gut = {};
+    reihe.forEach(function (k) {
+      var it = items[k]; gut[k] = (function () {
+        if (!hits(it)) return merke(); for (var f = 0.95; f > 0.5; f -= 0.05) { var o = klein(it, f); if (!hits(o)) { Object.assign(it, o); return merke(); } } if (zahl[it.w] > 1) { zahl[it.w]--; return false; }
+        for (; f > 0.12; f -= 0.04) { o = klein(it, f); if (!hits(o)) break; } Object.assign(it, o); return merke();
+      })();
     });
+    return items.filter(function (_, k) { return gut[k]; });
   }
   /* Namen entlang gebogener Bänder: Reifen, Ringe, Ankerarme, Schwänze.
      Jedes Band hat eine Mittellinie. Die wahre freie Breite wird an der Maske nachgemessen. */
