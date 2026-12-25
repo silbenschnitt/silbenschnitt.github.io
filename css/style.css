@@ -76,7 +76,7 @@ img{height:auto}
 /* Laufband */
 .laufband{background:var(--tinte);color:#fff;padding:30px 0 26px}
 .bandkopf{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 clamp(16px,4vw,48px) 20px}
-.bandspur{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 0 4px;overscroll-behavior-x:contain}.bandspur::-webkit-scrollbar{display:none}
+.bandspur{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 0 4px;overscroll-behavior-x:contain}.bandspur::-webkit-scrollbar{display:none}
 .bandspur:focus-visible{outline-offset:-4px;outline-color:var(--gelb)}
 .bandbild{flex:none;width:clamp(230px,24vw,340px);background:none;border:0;padding:0;color:#fff;text-align:left}
 .bandbild img{width:100%;aspect-ratio:8/9;object-fit:cover;background:#333}
