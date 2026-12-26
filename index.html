@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Generator, der Namen in Silhouetten setzt, für Poster, Acrylglas, Metall und Shirts">
 <meta name="theme-color" content="#ffcf1a">
 <meta property="og:title" content="Silbenschnitt">
-<meta property="og:description" content="Von Weitem ein Bild. Von Nahem Dein Leben. Namen in Form gebracht, fertig für Wand und Shirt.">
+<meta property="og:description" content="Von Weitem EIN Bild. Von Nahem DEIN Bild. Namen in Form gebracht, fertig für Wand und Shirt.">
 <meta property="og:image" content="img/band/gitarre.jpg">
 <meta name="robots" content="index,follow,noai,noimageai">
 <meta name="tdm-reservation" content="1">
@@ -23,12 +23,12 @@
 <script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=17">
-<link rel="stylesheet" href="css/studio.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/studio.css?v=19">
 </head>
 <body>
 <div id="startfilm"></div>
-<script src="js/startfilm.js?v=18"></script>
+<script src="js/startfilm.js?v=19"></script>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>Du hast die Seite direkt als Datei geöffnet. Der Generator läuft nur über eine Internetadresse, zum Beispiel über GitHub Pages. Wie das geht, steht in der Datei README.md.</div>
 
@@ -41,7 +41,7 @@
 <!-- ================= Startseite ================= -->
 <div id="ansicht-start" class="ansicht">
   <section class="auftakt">
-    <h1><span class="schnitt gross" style="--c:39.1%" data-t="Von Weitem ein Bild." aria-hidden="true"></span><span class="schnitt gross" style="--c:82.1%" data-t="Von Nahem Dein Leben." aria-hidden="true"></span><span class="sr">Von Weitem ein Bild. Von Nahem Dein Leben.</span></h1>
+    <h1><span class="satz">Von Weitem <b>EIN</b> Bild</span><span class="satz">Von Nahem <b>DEIN</b> Bild</span></h1>
     <p class="unterzeile">Deine Namen füllen eine Form, die Dir etwas bedeutet. Fertig zum Drucken für Wand und Shirt.</p>
     <ol class="weg5">
       <li><i>1</i><b>Produkt</b><span>Poster, Acryl, Metall, Shirt</span></li>
@@ -62,7 +62,7 @@
     <h2>Häufige Fragen</h2>
     <div class="fragenliste">
     <details id="fragerechte"><summary>Darf ich fremde Logos, Figuren oder Bandnamen verwenden?</summary><p>Einzelne Ausdrucke für Dich zu Hause sind oft erlaubt. Willst Du Drucke verkaufen, ins Internet stellen oder damit werben, brauchst Du bei geschützten Inhalten in der Regel die Erlaubnis. Das betrifft zum Beispiel Markenlogos, Vereinswappen, Filmfiguren, Albumcover und fremde Fotos. Eine Druckerei darf den Auftrag ablehnen.</p><p>Silbenschnitt prüft Deine Bilder nicht, denn sie bleiben auf Deinem Gerät. Verantwortlich bist Du. Mehr steht in den <a href="#nutzungsbedingungen">Nutzungsbedingungen</a>. Das hier ist keine Rechtsberatung.</p></details>
-    <details><summary>Werden meine Namen oder Fotos übertragen?</summary><p>Nein. Alles wird in Deinem Browser berechnet, auch das Freistellen Deiner Fotos. Beim ersten eigenen Foto lädt die Seite dafür einmalig etwa 43 MB nach. Mehr steht im <a href="#datenschutz">Datenschutz</a>.</p></details>
+    <details><summary>Werden meine Namen oder Fotos übertragen?</summary><p>Nein. Alles wird in Deinem Browser berechnet, auch das Freistellen Deiner Fotos. Beim ersten eigenen Foto lädt die Seite dafür einmalig etwa 46 MB nach. Mehr steht im <a href="#datenschutz">Datenschutz</a>.</p></details>
     <details><summary>Warum liegt ein Wasserzeichen über der Vorschau?</summary><p>Es schützt die Motive davor, einfach abfotografiert oder nachgebaut zu werden. In Deiner gespeicherten Druckdatei ist es nicht enthalten. Wechselst Du das Fenster oder machst Du ein Bildschirmfoto, verdeckt sich die Vorschau kurz.</p></details>
     <details><summary>Was ist mit KI entstanden?</summary><p>Die Räume, die Personen und ein großer Teil der Silhouetten. Die Anordnung Deiner Namen ist reine Rechnung, ohne KI. Alles Weitere steht in den <a href="#ki">KI-Hinweisen</a>.</p></details>
     <details><summary>Welche Datei braucht die Druckerei?</summary><p>Für Shirts, durchsichtiges Acrylglas und gebürstetes Metall das transparente PNG, für Poster und Leinwand das PNG mit Hintergrund. 300 dpi sind der übliche Wert. Silbenschnitt verkauft keine Drucke, die Druckerei suchst Du selbst aus.</p></details>
@@ -152,17 +152,18 @@
         <div class="suchzeile" id="suchzeile"><label class="sr" for="formsuche">Form suchen</label><input id="formsuche" type="search" placeholder="Suchen: Hund, Auto, Geige"><span id="reihenzahl" role="status"></span></div></div>
         <div class="reihe" id="formreihe"><button type="button" class="blatt" data-r="-1" aria-label="Weiter nach links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><div class="formgitter" id="formgitter"></div><button type="button" class="blatt" data-r="1" aria-label="Weiter nach rechts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
         <div id="fotoebene" hidden>
-            <p class="fotozeile">Lade ein Foto hoch. Die Seite findet Mensch, Tier, Auto oder Gegenstand und zeichnet die Silhouette.</p>
             <label class="knopf datei">Foto hochladen<input type="file" id="eigeneform" accept="image/*"></label>
+            <p class="fotozeile">Die Seite findet Mensch, Tier, Auto oder Gegenstand und zeichnet die Silhouette. Bei Menschen erkennt sie auch Augen, Nase, Mund und Ohren.</p>
             <p class="rechtezeile">Nimm nur Bilder, die Du verwenden darfst. Fremde Logos, Wappen und Figuren sind meist geschützt. <button type="button" class="linkknopf" data-rechte>Was heißt das?</button></p>
-            <div class="fotostand" id="fotostand" hidden><canvas id="fotomini" width="220" height="220" aria-hidden="true"></canvas><div><p class="meldung" id="formmeldung" role="status"></p><progress id="fotolauf" max="1" hidden></progress><button type="button" class="knopf rand klein" id="umrissknopf" hidden>Silhouette nachbessern</button><button type="button" class="knopf klein" id="fotofertig" hidden>Übernehmen</button><label class="haken" id="fotolinien" hidden><input type="checkbox" id="fotoinnen"><span>Linien aus dem Foto dazu</span></label><label class="haken" id="fotohinter" hidden><input type="checkbox" data-k="fotoInForm"><span>Mein Foto hinter den Namen zeigen</span></label></div></div>
+            <div class="fotostand" id="fotostand" hidden><canvas id="fotomini" width="220" height="220" aria-hidden="true"></canvas><div><p class="meldung" id="formmeldung" role="status"></p><progress id="fotolauf" max="1" hidden></progress><button type="button" class="knopf rand klein" id="umrissknopf" hidden>Silhouette nachbessern</button><button type="button" class="knopf rand klein" id="gesichtknopf" hidden>Augen, Nase, Mund, Ohren</button><button type="button" class="knopf klein" id="fotofertig" hidden>Übernehmen</button><label class="haken" id="fotogesicht" hidden><input type="checkbox" id="fotoaugen" checked><span>Augen, Nase, Mund und Ohren zeigen</span></label><label class="haken" id="fotolinien" hidden><input type="checkbox" id="fotoinnen"><span>Linien aus dem Foto dazu</span></label><label class="haken" id="fotohinter" hidden><input type="checkbox" data-k="fotoInForm"><span>Mein Foto hinter den Namen zeigen</span></label></div></div>
+            <button type="button" class="knopf rand klein themen">Alle Themen</button>
           </div>
         <div id="wortebene" hidden>
             <label class="feld"><span>Dein Text. Enter beginnt eine neue Zeile.</span><textarea id="textform" rows="2" placeholder="Best&#10;Dad"></textarea></label>
             <div class="wortschriften" id="wortschriften" role="radiogroup" aria-label="Schrift des Textes"></div>
             <div class="segment vier" role="radiogroup" aria-label="Verlauf der Zeilen"><label><input type="radio" name="wbogen" data-k="wb" value="gerade"><span>Gerade</span></label><label><input type="radio" name="wbogen" data-k="wb" value="bogen"><span>Bogen</span></label><label><input type="radio" name="wbogen" data-k="wb" value="bauch"><span>Bauch</span></label><label><input type="radio" name="wbogen" data-k="wb" value="welle"><span>Welle</span></label></div>
             <label class="regler" data-wenn="wb=bogen|bauch|welle"><span>Stärke der Wölbung</span><input type="range" min="0.2" max="1.8" step="0.05" data-k="ws"></label>
-            <button type="button" class="knopf klein" id="textformknopf">Übernehmen</button>
+            <div class="zeile"><button type="button" class="knopf klein" id="textformknopf">Übernehmen</button><button type="button" class="knopf rand klein themen">Alle Themen</button></div>
           </div>
         <details class="unter" data-u="formfach" id="formfach"><summary><b>Form drehen, strecken, spiegeln</b><span class="wert" data-wert="formfach"></span></summary><div class="unterleib">
 <div class="regler2"><label class="regler"><span>Drehen</span><input type="range" min="-180" max="180" step="1" data-k="tilt"><output data-o="tilt"> Grad</output></label><label class="regler"><span>Strecken</span><input type="range" min="0.6" max="1.6" step="0.02" data-k="stretch"><output data-o="stretch"></output></label>
@@ -319,7 +320,7 @@
       <li><b>Fremde Logos, Wappen, Filmfiguren, Cover und Fotos</b> brauchen eine Erlaubnis, wenn das Gesetz die Nutzung nicht zulässt. Einzelne private Ausdrucke sind oft zulässig.</li>
       <li><b>Verkaufen, werben oder öffentlich zeigen</b> geht bei geschützten Inhalten in der Regel nur mit Erlaubnis.</li>
     </ul>
-    <label class="haken" id="rechtehaken"><input type="checkbox" id="rechteja" aria-describedby="rechtefehler"><span>Ich darf alle Bilder verwenden, die ich hier auswähle, und stimme den <a href="#nutzungsbedingungen" target="_blank" rel="noopener">Nutzungsbedingungen</a> zu.</span></label>
+    <label class="haken" id="rechtehaken"><input type="checkbox" id="rechteja" aria-describedby="rechtefehler"><span>Ich bestätige, dass ich alle Bilder verwenden darf, die ich hier auswähle, und erkenne die <a href="#nutzungsbedingungen" target="_blank" rel="noopener">Nutzungsbedingungen</a> an.</span></label>
     <p class="meldung fehler" id="rechtefehler" role="alert"></p>
     <div class="rechteknoepfe"><button type="button" class="knopf rand" id="rechtenein">Abbrechen</button><button type="submit" class="knopf" id="rechteweiter">Bild auswählen</button></div>
   </form>
@@ -328,13 +329,22 @@
   <div class="fkopf"><h2 id="ft">Silhouette nachbessern</h2><button type="button" class="weg" id="fzu" aria-label="Schließen"></button></div>
   <div class="fbild"><canvas id="fbild"></canvas></div>
   <div class="fwerkzeug">
-    <div class="segment zwei"><label><input type="radio" name="fmodus" value="1" checked><span>Dazumalen</span></label><label><input type="radio" name="fmodus" value="-1"><span>Wegmalen</span></label></div>
+    <div class="segment zwei fart" role="radiogroup" aria-label="Was möchtest Du ändern?"><label><input type="radio" name="fart" value="umriss" checked><span>Umriss</span></label><label><input type="radio" name="fart" value="gesicht"><span>Gesicht</span></label></div>
+    <div id="fumriss">
+      <div class="segment zwei"><label><input type="radio" name="fmodus" value="1" checked><span>Dazumalen</span></label><label><input type="radio" name="fmodus" value="-1"><span>Wegmalen</span></label></div>
+    </div>
+    <div id="fgesicht" hidden>
+      <div class="segment teile" role="radiogroup" aria-label="Teil des Gesichts"><label><input type="radio" name="fteil" value="auge" checked><span>Auge</span></label><label><input type="radio" name="fteil" value="nase"><span>Nase</span></label><label><input type="radio" name="fteil" value="mund"><span>Mund</span></label><label><input type="radio" name="fteil" value="ohr"><span>Ohr</span></label><label><input type="radio" name="fteil" value="weg"><span>Löschen</span></label></div>
+      <p class="fhinweis" id="fhinweis" role="status"></p>
+    </div>
     <label class="regler"><span>Pinselgröße</span><input type="range" min="6" max="120" step="2" value="26" id="fpinsel"></label>
-    <label class="regler"><span>Mehr oder weniger erfassen</span><input type="range" min="10" max="90" step="1" id="fschwelle"></label>
-    <label class="regler"><span>Kante glätten</span><input type="range" min="0" max="100" step="2" id="fglatt"></label>
-    <label class="regler"><span>Innenzeichnung aus dem Foto</span><input type="range" min="0" max="100" step="5" id="fdetail"></label>
-    <div class="schalter"><label><input type="checkbox" id="floch"><span>Löcher füllen</span></label><label><input type="checkbox" id="feins"><span>Nur das größte Teil</span></label></div>
-    <div class="zeile"><button type="button" class="knopf rand klein" id="fundo">Rückgängig</button><button type="button" class="knopf rand klein" id="fneu">Pinsel verwerfen</button></div>
+    <div id="fregler">
+      <label class="regler"><span>Mehr oder weniger erfassen</span><input type="range" min="10" max="90" step="1" id="fschwelle"></label>
+      <label class="regler"><span>Kante glätten</span><input type="range" min="0" max="100" step="2" id="fglatt"></label>
+      <label class="regler"><span>Innenzeichnung aus dem Foto</span><input type="range" min="0" max="100" step="5" id="fdetail"></label>
+      <div class="schalter"><label><input type="checkbox" id="floch"><span>Löcher füllen</span></label><label><input type="checkbox" id="feins"><span>Nur das größte Teil</span></label></div>
+    </div>
+    <div class="zeile"><button type="button" class="knopf rand klein" id="fundo">Rückgängig</button><button type="button" class="knopf rand klein" id="fneu">Änderungen verwerfen</button></div>
     <button type="button" class="knopf breit" id="ffertig">Übernehmen</button>
   </div>
 </dialog>
@@ -384,6 +394,7 @@
     <tr><th>Film und Bildanleitung</th><td>Ja, in Teilen</td><td>Räume und Personen kommen aus der KI. Ablauf, Schrift und Musik sind programmiert, eine künstliche Stimme gibt es nicht.</td></tr>
     <tr><th>Texte und Programmcode</th><td>Ja, als Hilfe</td><td>Geschrieben mit dem KI-Assistenten Claude von Anthropic nach Vorgaben von Lars Kober, der die Seite verantwortet.</td></tr>
     <tr><th>Freistellen eigener Fotos</th><td>Ja, auf Deinem Gerät</td><td>Das Modell IS-Net trennt das Motiv vom Hintergrund, auf schwachen Geräten das kleinere U-2-Netp. Beide laufen in Deinem Browser, Dein Foto wird nicht übertragen.</td></tr>
+    <tr><th>Augen, Nase, Mund und Ohren</th><td>Ja, auf Deinem Gerät</td><td>Das Modell MediaPipe Face Mesh findet Punkte im Gesicht, damit die Teile gezeichnet werden können. Es erkennt keine Person. Die Punkte werden nicht gespeichert und nicht übertragen.</td></tr>
     <tr><th>Anordnung Deiner Namen</th><td>Nein</td><td>Feste Rechenregeln setzen die Namen in die Form. Es gibt kein Sprachmodell und kein Training.</td></tr>
     <tr><th>Deine Namen und Bilder</th><td>Nein</td><td>Sie werden weder an eine KI gesendet noch zum Training verwendet.</td></tr>
     </tbody></table></div>
@@ -403,7 +414,7 @@
   <h1>Datenschutz</h1>
   <h2>Verantwortlich</h2><p>Lars Kober, Hintere Buchwiese 7, 57586 Weitefeld, <a href="mailto:lars.kober@web.de">lars.kober@web.de</a></p>
   <h2>Das Wichtigste</h2><ul><li>Es gibt kein Konto und keine Anmeldung.</li><li>Ich sehe weder Deine Namen noch Deine Fotos oder Motive.</li><li>Es gibt keine Cookies, keine Werbung und keine Profile.</li></ul>
-  <h2>Deine Eingaben bleiben auf Deinem Gerät</h2><p>Namen, Fotos und Motive werden ausschließlich in Deinem Browser verarbeitet. Sie werden nicht übertragen und nicht auf einem Server gespeichert.</p>
+  <h2>Deine Eingaben bleiben auf Deinem Gerät</h2><p>Namen, Fotos und Motive werden ausschließlich in Deinem Browser verarbeitet. Sie werden nicht übertragen und nicht auf einem Server gespeichert. Das gilt auch für die Gesichtspunkte, mit denen Augen, Nase, Mund und Ohren gezeichnet werden. Sie dienen nur der Zeichnung und nicht dazu, jemanden zu erkennen.</p>
   <h2>Entwurf merken</h2><p>Dein Entwurf bleibt nur erhalten, solange der Browser-Tab offen ist. Er liegt im Sitzungsspeicher Deines Browsers und verschwindet beim Schließen. Willst Du später weiterarbeiten, setz den Haken. Dann bleibt er auf diesem Gerät, bis Du ihn löschst. Fotos gehören nicht dazu.</p><p><label class="haken"><input type="checkbox" data-merken><span>Entwurf auf diesem Gerät merken</span></label></p><p><button type="button" class="knopf rand" id="entwurfloeschen">Entwurf jetzt löschen</button> <span id="geloescht" role="status"></span></p><p>Damit die Seite auch ohne Netz startet, speichert der Browser außerdem ihre Dateien, nach dem ersten eigenen Foto auch das Modell zum Freistellen. Bricht das Modell auf Deinem Gerät ab, merkt sich der Browser das und nimmt beim nächsten Mal das kleinere. Angaben über Dich sind darin nicht enthalten.</p>
   <h2>Aufruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub Inc., USA. Beim Aufruf verarbeitet GitHub Deine IP-Adresse, um die Seite auszuliefern und den Betrieb zu sichern. Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f DSGVO, das berechtigte Interesse daran, die Seite sicher und zuverlässig bereitzustellen. Dabei können Daten in die USA gelangen. GitHub ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert. Einzelheiten stehen in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
   <div id="zaehleraus"><h2>Keine Statistik</h2><p>Die Seite zählt keine Besuche und bindet keine fremden Dienste ein. Alle Schriften werden von der Seite selbst geladen.</p></div>
@@ -414,23 +425,24 @@
 
 <footer class="fuss"><p>© 2026 Lars Kober. <a href="#ki">Räume und Personen sind mit KI erzeugt.</a></p><nav aria-label="Rechtliches"><button type="button" class="linkknopf" id="filmnochmal">Startfilm ansehen</button><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#ki">KI-Hinweise</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=17"></script>
-<script src="js/vendor/fflate.js?v=17"></script>
-<script src="js/formen.js?v=17"></script>
-<script src="js/shapes.js?v=17"></script>
-<script src="js/kontur.js?v=17"></script>
-<script src="js/schriftzug.js?v=17"></script>
-<script src="js/motif.js?v=17"></script>
-<script src="js/export.js?v=17"></script>
-<script src="js/scene.js?v=17"></script>
-<script src="js/core.js?v=17"></script>
-<script src="js/ideen.js?v=17"></script>
-<script src="js/farben.js?v=17"></script>
-<script src="js/grund.js?v=17"></script>
-<script src="js/eigen.js?v=17"></script>
-<script src="js/buehne.js?v=17"></script>
-<script src="js/schutz.js?v=17"></script>
-<script src="js/zaehler.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/vendor/opentype.min.js?v=19"></script>
+<script src="js/vendor/fflate.js?v=19"></script>
+<script src="js/formen.js?v=19"></script>
+<script src="js/shapes.js?v=19"></script>
+<script src="js/kontur.js?v=19"></script>
+<script src="js/schriftzug.js?v=19"></script>
+<script src="js/motif.js?v=19"></script>
+<script src="js/export.js?v=19"></script>
+<script src="js/scene.js?v=19"></script>
+<script src="js/core.js?v=19"></script>
+<script src="js/ideen.js?v=19"></script>
+<script src="js/farben.js?v=19"></script>
+<script src="js/grund.js?v=19"></script>
+<script src="js/gesicht.js?v=19"></script>
+<script src="js/eigen.js?v=19"></script>
+<script src="js/buehne.js?v=19"></script>
+<script src="js/schutz.js?v=19"></script>
+<script src="js/zaehler.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>

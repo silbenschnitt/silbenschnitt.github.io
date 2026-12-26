@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Generator that places names into silhouettes, for posters, acrylic glass, metal and shirts">
 <meta name="theme-color" content="#ffcf1a">
 <meta property="og:title" content="Silbenschnitt">
-<meta property="og:description" content="From afar, a picture. Up close, your life. Names brought into shape, ready for wall and shirt.">
+<meta property="og:description" content="From afar ONE picture. Up close YOUR picture. Names brought into shape, ready for wall and shirt.">
 <meta property="og:image" content="img/band-en/gitarre.jpg">
 <meta name="robots" content="index,follow,noai,noimageai">
 <meta name="tdm-reservation" content="1">
@@ -23,12 +23,12 @@
 <script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=17">
-<link rel="stylesheet" href="css/studio.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/studio.css?v=19">
 </head>
 <body>
 <div id="startfilm"></div>
-<script src="js/startfilm.js?v=18"></script>
+<script src="js/startfilm.js?v=19"></script>
 <a class="skip" href="#inhalt">Skip to content</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>You opened this page directly as a file. The generator only runs from a web address, for example on GitHub Pages. The file README.md explains how to do that.</div>
 
@@ -41,7 +41,7 @@
 <!-- ================= Startseite ================= -->
 <div id="ansicht-start" class="ansicht">
   <section class="auftakt">
-    <h1><span class="schnitt gross" style="--c:35.1%" data-t="From afar, a picture." aria-hidden="true"></span><span class="schnitt gross" style="--c:86.2%" data-t="Up close, your life." aria-hidden="true"></span><span class="sr">From afar, a picture. Up close, your life.</span></h1>
+    <h1><span class="satz">From afar <b>ONE</b> picture</span><span class="satz">Up close <b>YOUR</b> picture</span></h1>
     <p class="unterzeile">Your names fill a shape that means something to you. Ready to print for wall and shirt.</p>
     <ol class="weg5">
       <li><i>1</i><b>Product</b><span>Poster, acrylic, metal, shirt</span></li>
@@ -62,7 +62,7 @@
     <h2>Frequently asked questions</h2>
     <div class="fragenliste">
     <details id="fragerechte"><summary>May I use logos, characters or band names of others?</summary><p>Single prints for yourself at home are often allowed. If you want to sell prints, post them online or advertise with them, you usually need permission for protected content. That includes brand logos, club crests, movie characters, album covers and other people’s photos. A print shop may turn down the order.</p><p>Silbenschnitt does not check your images, because they stay on your device. You are responsible. Read more in the <a href="#nutzungsbedingungen">terms of use</a>. This is not legal advice.</p></details>
-    <details><summary>Are my names or photos transmitted?</summary><p>No. Everything is computed in your browser, including the cutout of your photos. For your first own photo the page downloads about 43 MB once. Read more under <a href="#datenschutz">privacy</a>.</p></details>
+    <details><summary>Are my names or photos transmitted?</summary><p>No. Everything is computed in your browser, including the cutout of your photos. For your first own photo the page downloads about 46 MB once. Read more under <a href="#datenschutz">privacy</a>.</p></details>
     <details><summary>Why is there a watermark on the preview?</summary><p>It protects the designs from simply being photographed or rebuilt. Your saved print file does not contain it. When you switch windows or take a screenshot, the preview hides itself for a moment.</p></details>
     <details><summary>What was made with AI?</summary><p>The rooms, the people and a large part of the silhouettes. Arranging your names is pure math, without AI. Everything else is in the <a href="#ki">AI notes</a>.</p></details>
     <details><summary>Which file does the print shop need?</summary><p>For shirts, clear acrylic glass and brushed metal use the transparent PNG, for posters and canvas the PNG with background. 300 dpi is the usual value. Silbenschnitt does not sell prints, you pick the print shop yourself.</p></details>
@@ -152,17 +152,18 @@
         <div class="suchzeile" id="suchzeile"><label class="sr" for="formsuche">Search shapes</label><input id="formsuche" type="search" placeholder="Search: dog, car, violin"><span id="reihenzahl" role="status"></span></div></div>
         <div class="reihe" id="formreihe"><button type="button" class="blatt" data-r="-1" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><div class="formgitter" id="formgitter"></div><button type="button" class="blatt" data-r="1" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
         <div id="fotoebene" hidden>
-            <p class="fotozeile">Upload a photo. The page finds the person, animal, car or object and draws the silhouette.</p>
             <label class="knopf datei">Upload photo<input type="file" id="eigeneform" accept="image/*"></label>
+            <p class="fotozeile">The page finds the person, animal, car or object and draws the silhouette. For people it also detects eyes, nose, mouth and ears.</p>
             <p class="rechtezeile">Only use images you are allowed to use. Logos, crests and characters of others are usually protected. <button type="button" class="linkknopf" data-rechte>What does that mean?</button></p>
-            <div class="fotostand" id="fotostand" hidden><canvas id="fotomini" width="220" height="220" aria-hidden="true"></canvas><div><p class="meldung" id="formmeldung" role="status"></p><progress id="fotolauf" max="1" hidden></progress><button type="button" class="knopf rand klein" id="umrissknopf" hidden>Touch up silhouette</button><button type="button" class="knopf klein" id="fotofertig" hidden>Apply</button><label class="haken" id="fotolinien" hidden><input type="checkbox" id="fotoinnen"><span>Add lines from the photo</span></label><label class="haken" id="fotohinter" hidden><input type="checkbox" data-k="fotoInForm"><span>Show my photo behind the names</span></label></div></div>
+            <div class="fotostand" id="fotostand" hidden><canvas id="fotomini" width="220" height="220" aria-hidden="true"></canvas><div><p class="meldung" id="formmeldung" role="status"></p><progress id="fotolauf" max="1" hidden></progress><button type="button" class="knopf rand klein" id="umrissknopf" hidden>Touch up silhouette</button><button type="button" class="knopf rand klein" id="gesichtknopf" hidden>Eyes, nose, mouth, ears</button><button type="button" class="knopf klein" id="fotofertig" hidden>Apply</button><label class="haken" id="fotogesicht" hidden><input type="checkbox" id="fotoaugen" checked><span>Show eyes, nose, mouth and ears</span></label><label class="haken" id="fotolinien" hidden><input type="checkbox" id="fotoinnen"><span>Add lines from the photo</span></label><label class="haken" id="fotohinter" hidden><input type="checkbox" data-k="fotoInForm"><span>Show my photo behind the names</span></label></div></div>
+            <button type="button" class="knopf rand klein themen">All topics</button>
           </div>
         <div id="wortebene" hidden>
             <label class="feld"><span>Your text. Enter starts a new line.</span><textarea id="textform" rows="2" placeholder="Best&#10;Dad"></textarea></label>
             <div class="wortschriften" id="wortschriften" role="radiogroup" aria-label="Font of the text"></div>
             <div class="segment vier" role="radiogroup" aria-label="Course of the lines"><label><input type="radio" name="wbogen" data-k="wb" value="gerade"><span>Straight</span></label><label><input type="radio" name="wbogen" data-k="wb" value="bogen"><span>Arch</span></label><label><input type="radio" name="wbogen" data-k="wb" value="bauch"><span>Bulge</span></label><label><input type="radio" name="wbogen" data-k="wb" value="welle"><span>Wave</span></label></div>
             <label class="regler" data-wenn="wb=bogen|bauch|welle"><span>Strength of the curve</span><input type="range" min="0.2" max="1.8" step="0.05" data-k="ws"></label>
-            <button type="button" class="knopf klein" id="textformknopf">Apply</button>
+            <div class="zeile"><button type="button" class="knopf klein" id="textformknopf">Apply</button><button type="button" class="knopf rand klein themen">All topics</button></div>
           </div>
         <details class="unter" data-u="formfach" id="formfach"><summary><b>Rotate, stretch, mirror the shape</b><span class="wert" data-wert="formfach"></span></summary><div class="unterleib">
 <div class="regler2"><label class="regler"><span>Rotate</span><input type="range" min="-180" max="180" step="1" data-k="tilt"><output data-o="tilt"> degrees</output></label><label class="regler"><span>Stretch</span><input type="range" min="0.6" max="1.6" step="0.02" data-k="stretch"><output data-o="stretch"></output></label>
@@ -319,7 +320,7 @@
       <li><b>Other people’s logos, crests, movie characters, covers and photos</b> need permission if the law does not allow the use. Single private prints are often allowed.</li>
       <li><b>Selling, advertising or showing in public</b> usually needs permission for protected content.</li>
     </ul>
-    <label class="haken" id="rechtehaken"><input type="checkbox" id="rechteja" aria-describedby="rechtefehler"><span>I am allowed to use all images I select here, and I agree to the <a href="#nutzungsbedingungen" target="_blank" rel="noopener">terms of use</a>.</span></label>
+    <label class="haken" id="rechtehaken"><input type="checkbox" id="rechteja" aria-describedby="rechtefehler"><span>I confirm that I am allowed to use all images I select here, and I accept the <a href="#nutzungsbedingungen" target="_blank" rel="noopener">terms of use</a>.</span></label>
     <p class="meldung fehler" id="rechtefehler" role="alert"></p>
     <div class="rechteknoepfe"><button type="button" class="knopf rand" id="rechtenein">Cancel</button><button type="submit" class="knopf" id="rechteweiter">Select image</button></div>
   </form>
@@ -328,13 +329,22 @@
   <div class="fkopf"><h2 id="ft">Touch up silhouette</h2><button type="button" class="weg" id="fzu" aria-label="Close"></button></div>
   <div class="fbild"><canvas id="fbild"></canvas></div>
   <div class="fwerkzeug">
-    <div class="segment zwei"><label><input type="radio" name="fmodus" value="1" checked><span>Add</span></label><label><input type="radio" name="fmodus" value="-1"><span>Remove</span></label></div>
+    <div class="segment zwei fart" role="radiogroup" aria-label="What do you want to change?"><label><input type="radio" name="fart" value="umriss" checked><span>Outline</span></label><label><input type="radio" name="fart" value="gesicht"><span>Face</span></label></div>
+    <div id="fumriss">
+      <div class="segment zwei"><label><input type="radio" name="fmodus" value="1" checked><span>Add</span></label><label><input type="radio" name="fmodus" value="-1"><span>Remove</span></label></div>
+    </div>
+    <div id="fgesicht" hidden>
+      <div class="segment teile" role="radiogroup" aria-label="Part of the face"><label><input type="radio" name="fteil" value="auge" checked><span>Eye</span></label><label><input type="radio" name="fteil" value="nase"><span>Nose</span></label><label><input type="radio" name="fteil" value="mund"><span>Mouth</span></label><label><input type="radio" name="fteil" value="ohr"><span>Ear</span></label><label><input type="radio" name="fteil" value="weg"><span>Delete</span></label></div>
+      <p class="fhinweis" id="fhinweis" role="status"></p>
+    </div>
     <label class="regler"><span>Brush size</span><input type="range" min="6" max="120" step="2" value="26" id="fpinsel"></label>
-    <label class="regler"><span>Capture more or less</span><input type="range" min="10" max="90" step="1" id="fschwelle"></label>
-    <label class="regler"><span>Smooth the edge</span><input type="range" min="0" max="100" step="2" id="fglatt"></label>
-    <label class="regler"><span>Inner lines from the photo</span><input type="range" min="0" max="100" step="5" id="fdetail"></label>
-    <div class="schalter"><label><input type="checkbox" id="floch"><span>Fill holes</span></label><label><input type="checkbox" id="feins"><span>Largest part only</span></label></div>
-    <div class="zeile"><button type="button" class="knopf rand klein" id="fundo">Undo</button><button type="button" class="knopf rand klein" id="fneu">Discard brush</button></div>
+    <div id="fregler">
+      <label class="regler"><span>Capture more or less</span><input type="range" min="10" max="90" step="1" id="fschwelle"></label>
+      <label class="regler"><span>Smooth the edge</span><input type="range" min="0" max="100" step="2" id="fglatt"></label>
+      <label class="regler"><span>Inner lines from the photo</span><input type="range" min="0" max="100" step="5" id="fdetail"></label>
+      <div class="schalter"><label><input type="checkbox" id="floch"><span>Fill holes</span></label><label><input type="checkbox" id="feins"><span>Largest part only</span></label></div>
+    </div>
+    <div class="zeile"><button type="button" class="knopf rand klein" id="fundo">Undo</button><button type="button" class="knopf rand klein" id="fneu">Discard changes</button></div>
     <button type="button" class="knopf breit" id="ffertig">Apply</button>
   </div>
 </dialog>
@@ -384,6 +394,7 @@
     <tr><th>Film and picture guide</th><td>Yes, in part</td><td>Rooms and people come from AI. Sequence, type and music are programmed, there is no artificial voice.</td></tr>
     <tr><th>Texts and program code</th><td>Yes, as a help</td><td>Written with the AI assistant Claude by Anthropic to the specifications of Lars Kober, who is responsible for the page.</td></tr>
     <tr><th>Cutting out your own photos</th><td>Yes, on your device</td><td>The IS-Net model separates the subject from the background, on weak devices the smaller U-2-Netp. Both run in your browser, your photo is not transmitted.</td></tr>
+    <tr><th>Eyes, nose, mouth and ears</th><td>Yes, on your device</td><td>The MediaPipe Face Mesh model finds points in the face so that these parts can be drawn. It does not identify anyone. The points are not stored and not transmitted.</td></tr>
     <tr><th>Arranging your names</th><td>No</td><td>Fixed rules place the names in the shape. There is no language model and no training.</td></tr>
     <tr><th>Your names and images</th><td>No</td><td>They are neither sent to an AI nor used for training.</td></tr>
     </tbody></table></div>
@@ -403,7 +414,7 @@
   <h1>Privacy</h1>
   <h2>Controller</h2><p>Lars Kober, Hintere Buchwiese 7, 57586 Weitefeld, Germany, <a href="mailto:lars.kober@web.de">lars.kober@web.de</a></p>
   <h2>The essentials</h2><ul><li>There is no account and no sign-up.</li><li>I see neither your names nor your photos or designs.</li><li>There are no cookies, no ads and no profiles.</li></ul>
-  <h2>Your input stays on your device</h2><p>Names, photos and designs are processed only in your browser. They are not transmitted and not stored on a server.</p>
+  <h2>Your input stays on your device</h2><p>Names, photos and designs are processed only in your browser. They are not transmitted and not stored on a server. This also applies to the face points used to draw eyes, nose, mouth and ears. They only serve the drawing and are not used to identify anyone.</p>
   <h2>Remembering a draft</h2><p>Your draft is only kept while the browser tab is open. It is in the session storage of your browser and disappears when you close the tab. If you want to continue later, set the checkmark. Then it stays on this device until you delete it. Photos are not included.</p><p><label class="haken"><input type="checkbox" data-merken><span>Remember draft on this device</span></label></p><p><button type="button" class="knopf rand" id="entwurfloeschen">Delete draft now</button> <span id="geloescht" role="status"></span></p><p>So that the page also starts without a connection, the browser stores its files, and after your first own photo also the cutout model. If the model fails on your device, the browser remembers that and uses the smaller one next time. None of this contains information about you.</p>
   <h2>Opening the page</h2><p>The page is hosted on GitHub Pages, a service of GitHub Inc., USA. When you open it, GitHub processes your IP address to deliver the page and keep the service secure. The legal basis is Article 6 (1) (f) GDPR, the legitimate interest in providing the page securely and reliably. Data may be transferred to the USA. According to its own statement GitHub is certified under the EU-US Data Privacy Framework. Details are in the <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
   <div id="zaehleraus"><h2>No statistics</h2><p>The page does not count visits and does not include any third-party services. All fonts are loaded from the page itself.</p></div>
@@ -414,24 +425,25 @@
 
 <footer class="fuss"><p>© 2026 Lars Kober. <a href="#ki">Rooms and people are made with AI.</a></p><nav aria-label="Legal"><button type="button" class="linkknopf" id="filmnochmal">Watch the intro</button><a href="#nutzungsbedingungen">Terms of use</a><a href="#ki">AI notes</a><a href="#impressum">Legal notice</a><a href="#datenschutz">Privacy</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=17"></script>
-<script src="js/vendor/fflate.js?v=17"></script>
-<script src="js/formen.js?v=17"></script>
-<script src="js/shapes.js?v=17"></script>
-<script src="js/kontur.js?v=17"></script>
-<script src="js/schriftzug.js?v=17"></script>
-<script src="js/motif.js?v=17"></script>
-<script src="js/export.js?v=17"></script>
-<script src="js/scene.js?v=17"></script>
-<script src="js/core.js?v=17"></script>
-<script src="js/ideen.js?v=17"></script>
-<script src="js/farben.js?v=17"></script>
-<script src="js/grund.js?v=17"></script>
-<script src="js/eigen.js?v=17"></script>
-<script src="js/buehne.js?v=17"></script>
-<script src="js/schutz.js?v=17"></script>
-<script src="js/zaehler.js?v=17"></script>
-<script src="js/en.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/vendor/opentype.min.js?v=19"></script>
+<script src="js/vendor/fflate.js?v=19"></script>
+<script src="js/formen.js?v=19"></script>
+<script src="js/shapes.js?v=19"></script>
+<script src="js/kontur.js?v=19"></script>
+<script src="js/schriftzug.js?v=19"></script>
+<script src="js/motif.js?v=19"></script>
+<script src="js/export.js?v=19"></script>
+<script src="js/scene.js?v=19"></script>
+<script src="js/core.js?v=19"></script>
+<script src="js/ideen.js?v=19"></script>
+<script src="js/farben.js?v=19"></script>
+<script src="js/grund.js?v=19"></script>
+<script src="js/gesicht.js?v=19"></script>
+<script src="js/eigen.js?v=19"></script>
+<script src="js/buehne.js?v=19"></script>
+<script src="js/schutz.js?v=19"></script>
+<script src="js/zaehler.js?v=19"></script>
+<script src="js/en.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>

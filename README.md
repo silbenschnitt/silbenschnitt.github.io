@@ -51,7 +51,7 @@ und `http://localhost:8000` öffnen.
 | `js/kontur.js` | zeichnet Umrisse aus Pixeln als Kurven nach |
 | `js/schriftzug.js` | baut Formen aus eigenem Text |
 | `js/motif.js` | Schriften, Konturen, Zeichnen, SVG |
-| `js/eigen.js`, `js/freisteller.js`, `ki/` | Silhouette aus einem eigenen Foto erkennen und nachbearbeiten |
+| `js/eigen.js`, `js/gesicht.js`, `js/freisteller.js`, `ki/` | Silhouette aus einem eigenen Foto erkennen und nachbearbeiten |
 | `js/buehne.js` | Vorschau: Zoom, Verschieben, Animationen |
 | `js/scene.js` | Räume und Personen im Maßstab, Größentabellen |
 | `js/schutz.js` | Wasserzeichen, KI-Zeichen, Angaben in Bilddateien |
@@ -77,7 +77,9 @@ Jeder Kopf zeigt die aktuelle Wahl. Darin öffnen sich Unterpunkte wie Format, H
 
 ## Silhouette aus einem Foto
 
-`js/freisteller.js` rechnet im Browser, das Foto wird nicht hochgeladen. Das Modell (`ki/modell2.bin`, 39 MB) wird beim ersten Foto geladen und danach aus dem Speicher des Browsers genommen. Es läuft zweimal: über das ganze Foto und noch einmal über den Ausschnitt mit dem Motiv. Reicht der Speicher des Geräts nicht, übernimmt das kleine Modell `ki/modell.bin`. Danach lässt sich die Silhouette mit einem Pinsel nachbessern.
+`js/freisteller.js` rechnet im Browser, das Foto wird nicht hochgeladen. Das Modell (`ki/modell2.bin`, 39 MB) wird beim ersten Foto geladen und danach aus dem Speicher des Browsers genommen. Es läuft zweimal: über das ganze Foto und noch einmal über den Ausschnitt mit dem Motiv.
+
+Augen, Nase, Mund und Ohren von Menschen findet das Modell in `ki/gesicht.bin` (2,4 MB). `js/gesicht.js` zeichnet daraus eigene Flächen. Der Generator setzt dort keinen Namen, und `js/motif.js` färbt sie in einem Ton, der zur Füllung passt. Bei Tieren tippt man die Teile unter „Silhouette nachbessern, Gesicht“ an. Reicht der Speicher des Geräts nicht, übernimmt das kleine Modell `ki/modell.bin`. Danach lässt sich die Silhouette mit einem Pinsel nachbessern.
 
 ## Englische Fassung
 

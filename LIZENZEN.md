@@ -27,6 +27,8 @@ fflate, Copyright (c) Arjun Barrett.
 **Freisteller für eigene Fotos** (`ki`, `js/vendor/ort.wasm.bundle.min.mjs`):
 ONNX Runtime Web 1.31.1, MIT-Lizenz, Copyright (c) Microsoft Corporation.
 Modell IS-Net (general use) aus dem Projekt DIS (https://github.com/xuebinqin/DIS), Apache License 2.0. Verändert: auf 8 Bit umgerechnet und gepackt (`ki/modell2.bin`).
+
+Modelle MediaPipe Face Detection und MediaPipe Face Mesh von Google (https://github.com/google-ai-edge/mediapipe), Apache License 2.0. Verändert: in das Format ONNX umgewandelt und gepackt (`ki/gesicht.bin`).
 Modell U-2-Netp aus dem Projekt U-2-Net (https://github.com/xuebinqin/U-2-Net), Apache License 2.0. Unverändert, nur gepackt (`ki/modell.bin`).
 
 **Kleidermaße** (`js/scene.js`): veröffentlichte Maßtabellen von Stanley/Stella für Creator 2.0 (T-Shirt), Changer (Pullover) und Cruiser 2.0 (Hoodie), gerundete Herstellerangaben.
