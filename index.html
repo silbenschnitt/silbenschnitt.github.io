@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Silbenschnitt: Namen in Form geschnitten</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="Setze Lieblingsbands, Orte, Filme oder Familiennamen in eine Silhouette und lade Dein Motiv druckfertig für Poster, Acrylglas, Metall, T-Shirt und Hoodie herunter. Ohne Anmeldung.">
 <meta name="claude:search" content="Generator, der Namen in Silhouetten setzt, für Poster, Acrylglas, Metall und Shirts">
 <meta name="theme-color" content="#ffcf1a">
@@ -19,12 +19,12 @@
 <script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=14">
-<link rel="stylesheet" href="css/studio.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/studio.css?v=15">
 </head>
 <body>
 <div id="startfilm"></div>
-<script src="js/startfilm.js?v=14"></script>
+<script src="js/startfilm.js?v=15"></script>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>Du hast die Seite direkt als Datei geöffnet. Der Generator läuft nur über eine Internetadresse, zum Beispiel über GitHub Pages. Wie das geht, steht in der Datei README.md.</div>
 
@@ -88,9 +88,9 @@
           <div class="gewaehlt"><span id="produktbild" aria-hidden="true"></span><h2 id="produktname" tabindex="-1">Poster</h2><button type="button" class="knopf rand" id="anderes"><svg viewBox="0 0 24 24" class="strich" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Anderes Produkt</button></div>
           <div class="spalten" data-wenn="art=wand">
             <div>
-              <h3>Größe</h3>
-              <div class="masse"><label class="feld"><span>Breite in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="wcm" data-t="n"></label><span class="mal" aria-hidden="true">×</span><label class="feld"><span>Höhe in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.5" data-k="hcm" data-t="n"></label><button type="button" class="ikon" id="masstausch" aria-label="Breite und Höhe tauschen" title="Hoch oder quer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button></div>
-              <div class="formate" id="formate" role="group" aria-label="Übliche Formate"></div>
+              <h3><label for="formatwahl">Format</label></h3><select id="formatwahl" class="formatfeld"></select>
+              <div class="segment zwei lage" id="lage" role="radiogroup" aria-label="Lage"><label><input type="radio" name="lage" value="hoch"><span><i></i>Hochformat</span></label><label><input type="radio" name="lage" value="quer"><span><i class="q"></i>Querformat</span></label></div>
+              <div class="masse" id="eigenmass" hidden><label class="feld"><span>Breite in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.1" data-k="wcm" data-t="n"></label><span class="mal" aria-hidden="true">×</span><label class="feld"><span>Höhe in cm</span><input type="number" inputmode="decimal" min="10" max="200" step="0.1" data-k="hcm" data-t="n"></label></div>
               <p class="tipp" id="drehtipp" hidden></p>
               <label class="regler"><span>Rand um das Motiv</span><input type="range" min="0" max="25" step="1" data-k="margin"><output data-o="margin"> %</output></label>
               <div data-wenn="product=poster"><h3>Bilderrahmen</h3><div class="segment vier"><label><input type="radio" name="frame" data-k="frame" value="schwarz"><span>Schwarz</span></label><label><input type="radio" name="frame" data-k="frame" value="weiss"><span>Weiß</span></label><label><input type="radio" name="frame" data-k="frame" value="eiche"><span>Eiche</span></label><label><input type="radio" name="frame" data-k="frame" value="ohne"><span>Ohne</span></label></div><p class="hinweis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Der Rahmen dient nur der Ansicht. Er wird nicht mitgedruckt.</span></p></div>
@@ -101,7 +101,7 @@
             <p class="hinweis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Shirt, Stofffarbe und Person zeigen nur, wie es aussehen wird. Gedruckt wird allein Dein Motiv.</span></p>
             <div class="spalten">
               <div><h3>Stofffarbe</h3><div class="stoffe" id="stoffe" role="radiogroup" aria-label="Stofffarbe"></div></div>
-              <div><h3>Größe</h3><div class="segment sieben" id="groessen" role="radiogroup" aria-label="Kleidergröße"></div><p class="klein" id="massegroesse"></p></div>
+              <div id="groessenteil"><h3>Größe</h3><div class="segment sieben" id="groessen" role="radiogroup" aria-label="Kleidergröße"></div><p class="klein" id="massegroesse"></p></div>
             </div>
             <div class="person">
               <div><h3 id="pg">Geschlecht</h3><div class="bildwahl zwei" id="wahlwho" role="radiogroup" aria-labelledby="pg"></div></div>
@@ -217,6 +217,7 @@
         <h2 id="t-anordnung" class="sr" tabindex="-1">Anordnung</h2>
           <div class="variantenwahl" id="variantenwahl" role="radiogroup" aria-label="Anordnung"></div>
           <p class="variantentext" id="variantentext"></p>
+          <div class="richtung" id="richtungsteil"><h3 id="rg">Schreibrichtung</h3><div class="segment drei" role="radiogroup" aria-labelledby="rg"><label><input type="radio" name="richtung" data-k="richtung" value="quer"><span><i class="z w"></i>Horizontal</span></label><label><input type="radio" name="richtung" data-k="richtung" value="hoch"><span><i class="z s"></i>Vertikal</span></label><label><input type="radio" name="richtung" data-k="richtung" value="beides"><span><i class="z b"></i>Beides</span></label></div></div>
           <p class="warnung" id="fehlend" hidden></p>
           <div class="zeile mitte"><button type="button" class="knopf rand" id="neuanordnen">Neu mischen</button></div>
           <div class="spalten">
@@ -266,6 +267,7 @@
 
     <!-- Vorschau -->
     <div class="buehne" id="buehne">
+      <button type="button" id="vorschauknopf" aria-expanded="false"><canvas id="minibild" width="168" height="126" aria-hidden="true"></canvas><span id="vorschautext">Vorschau anzeigen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500l8 8 8-8"/></svg></button>
       <div class="buehnenkopf">
         <div class="segment zwei schmal" role="radiogroup" aria-label="Ansicht"><label><input type="radio" name="view" data-k="view" value="motiv"><span>Motiv</span></label><label><input type="radio" name="view" data-k="view" value="szene"><span>Szene</span></label></div>
         <div class="segment zwei schmal" role="radiogroup" aria-label="Seite" data-wenn="art=kleidung"><label><input type="radio" name="side" data-k="side" value="vorn"><span>Vorne</span></label><label><input type="radio" name="side" data-k="side" value="hinten"><span>Hinten</span></label></div>
@@ -277,7 +279,7 @@
       <div class="bildflaeche laedt" id="bildflaeche" tabindex="0" role="group" aria-label="Vorschau. Plus und Minus zoomen, Null zeigt alles."><canvas id="bild" role="img" aria-label="Vorschau Deines Motivs"></canvas><canvas id="griff" aria-hidden="true"></canvas><button type="button" class="knopf rand klein" id="wandmitte" hidden>In die Mitte</button><a class="kitag" id="kitag" href="#ki" target="_blank" rel="noopener" hidden><b>KI</b>Szene mit KI erzeugt</a><div class="warten" id="warten" hidden><canvas id="wartebild" aria-hidden="true"></canvas><p id="wartetext">Namen werden angeordnet …</p></div></div>
       <p class="schutzzeile">Vorschau mit Wasserzeichen. Die Druckdatei ist sauber und scharf.</p>
       <p class="bildmeldung" id="bildunterschrift" role="status"></p>
-      <div class="szenenwahl" id="szenenwahl"><div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Raum" data-wenn="art=wand"></div><div class="groessenreihe" id="vergleich" role="group" aria-label="Kleidergrößen im Vergleich" data-wenn="art=kleidung"></div></div>
+      <div class="szenenwahl" id="szenenwahl"><p class="blattkopf"><b id="blatttitel">Szene</b><span id="blattzahl" role="status"></span></p><button type="button" class="blatt" id="blattzurueck" aria-label="Vorherige zwei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3L7 12l9 9"/></svg></button><button type="button" class="blatt" id="blattvor" aria-label="Nächste zwei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button><div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Raum" data-wenn="art=wand"></div><div class="groessenreihe" id="vergleich" role="group" aria-label="Kleidergrößen im Vergleich" data-wenn="art=kleidung"></div></div>
     </div>
   </div>
   <div class="karte" id="karte" role="dialog" aria-labelledby="kartentitel" hidden><div class="kartenkopf"><h3 id="kartentitel" tabindex="-1"></h3><button type="button" class="weg" id="kartezu" aria-label="Schließen"></button></div><div id="karteninhalt"></div></div>
@@ -356,7 +358,7 @@
     <tbody>
     <tr><th>Räume in den Szenen</th><td>Ja, vollständig</td><td>Erzeugt mit dem Bildgenerator von Canva, danach bearbeitet. Diese Räume gibt es nicht.</td></tr>
     <tr><th>Personen in den Szenen</th><td>Ja, vollständig</td><td>Erzeugt mit dem Bildgenerator von Canva, danach bearbeitet. Diese Menschen gibt es nicht. Ähnlichkeiten wären Zufall.</td></tr>
-    <tr><th>Silhouetten</th><td>Zum größeren Teil</td><td>Tiere, Fahrzeuge, Personen, Gebäude und viele Instrumente stammen aus dem Bildgenerator von Canva und wurden danach als Umriss nachgezeichnet. Formen wie Schallplatte, Kassette, E-Gitarre, Discokugel und Herz sind Punkt für Punkt konstruiert. Die Länder stammen aus freien Kartendaten.</td></tr>
+    <tr><th>Silhouetten</th><td>Zum größeren Teil</td><td>Tiere, Fahrzeuge, Personen, Gebäude und viele Instrumente stammen aus dem Bildgenerator von Canva und wurden danach als Umriss nachgezeichnet. Formen wie Schallplatte, Kassette, E-Gitarre, Discokugel, Herz, Gläser und Flaschen sind Punkt für Punkt konstruiert. Die Länder stammen aus freien Kartendaten.</td></tr>
     <tr><th>Beispielbilder</th><td>Ja, in Teilen</td><td>Raum und Person kommen aus der KI. Das Motiv darauf hat Silbenschnitt gesetzt.</td></tr>
     <tr><th>Film und Bildanleitung</th><td>Ja, in Teilen</td><td>Räume und Personen kommen aus der KI. Ablauf, Schrift und Musik sind programmiert, eine künstliche Stimme gibt es nicht.</td></tr>
     <tr><th>Texte und Programmcode</th><td>Ja, als Hilfe</td><td>Geschrieben mit dem KI-Assistenten Claude von Anthropic nach Vorgaben von Lars Kober, der die Seite verantwortet.</td></tr>
@@ -391,23 +393,23 @@
 
 <footer class="fuss"><p>© 2026 Lars Kober. <a href="#ki">Räume und Personen sind mit KI erzeugt.</a></p><nav aria-label="Rechtliches"><button type="button" class="linkknopf" id="filmnochmal">Startfilm ansehen</button><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#ki">KI-Hinweise</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=14"></script>
-<script src="js/vendor/fflate.js?v=14"></script>
-<script src="js/formen.js?v=14"></script>
-<script src="js/shapes.js?v=14"></script>
-<script src="js/kontur.js?v=14"></script>
-<script src="js/schriftzug.js?v=14"></script>
-<script src="js/motif.js?v=14"></script>
-<script src="js/export.js?v=14"></script>
-<script src="js/scene.js?v=14"></script>
-<script src="js/core.js?v=14"></script>
-<script src="js/ideen.js?v=14"></script>
-<script src="js/farben.js?v=14"></script>
-<script src="js/grund.js?v=14"></script>
-<script src="js/eigen.js?v=14"></script>
-<script src="js/buehne.js?v=14"></script>
-<script src="js/schutz.js?v=14"></script>
-<script src="js/zaehler.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/vendor/opentype.min.js?v=15"></script>
+<script src="js/vendor/fflate.js?v=15"></script>
+<script src="js/formen.js?v=15"></script>
+<script src="js/shapes.js?v=15"></script>
+<script src="js/kontur.js?v=15"></script>
+<script src="js/schriftzug.js?v=15"></script>
+<script src="js/motif.js?v=15"></script>
+<script src="js/export.js?v=15"></script>
+<script src="js/scene.js?v=15"></script>
+<script src="js/core.js?v=15"></script>
+<script src="js/ideen.js?v=15"></script>
+<script src="js/farben.js?v=15"></script>
+<script src="js/grund.js?v=15"></script>
+<script src="js/eigen.js?v=15"></script>
+<script src="js/buehne.js?v=15"></script>
+<script src="js/schutz.js?v=15"></script>
+<script src="js/zaehler.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>

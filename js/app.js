@@ -19,9 +19,21 @@
   ];
   function prod(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
   function bild(p) { return '<svg viewBox="0 0 48 48" aria-hidden="true">' + p.icon + '</svg>'; }
-  var FORMATS = { poster: [[21, 29.7], [30, 40], [40, 60], [50, 70], [61, 91.5], [70, 100], [40, 30], [60, 40], [70, 50], [100, 70]], platte: [[40, 60], [50, 70], [60, 90], [80, 120], [30, 90], [80, 80], [60, 40], [70, 50], [90, 60], [120, 80], [90, 30]] };
+  /* Übliche Formate im Handel, Breite x Höhe in cm. Querformate entstehen durch Tauschen. */
+  var KLASSISCH = [['Seitenverhältnis 2 zu 3', '20x30 30x45 40x60 50x75 60x90 80x120 100x150 120x180'], ['Seitenverhältnis 3 zu 4', '30x40 45x60 60x80 75x100 90x120 105x140 120x160 135x180 150x200']],
+    QUADRAT = ['Quadrat', '20x20 30x30 40x40 50x50 60x60 70x70 80x80 90x90 100x100 120x120 140x140 150x150'],
+    PANORAMA = [['Panorama 1 zu 2', '30x60 40x80 50x100 60x120 70x140 80x160 100x200'], ['Panorama 1 zu 3', '20x60 30x90 40x120 50x150 60x180'], ['Panorama 1 zu 4', '20x80 25x100 30x120 35x140 40x160 50x200']],
+    DINA = 'DIN A4=21x29.7 DIN A3=29.7x42 DIN A2=42x59.4 DIN A1=59.4x84.1 DIN A0=84.1x118.9';
+  var FORMATE = {
+    poster: [['Beliebt', '30x40 50x70 Maxiposter=61x91.5 70x100'], ['DIN A', DINA], ['DIN B', 'DIN B3=35.3x50 DIN B2=50x70.7 DIN B1=70.7x100 DIN B0=100x141.4'], ['Rahmenformate', '13x18 18x24 24x30 28x35 30x40 40x50 50x60 50x70 60x80 70x90 70x100 80x100 100x140']].concat(KLASSISCH, [QUADRAT], PANORAMA, [['Plakate', 'Filmplakat=68.6x101.6 Weltformat=89.5x128 City-Light=118.5x175'], ['Zollformate', '8 × 10 Zoll=20.3x25.4 11 × 14 Zoll=27.9x35.6 12 × 18 Zoll=30.5x45.7 16 × 20 Zoll=40.6x50.8 18 × 24 Zoll=45.7x61 24 × 36 Zoll=61x91.4']]),
+    leinwand: [['Beliebt', '40x60 60x80 60x90 80x120 80x80']].concat(KLASSISCH, [['Weitere Keilrahmen', '18x24 24x30 40x50 50x60 50x70 60x70 70x90 70x100 80x100 100x120 100x140 120x150']], [['Seitenverhältnis 9 zu 16', '20x35 35x60 45x80 55x100 70x120 85x150']], [QUADRAT], PANORAMA),
+    platte: [['Beliebt', '40x60 50x70 60x90 80x120 80x80']].concat(KLASSISCH, [['Weitere Standardformate', '13x18 40x50 50x60 50x70 70x90 70x100 80x100 100x140']], [['Seitenverhältnis 9 zu 16', '20x35 35x60 45x80 55x100 70x120 85x150']], [QUADRAT], PANORAMA, [['DIN A', DINA]])
+  };
+  function formatliste(p) {
+    return (FORMATE[p] || FORMATE.platte).map(function (g) { return [g[0], g[1].split(/ (?=(?:DIN |Maxi|Film|Welt|City|\d+ × |[\d.]+x[\d.]+(?: |$)))/).map(function (t) { var q = t.split('='), m = q[q.length - 1].split('x'); return { b: +m[0], h: +m[1], n: q.length > 1 ? q[0] : '' }; })]; });
+  }
   var CLOTH = [['#ffffff', 'Weiß'], ['#1c1c20', 'Schwarz'], ['#8d9096', 'Grau meliert'], ['#f1e8d6', 'Natur'], ['#1f2f55', 'Marineblau'], ['#2f6fb3', 'Blau'], ['#7a1f2b', 'Bordeaux'], ['#c62a22', 'Rot'], ['#23483f', 'Tannengrün'], ['#7f8f5a', 'Oliv'], ['#e2701e', 'Orange'], ['#ffcf1a', 'Gelb'], ['#e9b6c4', 'Rosa'], ['#5b3a7a', 'Violett']];
-  var VARIANTS = { rille: ['Rille', 'Alle Namen gleich groß, vom Rand nach innen.'], klar: ['Klar', 'Gerade gesetzt und am besten lesbar.'], kontur: ['Kontur', 'Die Buchstaben schmiegen sich an den Umriss.'], mosaik: ['Mosaik', 'Kleine Wiederholungen füllen jede Lücke.'] };
+  var VARIANTS = { rille: ['Rille', 'Alle Namen gleich groß, vom Rand nach innen.'], klar: ['Klar', 'Jeder Name gerade und so groß wie möglich. Am besten lesbar.'], kontur: ['Kontur', 'Die Namen laufen am Umriss entlang und füllen die Mitte in Bögen.'], mosaik: ['Mosaik', 'Lieblinge groß, dazwischen viele kleine Namen, dicht wie Kacheln.'] };
   /* Ablauf in sechs Schritten. Skala und Knöpfe unten benutzen dieselben Namen */
   var ALLE = ['produkt', 'namen', 'kontur', 'farben', 'anordnung', 'datei'], NAME = { produkt: 'Produkt', namen: 'Namen', kontur: 'Kontur', farben: 'Farben', anordnung: 'Anordnung', datei: 'Druckdatei' }, SICHT = { produkt: 'szene', namen: 'motiv', kontur: 'motiv', farben: 'motiv', anordnung: 'motiv', datei: 'szene' };
   var WEITER = { produkt: 'Weiter zu den Namen', namen: 'Weiter zur Kontur', kontur: 'Weiter zu den Farben', farben: 'Weiter zur Anordnung', anordnung: 'Weiter zur Druckdatei' };
@@ -32,7 +44,7 @@
   /* ---------- Zustand ---------- */
   function felder(n) { var l = []; for (var i = 0; i < n; i++) l.push({ t: '', p: i < 2 ? 1 : i < 5 ? 2 : 3 }); return l; }
   function defaults() {
-    return { shape: 'baum', custom: null, words: felder(FELDER), v: 8, vt: 'stufe', fF: false, bgT1: false, baseT: false, merken: false, liste: '', wandOut: '', pw: false, fw: false, selbst: false, fC: false, fE: false, fT: false, sizeFix: false, exLook: false, bunt: false, font: 'anton', bold: false, italic: false, upper: true, look: 'nacht', t1: '#ffcf1a', t2: '#ffffff', t3: '#b9c2ff',
+    return { shape: 'baum', custom: null, words: felder(FELDER), v: 9, vt: 'stufe', richtung: 'beides', lagefest: false, fF: false, bgT1: false, baseT: false, merken: false, liste: '', wandOut: '', pw: false, fw: false, selbst: false, fC: false, fE: false, fT: false, sizeFix: false, exLook: false, bunt: false, font: 'anton', bold: false, italic: false, upper: true, look: 'nacht', t1: '#ffcf1a', t2: '#ffffff', t3: '#b9c2ff',
       bgMode: 'farbe', bg1: '#17161b', bg2: '#55555c', angle: 0, imgZoom: 1, imgX: 0.5, imgY: 0.5, ib: -20, ik: 0, is: 0, iu: 0, io: 0.8, textImg: false, fotoInForm: false,
       cn: 1, contourC: '#ffffff', contourW: 6, cw2: 4, cg: 6, c2: '#ffcf1a', c3: '#ffffff', cgOn: false, cgC: '#17161b', cdash: 'voll', sh: false, shC: '#6e6e76', shD: 24, shA: 45,
       det: 'frei', bogen: true, detC: '#ffffff', detW: 1, labC: '#ffcf1a', lab1: '', lab2: '', grow: 0, stretch: 1, tilt: 0, flip: false, wt: '', wf: 'archivo-black-400', wb: 'gerade', ws: 1,
@@ -45,7 +57,7 @@
   try {
     var tab = null, fest = null; try { tab = sessionStorage.getItem('silbenschnitt'); } catch (e) {} try { fest = localStorage.getItem('silbenschnitt'); } catch (e) {} var old = JSON.parse(tab || fest || 'null'); if (old && fest) old.merken = true;
     if (old && old.v >= 6 && old.words) { for (var k in S) if (old[k] !== undefined && typeof old[k] === typeof S[k]) S[k] = old[k]; if (old.custom && old.custom.a) S.custom = old.custom; if (old.v === 6) { S.v = 7; S.step = ALT[old.step] || old.step; S.pw = S.fw = true; if (nurBeispiele(old.words)) { S = defaults(); S.merken = !!old.merken; } else S.words = S.words.filter(function (w) { return (w.t || '').trim(); }); } }
-    S.v = 8; if (S.custom && !S.custom.z) S.custom.z = []; if (old && old.v < 8) { S.vt = S.bunt ? 'bunt' : 'stufe'; if (/^#2a3cff$/i.test(S.bg2)) S.bg2 = '#55555c'; if (/^#2a3cff$/i.test(S.shC)) S.shC = '#6e6e76'; } if (S.shape === 'akkordeon') S.shape = 'akustik';
+    S.v = 9; if (old && old.v < 9) S.margin = 6; if (S.custom && !S.custom.z) S.custom.z = []; if (old && old.v < 8) { S.vt = S.bunt ? 'bunt' : 'stufe'; if (/^#2a3cff$/i.test(S.bg2)) S.bg2 = '#55555c'; if (/^#2a3cff$/i.test(S.shC)) S.shC = '#6e6e76'; } if (S.shape === 'akkordeon') S.shape = 'akustik';
     S.words = S.words.map(function (w) { var o = { t: w.t || '', p: w.p || 3 }; if (w.c && w.f) { o.c = w.c; o.f = 1; } if (w.s && Motif.fonts.some(function (f) { return f.id === w.s; })) o.s = w.s; return o; }); if (S.bgMode === 'bild') S.bgMode = 'farbe'; if (S.out === 'bild') S.out = S.product === 'poster' || S.product === 'leinwand' ? 'farbe' : 'ohne'; S.textImg = S.fotoInForm = false;
     if ((S.shape === 'eigene' || S.shape === 'text') && !S.custom) S.shape = 'baum'; if (S.shape !== 'eigene' && S.shape !== 'text' && !SHAPES.get(S.shape)) S.shape = 'baum';
   } catch (e) { S = defaults(); }
@@ -75,8 +87,8 @@
   /* Solange nichts Eigenes eingetragen ist, stehen die grauen Vorschläge im Motiv. Mit dem ersten Buchstaben verschwinden sie */
   function words() { var l = own(); if (l.length) return l; var v = vorschlag(); return S.words.map(function (w, i) { return { t: v[i % v.length], p: w.p, c: w.c, f: w.f, s: w.s }; }).slice(0, v.length); }
   function palette() { return Ideen.palette(S.bg1, Ideen.looks.concat(Ideen.muster).filter(function (q) { return q.id === S.look; })[0]); }
-  function cfg() { return { shape: shape(), form: form(), det: S.det, detW: S.detW, bogen: S.bogen, words: words().map(function (w) { return { text: w.t, p: w.p, font: w.s && w.s !== S.font ? w.s : undefined }; }), font: S.font, bold: S.bold, italic: S.italic, upper: S.upper, gap: S.gap, repeat: S.repeat, seed: S.seed }; }
-  function sigOf() { var c = cfg(), s = c.shape; return JSON.stringify([s.id, s.id === 'eigene' || s.id === 'text' ? [s.out[0].length, s.out[0].slice(0, 90), s.w, s.h, (s.b || '').length] : 0, c.form, s.a.length || s.b || s.l.length ? [c.det, c.detW] : 0, s.bahn ? c.bogen : 0, c.words, c.font, c.bold, c.italic, c.upper, c.gap, c.repeat, c.seed]); }
+  function cfg() { return { shape: shape(), form: form(), det: S.det, detW: S.detW, bogen: S.bogen, words: words().map(function (w) { return { text: w.t, p: w.p, font: w.s && w.s !== S.font ? w.s : undefined }; }), font: S.font, bold: S.bold, italic: S.italic, upper: S.upper, gap: S.gap, repeat: S.repeat, richtung: S.richtung, seed: S.seed }; }
+  function sigOf() { var c = cfg(), s = c.shape; return JSON.stringify([s.id, s.id === 'eigene' || s.id === 'text' ? [s.out[0].length, s.out[0].slice(0, 90), s.w, s.h, (s.b || '').length] : 0, c.form, s.a.length || s.b || s.l.length ? [c.det, c.detW] : 0, s.bahn ? c.bogen : 0, c.words, c.font, c.bold, c.italic, c.upper, c.gap, c.repeat, c.richtung, c.seed]); }
   function style() {
     var bild = S.bgMode === 'bild' && R.img, wc = {}, s = shape(); words().forEach(function (w) { wc[w.t.trim().replace(/\s+/g, ' ')] = farbe(w); });
     return { contour: S.cn > 0, cn: S.cn, contourC: S.contourC, contourW: S.contourW, cw2: S.cw2, cg: S.cg, c2: S.c2, c3: S.c3, cgOn: S.cgOn, cgC: S.cgC, cdash: S.cdash, sh: S.sh, shC: S.shC, shD: S.shD, shA: S.shA, det: S.det, detC: S.detC, detW: S.detW, labC: S.labC, lab: [S.lab1, S.lab2],
@@ -125,7 +137,7 @@
     anleitung();
   }
   /* ---------- Anleitung: Film und Bilder ---------- */
-  var BILDER = [['Produkt antippen', 'Leinwand, Poster, Acrylglas, Metall oder Shirt.', 'Hand tippt auf die Kachel T-Shirt', 'produkt', 1], ['Größe und Person', 'Fürs Shirt Größe und Figur, fürs Wandbild Breite, Höhe und Hintergrund. Rahmen und Person dienen nur der Ansicht.', 'Hand tippt auf eine Größe', 'produkt', 1], ['Namen eintippen', 'Mindestens drei. Schriftart, Schriftgröße und Schriftfarbe stehen in jeder Zeile.', 'Hand tippt in das Namensfeld', 'namen', 2], ['Kontur aussuchen', 'Erst das Thema, dann das Motiv. Oder nimm Dein eigenes Foto.', 'Hand tippt auf die Gitarre', 'kontur', 3], ['Farben wählen', '60 Vorlagen aus Epochen, Kunst und Musik. Oder selbst gestalten.', 'Hand tippt auf eine Farbvorlage', 'farben', 4], ['Anordnung wählen', 'Klar, Kontur oder Mosaik.', 'Hand tippt auf die Anordnung Mosaik', 'anordnung', 5], ['Szene ansehen', 'Zehn Räume zur Auswahl. Tipp drauf, die Szene wechselt sofort.', 'Hand tippt auf den Raum Musikzimmer', 'datei', 6], ['Datei speichern', 'Haken setzen, PNG oder SVG laden und an Deine Druckerei schicken.', 'Hand tippt auf PNG speichern', 'datei', 6]];
+  var BILDER = [['Produkt antippen', 'Leinwand, Poster, Acrylglas, Metall oder Shirt.', 'Hand tippt auf die Kachel T-Shirt', 'produkt', 1], ['Größe und Person', 'Fürs Shirt Größe und Figur, fürs Wandbild Format, hoch oder quer. Rahmen und Person dienen nur der Ansicht.', 'Hand tippt auf eine Größe', 'produkt', 1], ['Namen eintippen', 'Mindestens drei. Schriftart, Schriftgröße und Schriftfarbe stehen in jeder Zeile.', 'Hand tippt in das Namensfeld', 'namen', 2], ['Kontur aussuchen', 'Erst das Thema, dann das Motiv. Oder nimm Dein eigenes Foto.', 'Hand tippt auf das Herz', 'kontur', 3], ['Farben wählen', '60 Vorlagen aus Epochen, Kunst und Musik. Oder selbst gestalten.', 'Hand tippt auf eine Farbvorlage', 'farben', 4], ['Anordnung wählen', 'Klar, Kontur oder Mosaik. Die Schrift läuft horizontal, vertikal oder in beide Richtungen.', 'Hand tippt auf die Anordnung Mosaik', 'anordnung', 5], ['Szene ansehen', 'Zehn Räume zur Auswahl. Am Handy blätterst Du mit den Pfeilen.', 'Hand tippt auf den Pfeil neben den Räumen', 'datei', 6], ['Datei speichern', 'Haken setzen, PNG oder SVG laden und an Deine Druckerei schicken.', 'Hand tippt auf PNG speichern', 'datei', 6]];
   function anleitung() {
     $$('[data-bilder]').forEach(function (o) { o.innerHTML = BILDER.map(function (b, i) { return '<li data-nr="' + (i + 1) + '" data-s="' + b[3] + '"><img src="img/anleitung/' + (i + 1) + '.webp" alt="' + esc(b[2]) + '" loading="lazy" width="760" height="760"><h4><b>' + b[4] + '</b><span>' + b[0] + '</span></h4><p>' + b[1] + '</p></li>'; }).join(''); });
     $$('[data-film]').forEach(function (k) {
@@ -137,12 +149,12 @@
   }
   function resetForm() { S.grow = 0; S.stretch = 1; S.tilt = 0; S.flip = false; }
   function pickShape(id) { S.shape = id; S.custom = null; S.fotoInForm = false; S.fw = true; S.liste = ''; var s = SHAPES.get(id); if (s.wort) { S.wt = s.wort.t; S.wf = s.wort.f; S.wb = s.wort.b; } return loadShape().then(function (s) { if (s.disc) S.variant = 'rille'; else if (s.wort) { S.variant = 'kontur'; S.va = 1; } else if (S.variant === 'rille' || S.va) { S.variant = 'klar'; S.va = 0; } suitProduct(); autoPrint(); return s; }); }
-  function suitProduct() { if (isCloth()) return; var s = shape(), q = s.w * S.stretch > s.h * 1.15; if (q !== S.wcm > S.hcm && S.rot === 0) { var t = S.wcm; S.wcm = S.hcm; S.hcm = t; } }
+  function suitProduct() { if (isCloth() || S.lagefest) return; var s = shape(), q = s.w * S.stretch > s.h * 1.15; if (q !== S.wcm > S.hcm && S.rot === 0) { var t = S.wcm; S.wcm = S.hcm; S.hcm = t; } }
   function applyLook(l) { S.bgT1 = false; S.vt = 'stufe'; S.look = l.id; S.bg1 = l.bg; S.t1 = l.t[0]; S.t2 = l.t[1]; S.t3 = l.t[2]; S.contourC = S.c3 = l.c; S.detC = l.e || l.c; S.fC = S.fE = S.fT = false; S.c2 = S.shC = S.labC = l.t[0]; S.cgC = l.bg; S.bunt = false; S.words.forEach(function (w) { delete w.c; delete w.f; }); }
   /* Vorgabe: schwarze Form, gelbe, weiße und blasse Namen */
   function plainLook() { applyLook(Ideen.muster[0]); S.fF = false; S.font = 'anton'; S.bold = S.italic = false; S.upper = true; S.cn = 1; S.exLook = false; if (!isCloth()) { S.base = '#ffffff'; S.baseT = false; if (S.out === 'verlauf' || S.out === 'muster') S.out = 'farbe'; } }
   function useExample(e) {
-    resetForm(); S.shape = e.shape; S.custom = null; S.fotoInForm = false; S.font = e.font; S.bold = !!e.bold; S.italic = !!e.italic; S.upper = e.upper !== false; S.words.forEach(function (w) { delete w.s; }); S.bgMode = 'farbe'; S.cn = e.cn || 1; S.contourW = 6; S.cdash = 'voll'; S.sh = !!e.sh; S.cgOn = !!e.cgOn; S.det = 'frei'; S.rot = e.rot || 0; S.lab1 = e.lab ? e.lab[0] : ''; S.lab2 = e.lab ? e.lab[1] : ''; S.wall = [0, 0]; S.pos = { vorn: [0, 0], hinten: [0, 0] };
+    resetForm(); S.lagefest = false; S.margin = 6; S.richtung = 'beides'; S.shape = e.shape; S.custom = null; S.fotoInForm = false; S.font = e.font; S.bold = !!e.bold; S.italic = !!e.italic; S.upper = e.upper !== false; S.words.forEach(function (w) { delete w.s; }); S.bgMode = 'farbe'; S.cn = e.cn || 1; S.contourW = 6; S.cdash = 'voll'; S.sh = !!e.sh; S.cgOn = !!e.cgOn; S.det = 'frei'; S.rot = e.rot || 0; S.lab1 = e.lab ? e.lab[0] : ''; S.lab2 = e.lab ? e.lab[1] : ''; S.wall = [0, 0]; S.pos = { vorn: [0, 0], hinten: [0, 0] };
     S.liste = e.list; if (!own().length) S.words = Ideen.lists[e.list].words.slice(0, 24).map(function (w) { return { t: '', p: w.p }; });
     applyLook(Ideen.looks.filter(function (l) { return l.id === e.look; })[0]); if (e.bunt) spread('bunt'); S.exLook = S.pw = S.fw = true; S.ob = S.ok = 0; S.base2 = ''; S.baseT = false; S.fF = true; setProduct(e.product); S.out = e.out || (isCloth() ? 'ohne' : 'farbe');
     ['wcm', 'hcm', 'room', 'frame', 'base', 'gcolor', 'who', 'build', 'size', 'side'].forEach(function (k) { if (e[k] !== undefined) S[k] = e[k]; }); S.file = S.out === 'ohne' ? 'png' : 'pngbg'; S.printAuto = true;
@@ -168,14 +180,42 @@
   var breit = matchMedia('(min-width:1100px)');
   function plaetze() {
     var box = $('#namenbox'), ziel = S.step === 'namen' || !breit.matches ? $('#namenplatz1') : $('#namenplatz2'); if (box.parentNode !== ziel) ziel.appendChild(box); box.classList.toggle('kompakt', ziel.id === 'namenplatz2');
-    $('#studio').dataset.s = S.step; var sz = $('#szenenwahl'), z = breit.matches || !/^(produkt|datei)$/.test(S.step) || (S.step === 'produkt' && !S.pw) ? $('#buehne') : S.step === 'produkt' ? $('#produktzu') : $('.schritt[data-s=datei]'); if (sz.parentNode !== z) { if (z.id === 'buehne') z.appendChild(sz); else if (z.id === 'produktzu') z.insertBefore(sz, z.children[1]); else z.insertBefore(sz, z.firstChild); }
+    $('#studio').dataset.s = S.step; $('#studio').classList.toggle('wahl', S.step === 'produkt' && !S.pw); requestAnimationFrame(blattStand); var sz = $('#szenenwahl'), z = breit.matches || !/^(produkt|datei)$/.test(S.step) || (S.step === 'produkt' && !S.pw) ? $('#buehne') : S.step === 'produkt' ? (isCloth() ? $('#groessenteil') : $('#produktzu')) : $('.schritt[data-s=datei]'); if (sz.parentNode !== z) { if (z.id === 'buehne' || z.id === 'groessenteil') z.appendChild(sz); else if (z.id === 'produktzu') z.insertBefore(sz, z.children[1]); else z.insertBefore(sz, z.firstChild); }
   }
-  breit.addEventListener('change', function () { plaetze(); });
+  breit.addEventListener('change', function () { plaetze(); vorschau(R.vor); });
+  /* Schmale Fenster: Die Vorschau ist eingeklappt, die gelbe Leiste zeigt ein kleines Bild davon */
+  function zu() { return !breit.matches && !R.vor && !document.documentElement.classList.contains('vollbild'); }
+  function vorschau(an) { R.vor = !!an; $('#studio').classList.toggle('vzu', !R.vor); var b = $('#vorschauknopf'); b.setAttribute('aria-expanded', String(R.vor)); $('#vorschautext').textContent = R.vor ? 'Vorschau ausblenden' : 'Vorschau anzeigen'; if (shape()) { stage.stop(); redraw(false); } }
+  $('#vorschauknopf').onclick = function () { vorschau(!R.vor); };
+  var miniT; function mini(D) {
+    clearTimeout(miniT); miniT = setTimeout(function () {
+      if (!zu()) return; var c = $('#minibild'), t = document.createElement('canvas'); t.width = c.width; t.height = c.height; var fertigMini = function () { c.getContext('2d').drawImage(t, 0, 0); };
+      if (R.view === 'szene') { var o = sceneOpts(D); o.art = artwork(D, 700); var P = Scene.printRect(o), f = Scene.fit(o, t.width, t.height), b = f.base, k = Math.min(t.height / (P.h * 1.35), Math.max(f.k, t.width / b.w)), w = t.width / k, h = t.height / k, X = Math.max(b.x, Math.min(b.x + b.w - w, P.x + P.w / 2 - w / 2)), Y = Math.max(b.y, Math.min(b.y + b.h - h, P.y + P.h / 2 - h / 2)); Scene.paint(t, o, { k: k, x: X, y: Y }).then(fertigMini, function () {}); }
+      else { var v = motifView(D), q = v.fit(t.width, t.height); v.paint(t, q); fertigMini(); }
+    }, 60);
+  }
+  /* Szenen und Größen auf schmalen Fenstern: immer zwei, mit Pfeilen vor und zurück */
+  function blattBahn() { return isCloth() ? $('#vergleich') : $('#raumwahl'); }
+  function blattStand() {
+    if (breit.matches) return; var u = blattBahn(), n = u.children.length; if (!n || !u.offsetParent) return; var s = u.scrollWidth / n, i = Math.round(u.scrollLeft / s); $('#blatttitel').textContent = isCloth() ? 'Kleidergröße' : 'Szene'; $('#blattzahl').textContent = (i + 1) + ' und ' + Math.min(n, i + 2) + ' von ' + n;
+    $('#blattzurueck').disabled = u.scrollLeft < 8; $('#blattvor').disabled = u.scrollLeft + u.clientWidth > u.scrollWidth - 8; raumbilder(i);
+  }
+  function blaettern(r) { var u = blattBahn(), s = u.scrollWidth / u.children.length, i = Math.round(u.scrollLeft / s) + r * 2; u.scrollTo({ left: Math.max(0, i * s), behavior: Buehne.ruhig() ? 'auto' : 'smooth' }); }
+  $('#blattzurueck').onclick = function () { blaettern(-1); }; $('#blattvor').onclick = function () { blaettern(1); };
+  var blattT; ['#raumwahl', '#vergleich'].forEach(function (s) { $(s).addEventListener('scroll', function () { clearTimeout(blattT); blattT = setTimeout(blattStand, 90); }, { passive: true }); });
+  /* gewählte Szene in den sichtbaren Ausschnitt holen */
+  function blattZu() { if (breit.matches) return; var u = blattBahn(), n = u.children.length, i = [].findIndex.call(u.children, function (l) { return l.getAttribute('aria-pressed') === 'true' || (l.firstChild && l.firstChild.checked); }); if (!n || i < 0 || !u.offsetParent) return; var s = u.scrollWidth / n, j = Math.round(u.scrollLeft / s); if (i < j || i > j + 1) u.scrollLeft = Math.max(0, i - i % 2) * s; blattStand(); }
+  /* die beiden sichtbaren Räume mit dem eigenen Motiv an der Wand */
+  function raumbilder(i) {
+    if (isCloth() || breit.matches) return; var D = current(); if (!D || !D.paths) return; var A = null, basis = JSON.stringify([S.product, S.frame, S.wcm, S.hcm, S.margin, backKey(), style(), sigOf(), S.variant, R.res ? 1 : 0]);
+    [i, i + 1].forEach(function (j) { var l = $('#raumwahl').children[j]; if (!l) return; var c = $('canvas', l) || $('span', l).insertBefore(el('canvas', { width: 480, height: 360 }), $('i', l)); if (c._k === basis) return; c._k = basis; A = A || artwork(D, 900); var o = sceneOpts(D), t = document.createElement('canvas'); t.width = c.width; t.height = c.height; o.room = $('input', l).value; o.wall = [0, 0]; o.art = A; var f = Scene.fit(o, t.width, t.height), Q = Scene.printRect(o), k = Math.max(t.width / f.base.w, t.height / f.base.h), oy = f.base.y + f.base.h - t.height / k; f = { k: k, x: f.base.x + f.base.w / 2 - t.width / k / 2, y: Math.max(f.base.y, Math.min(oy, Q.y - Q.h * 0.08)) }; Scene.paint(t, o, f).then(function () { c.getContext('2d').drawImage(t, 0, 0); c.classList.add('da'); }, function () { c._k = ''; }); });
+  }
+  $('#studio').classList.add('vzu');
   function oben() { $('#eingaben').scrollTop = 0; if (!breit.matches) window.scrollTo({ top: 0, behavior: 'instant' }); }
   function step(n) {
     if (ALLE.indexOf(n) < 0) n = 'produkt'; var was = S.step, moved = was !== n, vor = ALLE.indexOf(n) >= ALLE.indexOf(was); S.step = n; karteZu(); $$('.schritt').forEach(function (s) { var on = s.dataset.s === n; if (on && s.hidden && !Buehne.ruhig()) { s.classList.remove('rein', 'raus'); void s.offsetWidth; s.classList.add(vor ? 'rein' : 'raus'); } s.hidden = !on; });
     skala(); produktZeigen(); plaetze(); $('#buehne').dataset.s = n; if (moved || !step.init) R.view = SICHT[n]; step.init = 1; if (n === 'kontur') { ebeneZeigen(); wordFonts(); } if (n === 'farben') { R.gr = ''; loadPreviewFonts(); } if (n === 'namen') loadPreviewFonts(); weiterText();
-    sync(); save(); if (moved) { oben(); var h = $('#t-' + n); h && h.focus({ preventScroll: true }); } anordnen();
+    sync(); save(); blattZu(); if (moved) { oben(); var h = $('#t-' + n); h && h.focus({ preventScroll: true }); } anordnen();
   }
   /* Alle Anordnungen berechnen oder nur die schnelle Vorschau */
   function anordnen() { if (fertig()) { if (!R.res || R.sig !== sigOf()) { thumbs(); generate(); } else { redraw(); thumbs(); } } else ensureLive(); }
@@ -209,11 +249,14 @@
     var alt = S.product, warStoff = isCloth(); S.product = p; if (alt === p) return; var cl = isCloth(); if (cl) { S.side = 'vorn'; if (!warStoff) { S.wandOut = S.out; S.out = 'ohne'; if (!S.sizeFix) S.size = Scene.natural[S.who][S.build]; } } else { if (warStoff && S.wandOut) S.out = S.wandOut; var papier = p === 'poster' || p === 'leinwand'; if (S.out === 'ohne' && papier) S.out = 'farbe'; else if (!papier && S.out === 'farbe' && S.base === '#ffffff' && !S.ob && !S.ok) S.out = 'ohne'; if (S.out === 'bild' && !R.img2) S.out = papier ? 'farbe' : 'ohne'; }
     S.file = S.out === 'ohne' ? 'png' : 'pngbg'; autoPrint();
   }
+  /* Formate als Auswahlliste, dazu hoch oder quer. Eigene Maße nur auf Wunsch */
   function formats() {
-    var f = $('#formate'), quer = S.wcm > S.hcm, l = (S.product === 'poster' ? FORMATS.poster : FORMATS.platte).filter(function (q) { return q[0] === q[1] || (q[0] > q[1]) === quer; }), k = JSON.stringify(l) + S.wcm + 'x' + S.hcm; if (f._k === k) return; f._k = k; f.innerHTML = ''; var m = Math.max.apply(null, l.map(function (q) { return Math.max(q[0], q[1]); }));
-    l.forEach(function (q) { var g = 12 + 24 * Math.max(q[0], q[1]) / m, a = q[0] / q[1], w = a > 1 ? g : g * a, h = a > 1 ? g / a : g, b = el('button', { type: 'button', 'aria-pressed': String(q[0] === S.wcm && q[1] === S.hcm) }, '<i style="width:' + w.toFixed(0) + 'px;height:' + h.toFixed(0) + 'px"></i><span>' + de(q[0]) + ' × ' + de(q[1]) + '</span>'); b.onclick = function () { S.wcm = q[0]; S.hcm = q[1]; changed(); }; f.appendChild(b); });
+    if (isCloth()) return; var w = $('#formatwahl'), quer = S.wcm > S.hcm, lo = Math.min(S.wcm, S.hcm), hi = Math.max(S.wcm, S.hcm), k = S.product + quer; function mass(q) { return quer ? de(q.h) + ' × ' + de(q.b) : de(q.b) + ' × ' + de(q.h); }
+    if (w._k !== k) { w._k = k; w.innerHTML = ''; formatliste(S.product).forEach(function (g) { var o = el('optgroup'); o.label = g[0]; g[1].forEach(function (q) { var p = el('option'); p.value = q.b + 'x' + q.h; p.textContent = mass(q) + ' cm' + (q.n ? ', ' + q.n : ''); o.appendChild(p); }); w.appendChild(o); }); var e = el('option'); e.value = 'eigen'; e.textContent = 'Eigenes Format'; w.insertBefore(e, w.firstChild); }
+    var v = lo + 'x' + hi, da = $$('option', w).some(function (o) { return o.value === v; }), eigen = !da || R.eigenmass; w.value = eigen ? 'eigen' : v; $('#eigenmass').hidden = !eigen; $('#lage').hidden = lo === hi; $$('#lage input').forEach(function (i) { i.checked = (i.value === 'quer') === quer; });
   }
-  $('#masstausch').onclick = function () { var t = S.wcm; S.wcm = S.hcm; S.hcm = t; changed(); };
+  $('#formatwahl').onchange = function () { if (this.value === 'eigen') { R.eigenmass = true; sync(); $('#eigenmass input').focus({ preventScroll: true }); return; } R.eigenmass = false; var q = this.value.split('x').map(Number), quer = S.wcm > S.hcm; S.wcm = quer ? q[1] : q[0]; S.hcm = quer ? q[0] : q[1]; R.view = 'szene'; changed(); };
+  $('#lage').onchange = function (e) { var quer = e.target.value === 'quer'; S.lagefest = true; if (quer !== S.wcm > S.hcm) { var t = S.wcm; S.wcm = S.hcm; S.hcm = t; } R.view = 'szene'; changed(); };
   function placements() { // übliche Lagen auf dem Stoff
     var b = $('#lagen'), g = Scene.garment(clothOpts()), l = S.side === 'vorn' ? [['Brust', 0, 0, 0], ['Kleines Logo', 9, g.half * 0.19, S.product === 'tshirt' ? 1 : 0], ['Tiefer', 0, 0, 8]] : [['Oben', 0, 0, 0], ['Mitte', 0, 0, S.product === 'hoodie' ? 4 : 9], ['Nacken', 9, 0, -20], ['Unten', 20, 0, 40]], key = S.side + S.product; if (b._k === key) return; b._k = key; b.innerHTML = ''; l.forEach(function (q) { var k = el('button', { type: 'button', class: 'knopf rand klein' }, q[0]); k.onclick = function () { if (q[1]) { S.printW = q[1]; S.printAuto = false; } else { S.printAuto = true; autoPrint(); } S.pos[S.side] = [q[2], q[3]]; clampPos(); changed(); }; b.appendChild(k); });
   }
@@ -226,7 +269,7 @@
   /* ---------- 3 Kontur ---------- */
   var ebene = { cat: '', g: '' };
   /* Formen: erst das Thema, dann das Motiv, dann die Ansicht. Alles andere verschwindet */
-  var KACHEL = { musik: 'gitarre', tiere: 'katze-1', familie: 'herz', wort: 'w-home', film: 'klappe', buch: 'buchoffen', reise: 'koffer', fahrzeuge: 'auto-sport', sport: 'fussballer', natur: 'baum', hobby: 'werkzeug' };
+  var KACHEL = { musik: 'gitarre', tiere: 'katze-1', familie: 'herz', genuss: 'wein-rot', wort: 'w-home', film: 'klappe', buch: 'buchoffen', reise: 'koffer', fahrzeuge: 'auto-sport', sport: 'fussballer', natur: 'baum', hobby: 'werkzeug' };
   function ebeneAusForm() { var s = SHAPES.get(S.shape); ebene = S.shape === 'eigene' ? { cat: 'foto', g: '' } : S.shape === 'text' ? { cat: 'eigen', g: '' } : s && S.fw ? { cat: s.cat, g: s.g && SHAPES.group(s).length > 1 ? s.g : '' } : { cat: '', g: '' }; }
   function ebeneWahl(c, g) { ebene = { cat: c, g: g || '' }; $('#formsuche').value = ''; ebeneZeigen(); oben(); if (c) $('#pfadtitel').focus({ preventScroll: true }); else $('#formsuche').blur(); }
   function catName(c) { return c === 'foto' ? 'Eigenes Foto' : c === 'eigen' ? 'Eigenes Wort' : SHAPES.cats.filter(function (q) { return q[0] === c; })[0][1]; }
@@ -336,8 +379,12 @@
   /* Handy: beim Tippen bleiben nur Vorschau und Feld auf dem Schirm */
   var schmal = matchMedia('(max-width:860px) and (pointer:coarse)'), tippEnde;
   function tippAnsicht(an) { document.documentElement.classList.toggle('tippt', an); }
+  /* Tastatur offen? Dann rückt die Fußleiste darüber. Wird sie ohne Verlassen des Feldes geschlossen, kommt alles zurück. */
+  var vv = window.visualViewport, hoehe0 = 0, breite0 = 0, tastenAuf = false;
+  function tasten() { if (!vv) return; var b = Math.round(vv.width * vv.scale), d = document.documentElement; if (b !== breite0) { breite0 = b; hoehe0 = 0; } hoehe0 = Math.max(hoehe0, vv.height * vv.scale); var u = vv.scale > 1.05 ? 0 : Math.max(0, window.innerHeight - vv.height - vv.offsetTop); d.style.setProperty('--tasten', (u > 60 ? Math.round(u) : 0) + 'px'); var auf = hoehe0 - vv.height * vv.scale > 130; if (tastenAuf && !auf) tippAnsicht(false); tastenAuf = auf; }
+  if (vv) { vv.addEventListener('resize', tasten); vv.addEventListener('scroll', tasten); tasten(); }
   function zeileZeigen(li) { var b = $('#buehne').getBoundingClientRect().bottom, r = li.getBoundingClientRect(); window.scrollBy({ top: r.top - b - 10, behavior: 'instant' }); }
-  ul().addEventListener('focusin', function (e) { if (!schmal.matches || e.target.type !== 'text') return; clearTimeout(tippEnde); var li = e.target.closest('li'); tippAnsicht(true); setTimeout(function () { zeileZeigen(li); }, 60); setTimeout(function () { if (document.activeElement === e.target) zeileZeigen(li); }, 420); });
+  ul().addEventListener('focusin', function (e) { if (!schmal.matches || e.target.type !== 'text') return; clearTimeout(tippEnde); var li = e.target.closest('li'); tippAnsicht(true); setTimeout(function () { zeileZeigen(li); }, 60); setTimeout(function () { if (document.activeElement === e.target) zeileZeigen(li); }, 420); setTimeout(function () { if (vv && !tastenAuf) tippAnsicht(false); }, 1000); });
   ul().addEventListener('focusout', function () { clearTimeout(tippEnde); tippEnde = setTimeout(function () { var a = document.activeElement; if (!a || !a.closest || !a.closest('#namenliste') || a.type !== 'text') tippAnsicht(false); }, 160); });
   /* beim Tippen sofort zeigen, was geschrieben wird */
   function tippen() { clearTimeout(tippen.t); tippen.t = setTimeout(function () { tippen.an = true; changed(true); tippen.an = false; }, 50); }
@@ -397,7 +444,7 @@
     if (R.view !== 'motiv') { if (isCloth()) teilKarte('gcolor', cx, cy); else karteZu(); return; } var t = treffer(wx, wy); if (!t) return;
     if (t.art === 'name') { var l = own(), v = l.length ? null : vorschlag(), w = S.words.filter(function (q, i) { return (l.length ? q.t.trim().replace(/\s+/g, ' ') : v[i % v.length]) === t.w.raw; })[0]; if (w) { stage.marke(t.rahmen); nameKarte(w, null, cx, cy); } else karteZu(); return; } stage.marke(null); teilKarte(t.art, cx, cy);
   }
-  function vollbild(an) { var d = document.documentElement; if (d.classList.contains('vollbild') === an) return; d.classList.toggle('vollbild', an); var b = $('#vollbild'); b.setAttribute('aria-pressed', String(an)); b.setAttribute('aria-label', an ? 'Vorschau wieder klein' : 'Vorschau groß zeigen'); }
+  function vollbild(an) { var d = document.documentElement; if (d.classList.contains('vollbild') === an) return; d.classList.toggle('vollbild', an); if (!an && !breit.matches) redraw(false); var b = $('#vollbild'); b.setAttribute('aria-pressed', String(an)); b.setAttribute('aria-label', an ? 'Vorschau wieder klein' : 'Vorschau groß zeigen'); }
   $('#vollbild').onclick = function () { vollbild(!document.documentElement.classList.contains('vollbild')); };
 
   /* ---------- Farben ---------- */
@@ -450,7 +497,7 @@
   }
 
   /* ---------- Bindung der Felder ---------- */
-  var LAYOUT = { font: 1, bold: 1, italic: 1, upper: 1, gap: 1, repeat: 1, rot: 1, grow: 1, stretch: 1, tilt: 1, flip: 1, det: 1, detW: 1, bogen: 1 };
+  var LAYOUT = { richtung: 1, font: 1, bold: 1, italic: 1, upper: 1, gap: 1, repeat: 1, rot: 1, grow: 1, stretch: 1, tilt: 1, flip: 1, det: 1, detW: 1, bogen: 1 };
   function set(k, v) {
     /* Transparent ist überall dort wählbar, wo es eine Fläche gibt */
     if (k === 'base') { if (v === 'transparent') { if (S.out === 'verlauf') { S.baseT = true; if (S.base2 === 'transparent') S.base2 = ''; if (!S.base2) S.base2 = S.base; changed(); return; } k = 'out'; v = 'ohne'; } else S.baseT = false; }
@@ -489,6 +536,7 @@
     if (S.step === 'farben') welten(); if (S.step === 'produkt' || S.step === 'farben') farbtafel(); musterBilder(); formats(); turnTip(); checkContrast(); $('#wandmitte').hidden = cl || R.view !== 'szene' || !(Math.abs(S.wall[0]) > 0.5 || Math.abs(S.wall[1]) > 0.5); $('#kitag').hidden = R.view !== 'szene';
     var dw = $('#dpiwahl'), pre = ['100', '150', '200', '300', '400', '600'].indexOf(String(S.dpi)) >= 0 && !dw._own; dw.value = pre ? String(S.dpi) : 'eigen'; $('#dpieigen').hidden = pre; $('#speichern').textContent = { png: 'PNG speichern', pngbg: 'PNG speichern', svg: 'SVG speichern', szene: 'JPG speichern' }[S.file];
     var f = MIN - own().length, zu = $('#zuwenig'); zu.hidden = f <= 0; if (f > 0) { zu.innerHTML = (f === MIN ? 'Trag zuerst mindestens drei Namen ein.' : f === 1 ? 'Es fehlt noch ein Name.' : 'Es fehlen noch ' + f + ' Namen.') + ' <button type="button" class="linkknopf">Zu den Namen</button>'; $('button', zu).onclick = function () { go('studio-namen'); }; } var ja = $('#agbja').checked; $('#agbhinweis').hidden = ja; $('#speichern').disabled = $('#weissmaske').disabled = $('#teilen').disabled = f > 0 || !ja || !!generate.sig;
+    $('#richtungsteil').hidden = S.variant === 'rille';
     if (fertig()) { variantText(); quality(); }
   }
   function changed(lay, quiet) { try { sync(); } catch (e) { console.error(e); } save(); if (!quiet) remember(); if (lay) { if (fertig()) { if (R.sig !== sigOf()) generate(); else { redraw(); thumbs(); } return; } ensureLive(); } redraw(); if (fertig()) thumbs(); }
@@ -533,32 +581,32 @@
   }
   var raf = 0, wantFade = false; function redraw(fade) { wantFade = wantFade || fade; if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var f = wantFade; wantFade = false; paint(f); }); }
   function paint(fade) {
-    if ($('#ansicht-studio').hidden || !shape()) return; var D = current(); if (!D || stage.playing()) return; var sz = R.view === 'szene', m = layout(D);
+    if ($('#ansicht-studio').hidden || !shape()) return; var D = current(); if (!D) return; if (zu()) { stage.stop(); $('#bildflaeche').classList.remove('laedt'); $('#bildunterschrift').textContent = ''; mini(D); if (isCloth()) sizes(D); blattStand(); return; } if (stage.playing()) return; var sz = R.view === 'szene', m = layout(D);
     stage.show(sz ? sceneView(D) : motifView(D), { fade: fade !== false }).then(function () { $('#bildflaeche').classList.remove('laedt'); }, function (e) { $('#bildflaeche').classList.remove('laedt'); $('#bildunterschrift').textContent = e.message; }); $('#bildunterschrift').textContent = ''; if (isCloth()) sizes(D);
   }
   /* Größenvergleich: dieselbe Szene, nur mit anderer Kleidergröße */
   var sizeKey = '', sizeT; function sizes(D) {
     var box = $('#vergleich'), key = JSON.stringify([S.product, S.who, S.build, S.height, S.side, S.pos, S.printW, S.gcolor, backKey(), S.oPad, S.oRund, style(), sigOf(), S.variant, R.img && R.img._id]); if (!box.offsetParent) return; if (!box.children.length) Scene.sizes.forEach(function (s) { var b = el('button', { type: 'button', 'data-g': s }, '<canvas width="240" height="318"></canvas><span>' + s + '</span>'); b.onclick = function () { set('size', s);  }; box.appendChild(b); });
-    $$('button', box).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === S.size)); }); clearTimeout(sizeT); sizeT = setTimeout(function () { if (key === sizeKey) return; sizeKey = key; var A = artwork(D, 1300), l = $$('button', box), i = 0; (function nextOne() { if (sizeKey !== key || i >= l.length) return; var b = l[i++], c = $('canvas', b), o = sceneOpts(D), m = layout(D, b.dataset.g); o.size = b.dataset.g; o.artW = m.w; o.artH = m.h; o.art = A; var t = document.createElement('canvas'); t.width = c.width; t.height = c.height; var f = Scene.fit(o, t.width, t.height); Scene.paint(t, o, f).then(function () { c.getContext('2d').drawImage(t, 0, 0); setTimeout(nextOne, 0); }); })(); }, 420);
+    $$('button', box).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === S.size)); }); if (sizes.g !== S.size) { sizes.g = S.size; requestAnimationFrame(blattZu); } clearTimeout(sizeT); sizeT = setTimeout(function () { if (key === sizeKey) return; sizeKey = key; var A = artwork(D, 1300), l = $$('button', box), i = 0; (function nextOne() { if (sizeKey !== key || i >= l.length) return; var b = l[i++], c = $('canvas', b), o = sceneOpts(D), m = layout(D, b.dataset.g); o.size = b.dataset.g; o.artW = m.w; o.artH = m.h; o.art = A; var t = document.createElement('canvas'); t.width = c.width; t.height = c.height; var f = Scene.fit(o, t.width, t.height); Scene.paint(t, o, f).then(function () { c.getContext('2d').drawImage(t, 0, 0); setTimeout(nextOne, 0); }); })(); }, 420);
   }
 
   /* ---------- Vorschau und Generieren ---------- */
   var liveT, liveJob = 0;
   function ensureLive() {
     if (!shape()) return; var s = sigOf(); if (R.res && R.sig === s) { redraw(); return; } if (R.liveSig === s && R.live) { redraw(); return; }
-    clearTimeout(liveT); Core.cancel('live'); var j = ++liveJob, schnellT = tippen.an, zahl = words().length, dauer = schnellT ? (zahl < 5 ? 300 : zahl < 16 ? 420 : 650) : 1000; liveT = setTimeout(function () { var v = S.variant; Core.generate(Object.assign(cfg(), { ms: dauer, variants: [v], tag: 'live' })).then(function (r) { if (j !== liveJob) return; var first = !R.live || (R.live.S.raw.id !== shape().id), D = r[v] || r[Object.keys(r)[0]]; R.live = D; R.liveSig = s; sync(); if (first && R.view === 'motiv' && !$('#ansicht-studio').hidden) { var g = S.step; stage.show(motifView(D), { fade: false }).then(function () { $('#bildflaeche').classList.remove('laedt'); return stage.reveal(D, style(), motifBack(D), 1000, deck(D)); }).then(function () { if (g === S.step) redraw(false); else redraw(); }); } else { stage.stop(); redraw(); } }).catch(function (e) { if (j === liveJob) $('#bildunterschrift').textContent = e.message; }); }, R.live && !schnellT ? 220 : 0);
+    clearTimeout(liveT); Core.cancel('live'); var j = ++liveJob, schnellT = tippen.an, zahl = words().length, dauer = schnellT ? (zahl < 5 ? 300 : zahl < 16 ? 420 : 650) : 1000; liveT = setTimeout(function () { var v = S.variant; Core.generate(Object.assign(cfg(), { ms: dauer, variants: [v], tag: 'live' })).then(function (r) { if (j !== liveJob) return; var first = !R.live || (R.live.S.raw.id !== shape().id), D = r[v] || r[Object.keys(r)[0]]; R.live = D; R.liveSig = s; sync(); if (first && R.view === 'motiv' && !zu() && !$('#ansicht-studio').hidden) { var g = S.step; stage.show(motifView(D), { fade: false }).then(function () { $('#bildflaeche').classList.remove('laedt'); return stage.reveal(D, style(), motifBack(D), 1000, deck(D)); }).then(function () { if (g === S.step) redraw(false); else redraw(); }); } else { stage.stop(); redraw(); } }).catch(function (e) { if (j === liveJob) $('#bildunterschrift').textContent = e.message; }); }, R.live && !schnellT ? 220 : 0);
   }
   var stopCut = null;
   function generate() {
     var s = sigOf(), msgs = ['Namen werden angeordnet …', 'Große Namen bekommen ihren Platz …', 'Lücken werden geschlossen …', 'Gleich fertig …'], i = 0; if (generate.sig === s) return; generate.sig = s; clearTimeout(liveT); liveJob++; stage.stop();
-    $('#warten').hidden = false; $('#wartetext').textContent = msgs[0]; if (stopCut) stopCut(); try { stopCut = Buehne.schneiden($('#wartebild'), Motif.prepShape(shape(), form())); } catch (e) { stopCut = null; } clearInterval(generate.t); generate.t = setInterval(function () { i = Math.min(3, i + 1); $('#wartetext').textContent = msgs[i]; }, 1700); $('#neuanordnen').disabled = $('#speichern').disabled = true;
+    $('#warten').hidden = false; $('#wartetext').textContent = msgs[0]; if (stopCut) stopCut(); try { stopCut = Buehne.schneiden($('#wartebild'), Motif.prepShape(shape(), form())); } catch (e) { stopCut = null; } clearInterval(generate.t); generate.t = setInterval(function () { i = Math.min(3, i + 1); $('#wartetext').textContent = msgs[i]; }, 1700); $('#neuanordnen').disabled = $('#speichern').disabled = true; $('#vorschauknopf').classList.add('rechnet');
     Core.generate(Object.assign(cfg(), { ms: 5200 })).then(function (r) {
-      if (generate.sig !== s) return; R.res = r; R.sig = s; if (!r[S.variant]) S.variant = Object.keys(r)[0]; done(); thumbs(); sync(); var D = r[S.variant]; if (Buehne.ruhig()) { redraw(); return; }
+      if (generate.sig !== s) return; R.res = r; R.sig = s; if (!r[S.variant]) S.variant = Object.keys(r)[0]; done(); thumbs(); sync(); var D = r[S.variant]; if (Buehne.ruhig() || zu()) { redraw(); return; }
       stage.show(motifView(D), { fade: false }).then(function () { $('#bildflaeche').classList.remove('laedt'); return stage.reveal(D, style(), motifBack(D), 0, deck(D)); }).then(function (ok) { setTimeout(function () { redraw(true); }, ok && R.view === 'szene' ? 420 : 0); });
     }).catch(function (e) { if (generate.sig !== s) return; done(); sync(); console.warn(e); $('#bildunterschrift').textContent = e.message + ' Wähle eine andere Form oder andere Namen.'; });
-    function done() { generate.sig = ''; clearInterval(generate.t); if (stopCut) { stopCut(); stopCut = null; } $('#warten').hidden = true; $('#neuanordnen').disabled = $('#speichern').disabled = false; }
+    function done() { $('#vorschauknopf').classList.remove('rechnet'); generate.sig = ''; clearInterval(generate.t); if (stopCut) { stopCut(); stopCut = null; } $('#warten').hidden = true; $('#neuanordnen').disabled = $('#speichern').disabled = false; }
   }
-  $('#neuanordnen').onclick = function () { S.seed++; generate(); if (!breit.matches) window.scrollTo(0, 0); };
+  $('#neuanordnen').onclick = function () { S.seed++; thumbs(); generate(); if (!breit.matches && R.vor) window.scrollTo(0, 0); };
   function thumbs() { var sh = shape(), b = $('#variantenwahl'); if (!sh) return; var ks = Core.variantsOf(sh), sig = ks.join() + sh.id, da = R.res && R.sig === sigOf(); b.classList.toggle('laedt', !da); if (b._s !== sig) { b._s = sig; b.onchange = function () { S.va = 0; }; b.innerHTML = ''; b.classList.toggle('vier', ks.length === 4); ks.forEach(function (v) { b.appendChild(el('label', {}, '<input type="radio" name="variant" data-k="variant" value="' + v + '"><span>' + (sh.out && sh.out[0].length < 60000 ? icon(sh) : '') + '<canvas data-v="' + v + '"></canvas>' + VARIANTS[v][0] + '</span>')); }); } if (da) $$('canvas', b).forEach(function (c) { var D = R.res[c.dataset.v]; if (!D) return; var st = style(), q = 420 / Math.max(D.S.W, D.S.H), a = Motif.toCanvas(D, st, q), p = (Motif.pad(st) + 1) * q; Schutz.auf(a, p, p, D.S.W * q, D.S.H * q); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); }); $$('[data-k=variant]').forEach(function (i) { i.checked = i.value === S.variant; }); }
   function variantText() {
     $('#variantentext').textContent = VARIANTS[S.variant][1]; var D = R.res && R.sig === sigOf() && R.res[S.variant], f = $('#fehlend'), m = D ? D.used : [], b = D ? D.bad : [], t = '';

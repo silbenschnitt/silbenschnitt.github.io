@@ -36,7 +36,7 @@ und `http://localhost:8000` öffnen.
 | `index.html` | Startseite, Studio, Impressum, Datenschutz |
 | `css/style.css` | Gestaltung der Seite |
 | `css/studio.css` | Gestaltung des Studios: Skala, Spalten, Namensliste, Karte zum angetippten Teil |
-| `formen/*.json` | 289 Silhouetten, nach Themen getrennt |
+| `formen/*.json` | 317 Silhouetten, nach Themen getrennt |
 | `js/formen.js` | Verzeichnis der Silhouetten (Name, Thema, Maße) |
 | `js/shapes.js` | lädt Silhouetten bei Bedarf |
 | `js/ideen.js` | Beispiele, ausgedachte Namenslisten, 60 Farbvorlagen |
@@ -62,14 +62,16 @@ und `http://localhost:8000` öffnen.
 
 Sechs Schritte: Produkt, Namen, Kontur, Farben, Anordnung, Druckdatei. Skala und Knöpfe benutzen dieselben Namen. Die Adresse ist `#studio-` und der Name des Schritts, die Reihenfolge steht in `ALLE` in `js/app.js`.
 
-- **Produkt**: Nach der Auswahl verschwinden die anderen Produkte. Darunter stehen Größe und Hintergrund, bei Kleidung Stofffarbe, Größe und Person.
+- **Produkt**: Nach der Auswahl verschwinden die anderen Produkte. Darunter stehen Format und Hintergrund, bei Kleidung Stofffarbe, Größe und Person.
 - **Namen**: Zehn Felder mit grauen Vorschlägen. Schriftart, Schriftgröße und Schriftfarbe gelten nur für die eigene Zeile. Ein angehängtes Feld übernimmt sie vom Feld davor. „Schrift für alle“ lässt einzeln gewählte Schriften stehen.
 - **Kontur**: erst das Thema, dann das Motiv, dann die Ansicht. Oder ein eigenes Foto oder Wort.
 - **Farben**: 60 Vorlagen in vier Gruppen, daneben „Selbst gestalten“.
-- **Anordnung**: Klar, Kontur, Mosaik, bei runden Platten auch Rille.
+- **Anordnung**: Klar, Kontur, Mosaik, bei runden Platten auch Rille. Dazu die Schreibrichtung: horizontal, vertikal oder beides.
 - **Druckdatei**: Speichern geht ab drei eigenen Namen und mit gesetztem Haken.
 
-Ab 1100 Pixeln Breite stehen Arbeitsbereich, Namen und Vorschau nebeneinander. Darunter liegt die Vorschau oben, die Namen stehen dann nur in Schritt 2.
+Ab 1100 Pixeln Breite stehen Arbeitsbereich, Namen und Vorschau nebeneinander. Darunter ist die Vorschau eingeklappt: Die gelbe Leiste zeigt ein kleines Bild und öffnet sie. Szenen und Kleidergrößen erscheinen dort zu zweit, mit Pfeilen zum Blättern. Die Namen stehen nur in Schritt 2, und die Knöpfe Zurück und Weiter bleiben auch über der Tastatur sichtbar.
+
+Die Formate stehen als `FORMATE` in `js/app.js`, getrennt nach Poster, Leinwand sowie Acrylglas und Metall. Ein Format wird hoch eingetragen, quer entsteht durch Tauschen.
 
 ## Farben und Hintergründe
 
@@ -79,6 +81,8 @@ Ab 1100 Pixeln Breite stehen Arbeitsbereich, Namen und Vorschau nebeneinander. D
 
 ## Regeln für die Anordnung
 
+- **Klar** setzt jeden Namen gerade und so groß wie möglich (`packStraight`). **Kontur** führt die Namen in Bändern innen am Umriss entlang (`ringe`) und füllt die Mitte mit Zeilen, die sich der Form anpassen. **Mosaik** setzt nur die Lieblinge groß und füllt den Rest mit bündigen Kacheln aus vielen kleinen Namen (`kacheln`). Zum Schluss wächst jeder gerade Name, bis er anstößt (`wachse`).
+- Bei der Schreibrichtung „vertikal“ wird die Form gedreht gesetzt und danach zurückgedreht.
 - Kein Name liegt über einer Innenlinie, einem Innenteil oder dem Rand. Eine letzte Prüfung in `js/core.js` (`sauber`) verkleinert oder entfernt jeden Namen, der etwas berührt.
 - Auf Schallplatte, Plattenspieler und DVD stehen die Namen knapp über der Rille wie auf einer Linie im Schreibheft.
 - An Reifen, Ringen, Schwänzen und ähnlichen Rundungen laufen die Namen im Bogen. Diese Bögen stehen als `bahn` in den Formdateien.

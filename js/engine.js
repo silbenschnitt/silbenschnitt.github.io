@@ -1,8 +1,9 @@
 /* Silbenschnitt – Generator (läuft als Web Worker)
    Drei Verfahren:
-   1 "klar"   – gerade Namen, waagerecht und senkrecht, per Simulated Annealing dicht gepackt
-   2 "kontur" – Zeilen folgen der Außenform, Buchstaben werden gewölbt und gestreckt
-   3 "mosaik" – wie 1, jede verbleibende Lücke wird mit kleinen Wiederholungen gefüllt      */
+   1 "klar"   – jeder Name möglichst groß und gerade, per Simulated Annealing dicht gepackt
+   2 "kontur" – Namen laufen innen am Rand entlang, die Mitte füllen Zeilen, die sich der Form anpassen
+   3 "mosaik" – Lieblinge groß, dazwischen bündige Kacheln aus vielen kleinen Namen
+   Schreibrichtung: quer, hoch oder beides                                                     */
 'use strict';
 function RNG(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 var KP = { 1: 2.7, 2: 1.55, 3: 1, 4: 0.7 };
@@ -29,11 +30,12 @@ function packStraight(job, m, area, words, fill, R, ms) {
   var i, j, sum = 0;
   for (i = 0; i < n; i++) { var k = KP[words[i].p]; sum += words[i].vars[0][0] * k * k; }
   var u = Math.sqrt(fill * area / sum), maxCap = Math.sqrt(area) * 0.62;
+  var nurQ = job.richtung !== 'beides', hw = job.hw || 1; function ro() { return nurQ ? 0 : R() < 0.5 ? 1 : 0; } function rw(o) { return o ? hw : 1; }
   var levels = {}; words.forEach(function (w) { levels[w.p] = 1; });
   var one = Object.keys(levels).length === 1;
   function lims(f) {
     var o = { 1: [1.95, 4.6], 2: [1.2, 2.15], 3: [0.62, 1.15], 4: [0.4, 0.8] }, p;
-    if (one) for (p in o) o[p] = [0.62 * KP[p], 1.7 * KP[p]];
+    if (one) for (p in o) o[p] = job.eng ? [0.7 * KP[p], 1.22 * KP[p]] : [0.62 * KP[p], 1.7 * KP[p]];
     for (p in o) { o[p] = [Math.min(o[p][0] * u * f, maxCap * 0.8), Math.min(o[p][1] * u, maxCap)]; if (o[p][1] < o[p][0] * 1.15) o[p][1] = o[p][0] * 1.15; }
     return o;
   }
@@ -51,9 +53,11 @@ function packStraight(job, m, area, words, fill, R, ms) {
     var q = h / tot; if (q < 0.9 || q > 1.12) return false;
     var l = lim[words[i].p]; return mn * q >= l[0] * 0.999 && mx * q <= l[1] * 1.001;
   }
+  function luft(a, b) { var v = 0.17 * Math.min(a, b); return v < G * 2.4 ? G * 2.4 : v > G * 4.5 ? G * 4.5 : v; }
   function hit(i, skip) {
+    var ho = ao ? a1 - a0 : b1 - b0;
     for (var j = 0; j < n; j++) if (j !== i && j !== skip) {
-      var gx = G, gy = G; if (O[j] === ao) { if (ao) gy = G * 2.4; else gx = G * 2.4; }
+      var gx = G, gy = G; if (O[j] === ao) { if (ao) gy = luft(ho, X1[j] - X0[j]); else gx = luft(ho, Y1[j] - Y0[j]); }
       if (a0 < X1[j] + gx && X0[j] < a1 + gx && b0 < Y1[j] + gy && Y0[j] < b1 + gy) return true;
     }
     return false;
@@ -75,7 +79,7 @@ function packStraight(job, m, area, words, fill, R, ms) {
     for (var oi = 0; oi < n && ok; oi++) {
       i = order[oi]; var done = false;
       for (var t = 0; t < 9000; t++) {
-        av = (R() * words[i].vars.length) | 0; ao = R() < 0.5 ? 1 : 0; var P = rp(); make(i, P % W, (P / W) | 0, lim[words[i].p][0]);
+        av = (R() * words[i].vars.length) | 0; ao = ro(); var P = rp(); make(i, P % W, (P / W) | 0, lim[words[i].p][0]);
         if (inside() && !hit(i, -1)) { X0[i] = a0; X1[i] = a1; Y0[i] = b0; Y1[i] = b1; V[i] = av; O[i] = ao; done = true; break; }
       }
       if (!done) ok = false;
@@ -84,7 +88,7 @@ function packStraight(job, m, area, words, fill, R, ms) {
   }
   var act = []; for (i = 0; i < n; i++) if (X1[i] > -9e4) act.push(i);
   var E = 0, B = 0, best = null, start = Date.now(), T0 = area * 0.0055, T = T0, u2 = 0, it = 0, sc = Math.max(W, H) / 1000;
-  function ar(i) { return (X1[i] - X0[i]) * (Y1[i] - Y0[i]); }
+  function ar(i) { return (X1[i] - X0[i]) * (Y1[i] - Y0[i]) * rw(O[i]); }
   act.forEach(function (i) { E += ar(i); });
   function save() { B = E; best = [X0.slice(), Y0.slice(), X1.slice(), Y1.slice(), V.slice(), O.slice()]; } save();
   var N = act.length, wt = words.map(function (w) { return one ? 1 : { 1: 1.12, 2: 1.03, 3: 1, 4: 0.9 }[w.p]; });
@@ -100,76 +104,156 @@ function packStraight(job, m, area, words, fill, R, ms) {
       var dx = (R() - 0.5) * 2 * st, dy = (R() - 0.5) * 2 * st; if (R() < 0.5) { if (R() < 0.5) dx = 0; else dy = 0; }
       a0 += dx; a1 += dx; b0 += dy; b1 += dy;
     } else if (q < 0.9) {
-      av = (R() * words[i].vars.length) | 0; ao = R() < 0.5 ? 1 : 0; var L = lim[words[i].p], z2 = R(); p2 = rp(); make(i, p2 % W, (p2 / W) | 0, L[0] + (L[1] - L[0]) * z2 * z2 * 0.8);
+      av = (R() * words[i].vars.length) | 0; ao = ro(); var L = lim[words[i].p], z2 = R(); p2 = rp(); make(i, p2 % W, (p2 / W) | 0, L[0] + (L[1] - L[0]) * z2 * z2 * 0.8);
     } else {
       j = act[(R() * N) | 0]; if (j === i || words[i].p !== words[j].p) continue;
       var A = fitIn(i, j), C = fitIn(j, i); if (!A || !C) continue;
       d = (A.a - ar(i)) * wt[i] + (C.a - ar(j)) * wt[j]; if (d < 0 && R() > Math.exp(d / T)) continue;
       set(A); if (!inside() || !shape(i) || hit(i, j)) continue; set(C); if (!inside() || !shape(j) || hit(j, i)) continue;
-      var gx = G, gy = G; if (A.o === C.o) { if (A.o) gy = G * 2.4; else gx = G * 2.4; }
+      var gx = G, gy = G; if (A.o === C.o) { if (A.o) gy = luft(A.x1 - A.x0, C.x1 - C.x0); else gx = luft(A.y1 - A.y0, C.y1 - C.y0); }
       if (A.x0 < C.x1 + gx && C.x0 < A.x1 + gx && A.y0 < C.y1 + gy && C.y0 < A.y1 + gy) continue;
       put(i, A); put(j, C); E += d; if (E > B) save(); continue;
     }
-    d = ((a1 - a0) * (b1 - b0) - ar(i)) * wt[i];
+    d = ((a1 - a0) * (b1 - b0) * rw(ao) - ar(i)) * wt[i];
     if (d < 0 && R() > Math.exp(d / T)) continue;
     if (!shape(i) || !inside() || hit(i, -1)) continue;
     X0[i] = a0; X1[i] = a1; Y0[i] = b0; Y1[i] = b1; V[i] = av; O[i] = ao; E += d; if (E > B) save();
   }
   function fitIn(i, j) {
-    av = (R() * words[i].vars.length) | 0; ao = R() < 0.2 ? 1 - O[j] : O[j];
+    av = (R() * words[i].vars.length) | 0; ao = nurQ ? 0 : R() < 0.2 ? 1 - O[j] : O[j];
     var w = X1[j] - X0[j], h = Y1[j] - Y0[j], L = ao ? h : w, S = ao ? w : h, as = words[i].vars[av], t = 0, mx = 0;
     for (var z = 0; z < as.length; z++) { t += 1 / as[z]; if (as[z] > mx) mx = as[z]; }
     var g = G * (as.length - 1), wd = L; if (wd * t + g > S) wd = (S - g) / t; if (wd < 2) return null;
-    make(i, (X0[j] + X1[j]) / 2, (Y0[j] + Y1[j]) / 2, wd / mx); return { x0: a0, x1: a1, y0: b0, y1: b1, v: av, o: ao, a: (a1 - a0) * (b1 - b0) };
+    make(i, (X0[j] + X1[j]) / 2, (Y0[j] + Y1[j]) / 2, wd / mx); return { x0: a0, x1: a1, y0: b0, y1: b1, v: av, o: ao, a: (a1 - a0) * (b1 - b0) * rw(ao) };
   }
   function set(A) { a0 = A.x0; a1 = A.x1; b0 = A.y0; b1 = A.y1; av = A.v; ao = A.o; }
   function put(i, A) { X0[i] = A.x0; X1[i] = A.x1; Y0[i] = A.y0; Y1[i] = A.y1; V[i] = A.v; O[i] = A.o; }
   return act.map(function (i) { return { t: 'r', w: words[i].i, p: words[i].p, v: best[4][i], x: best[0][i], y: best[1][i], W: best[2][i] - best[0][i], H: best[3][i] - best[1][i], r: best[5][i] }; });
 }
 
-/* ===== Lücken füllen (Mosaik) ===== */
-function fillGaps(job, m, items, words, R, area) {
-  var W = job.W, H = job.H, W1 = W + 1, G = job.gap * 0.85, occ = m.slice(), out = [], x, y, i;
-  function block(x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); for (var y = y0; y < y1; y++) occ.fill(0, y * W + x0, y * W + x1); }
-  items.forEach(function (b) { block(b.x - G, b.y - G, b.x + b.W + G, b.y + b.H + G); });
-  var caps = items.map(function (b) { return Math.min(b.r ? b.W : b.H, 80); }).sort(function (a, b) { return a - b; });
-  var top = Math.min(caps[(caps.length * 0.4) | 0] || 30, Math.sqrt(area) * 0.075), low = Math.max(job.minCap, Math.sqrt(area) * 0.0125, (job.lowF || 0) * (caps[(caps.length * 0.15) | 0] || 0));
-  if (top < low * 1.3) top = low * 1.3;
-  var pool = words.filter(function (w) { return w.p !== 4; }), used = {}; pool.forEach(function (w) { used[w.i] = w.p === 1 ? 0.5 : 0; });
-  function pickWord(fits) { var b = null, bv = 1e9, mu = 1e9, z; for (z = 0; z < pool.length; z++) mu = Math.min(mu, used[pool[z].i]); for (z = 0; z < pool.length; z++) { var w = pool[z]; if (pool.length > 5 && used[w.i] > mu + (s > low * 1.25 ? 2 : 5)) continue; for (var v = 0; v < Math.min(2, w.vars.length); v++) { var q = used[w.i] + R() * 0.9 + v * 0.3; if (q < bv && fits(w.vars[v])) { bv = q; b = { w: w, v: v }; } } } return b; }
-  function dim(as, s, rot) { var t = 0, mx = 0; as.forEach(function (a) { t += 1 / a; if (a > mx) mx = a; }); var w = s * mx, h = w * t + job.gap * (as.length - 1); return rot ? [h, w] : [w, h]; }
-  for (var s = top; s >= low * 0.999; s *= 0.88) {
-    for (var rot = 0; rot < 2; rot++) {
-      var I = integral(occ, W, H), st = Math.max(1, Math.round(s / 6)), mnw = 1e9; pool.forEach(function (w) { mnw = Math.min(mnw, w.vars[0][0]); w.vars[1] && w.vars[1].forEach(function (a) { mnw = Math.min(mnw, a); }); });
-      for (y = 0; y < H - 2; y += st) for (x = 0; x < W - 2; x += st) {
-        if (!occ[y * W + x]) continue;
-        var X1 = x + Math.ceil(rot ? s : s * mnw), Y1 = y + Math.ceil(rot ? s * mnw : s); if (X1 > W || Y1 > H || I[Y1 * W1 + X1] - I[y * W1 + X1] - I[Y1 * W1 + x] + I[y * W1 + x] !== (X1 - x) * (Y1 - y)) continue;
-        var got = pickWord(function (as) {
-          var d = dim(as, s, rot), x1 = Math.ceil(x + d[0]), y1 = Math.ceil(y + d[1]); if (x1 > W || y1 > H) return false;
-          if (I[y1 * W1 + x1] - I[y * W1 + x1] - I[y1 * W1 + x] + I[y * W1 + x] !== (x1 - x) * (y1 - y)) return false;
-          for (var yy = y; yy < y1; yy += 2) for (var xx = x; xx < x1; xx += 2) if (!occ[yy * W + xx]) return false; return true;
-        });
-        if (!got) continue; var d = dim(got.w.vars[got.v], s, rot);
-        out.push({ t: 'r', w: got.w.i, p: 4, v: got.v, x: x, y: y, W: d[0], H: d[1], r: rot }); used[got.w.i]++;
-        block(x - G, y - G, x + d[0] + G * (rot ? 1 : 2), y + d[1] + G * (rot ? 2 : 1));
-      }
-    }
-    if (out.length > 1200) break;
-  }
-  // zum Schluss jeden Füller wachsen lassen, bis er anstößt
-  var all = items.concat(out), I0 = integral(m, W, H);
-  function free(b, x0, y0, x1, y1) {
-    var a = Math.floor(x0), c = Math.floor(y0), d = Math.ceil(x1), e = Math.ceil(y1); if (a < 0 || c < 0 || d > W || e > H || I0[e * W1 + d] - I0[c * W1 + d] - I0[e * W1 + a] + I0[c * W1 + a] !== (d - a) * (e - c)) return false;
-    for (var k = 0; k < all.length; k++) { var o = all[k]; if (o === b) continue; var gx = G * (!o.r && !b.r ? 1.8 : 1), gy = G * (o.r && b.r ? 1.8 : 1); if (x0 < o.x + o.W + gx && o.x < x1 + gx && y0 < o.y + o.H + gy && o.y < y1 + gy) return false; }
-    return true;
-  }
-  for (var ps = 0; ps < 3; ps++) for (i = 0; i < out.length; i++) for (var k = 0; k < 6; k++) {
-    var b = out[i], f = 1.05, w = b.W * f, h = b.H * f, c = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]], done = true;
-    for (var q = 0; q < 8; q++) { var nx = b.x - (w - b.W) * c[q][0], ny = b.y - (h - b.H) * c[q][1]; if (free(b, nx, ny, nx + w, ny + h)) { b.x = nx; b.y = ny; b.W = w; b.H = h; done = false; break; } }
-    if (done) break;
+/* ===== Hilfen für Richtung und Ränder ===== */
+/* Maske um 90 Grad drehen: senkrechte Namen werden wie waagerechte gesetzt und danach zurückgedreht */
+function dreheM(m, W, H) { var o = new Uint8Array(W * H), x, y; for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (m[y * W + x]) o[x * H + (H - 1 - y)] = 1; return o; }
+function dreheJ(j) { var o = {}; for (var k in j) o[k] = j[k]; o.W = j.H; o.H = j.W; return o; }
+function zurueck(items, H) { return items.map(function (b) { b.x0 = b.x; return { t: 'r', w: b.w, p: b.p, v: b.v, x: b.y, y: H - b.x - b.W, W: b.H, H: b.W, r: 1 - b.r }; }); }
+/* genaue Abstände zum Rand der Form */
+function weite(m, W, H) {
+  var INF = 1e12, D = new Float64Array(W * H), n = Math.max(W, H), f = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), x, y, i;
+  for (i = 0; i < D.length; i++) D[i] = m[i] ? INF : 0;
+  function eins(len, hol, setz) { for (var q = 0; q < len; q++) f[q] = hol(q); var k = 0; v[0] = 0; z[0] = -INF; z[1] = INF; for (q = 1; q < len; q++) { var s; do { var r = v[k]; s = (f[q] + q * q - f[r] - r * r) / (2 * q - 2 * r); } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = INF; } k = 0; for (q = 0; q < len; q++) { while (z[k + 1] < q) k++; var d = q - v[k]; setz(q, d * d + f[v[k]]); } }
+  for (x = 0; x < W; x++) eins(H, function (q) { return D[q * W + x]; }, function (q, a) { D[q * W + x] = a; });
+  var o = new Float32Array(W * H); for (y = 0; y < H; y++) eins(W, function (q) { return D[y * W + q]; }, function (q, a) { o[y * W + q] = Math.sqrt(a); });
+  // der Bildrand zählt als Rand
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) { i = y * W + x; if (o[i]) o[i] = Math.min(o[i], x + 1, y + 1, W - x, H - y); } return o;
+}
+/* Außenlinien aller Flächen mit D >= lv, im Uhrzeigersinn */
+function linien(D, W, H, lv, minA) {
+  var seen = new Uint8Array(W * H), out = [], x, y, i, st = [], NX = [1, 1, 0, -1, -1, -1, 0, 1], NY = [0, 1, 1, 1, 0, -1, -1, -1];
+  function in_(a, b) { return a >= 0 && b >= 0 && a < W && b < H && D[b * W + a] >= lv; }
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+    i = y * W + x; if (seen[i] || D[i] < lv) continue; var a = 0, mx = 0; st.push(i); seen[i] = 1; while (st.length) { var c = st.pop(), cx = c % W, cy = (c / W) | 0; a++; if (D[c] > mx) mx = D[c]; if (cx && !seen[c - 1] && D[c - 1] >= lv) { seen[c - 1] = 1; st.push(c - 1); } if (cx < W - 1 && !seen[c + 1] && D[c + 1] >= lv) { seen[c + 1] = 1; st.push(c + 1); } if (cy && !seen[c - W] && D[c - W] >= lv) { seen[c - W] = 1; st.push(c - W); } if (cy < H - 1 && !seen[c + W] && D[c + W] >= lv) { seen[c + W] = 1; st.push(c + W); } }
+    if (a < minA) continue; var p = [[x, y]], px = x, py = y, d = 6, n = 0; // Randverfolgung ab dem obersten Punkt
+    do { var k, gef = false; for (k = 0; k < 8; k++) { var e = (d + 6 + k) % 8; if (in_(px + NX[e], py + NY[e])) { px += NX[e]; py += NY[e]; d = e; gef = true; break; } } if (!gef) break; p.push([px, py]); } while ((px !== x || py !== y) && ++n < 60000);
+    if (p.length > 24) out.push({ p: p, max: mx });
   }
   return out;
 }
+/* Kontur: Bänder, die innen am Rand entlanglaufen. Ecken und Engstellen bleiben frei für Zeilen und Glieder. */
+function ringe(m, W, H, G, area, t, runden) {
+  var out = [], r;
+  for (r = 0; r < runden; r++) {
+    var D = weite(m, W, H), hb = t / 2, st = 2, neu = [];
+    linien(D, W, H, hb, t * t * 1.4).forEach(function (l) {
+      if (l.max < t * 1.5) return; var q = takt(l.p.map(function (a) { return [a[0], a[1], 0]; }), st), n = q.length, k = Math.max(3, Math.round(t * 0.2)), i, j; if (n < 40) return;
+      function im(i) { return ((i % n) + n) % n; }
+      for (var ps = 0; ps < 2; ps++) q = q.map(function (_, i) { var a = 0, b = 0; for (var j = -k; j <= k; j++) { var z = q[im(i + j)]; a += z[0]; b += z[1]; } return [a / (2 * k + 1), b / (2 * k + 1), hb]; });
+      var T = q.map(function (_, i) { var a = q[im(i - 3)], b = q[im(i + 3)], u = b[0] - a[0], v = b[1] - a[1], L = Math.hypot(u, v) || 1; return [u / L, v / L]; });
+      function frei(x, y) { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && m[y * W + x]; }
+      function tiefe(x, y) { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H ? D[y * W + x] : 0; }
+      var O = [], U = [], gut = new Uint8Array(n), kw = Math.max(4, Math.round(t * 0.55 / st));
+      for (i = 0; i < n; i++) {
+        var p = q[i], e = T[i], a = 0, b = 0; if (frei(p[0], p[1])) { while (a < hb && frei(p[0] + e[1] * (a + 1), p[1] - e[0] * (a + 1))) a++; while (b < hb && frei(p[0] - e[1] * (b + 1), p[1] + e[0] * (b + 1))) b++; } O.push(a); U.push(b);
+        var A = T[im(i - kw)], B = T[im(i + kw)], an = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1]))), tf = Math.max(tiefe(p[0] - e[1] * t * 0.95, p[1] + e[0] * t * 0.95), tiefe(p[0] - e[1] * t * 1.3, p[1] + e[0] * t * 1.3));
+        gut[i] = a >= hb * 0.8 && b >= hb * 0.84 && an < 0.92 && tf > t * 1.18 ? 1 : 0;
+      }
+      // Leserichtung: oben im Uhrzeigersinn, unten dagegen, damit nichts auf dem Kopf steht
+      var ri = new Int8Array(n), f = Math.round(t * 1.1 / st); for (i = 0; i < n; i++) { var s = 0; for (j = -f; j <= f; j++) s += T[im(i + j)][0] >= -0.3 ? 1 : -1; ri[i] = s >= 0 ? 1 : -1; }
+      var start = 0; for (i = 0; i < n; i++) if (!gut[i] || ri[i] !== ri[im(i - 1)]) { start = i; break; }
+      var lauf = []; function ab() { if (lauf.length * st >= t * 2.1) neu.push(bauen(lauf)); lauf = []; }
+      for (j = 0; j < n; j++) { i = im(start + j); if (!gut[i] || (lauf.length && ri[i] !== ri[lauf[lauf.length - 1]])) ab(); if (gut[i]) lauf.push(i); } ab();
+      function bauen(l) {
+        var kopf = ri[l[0]] < 0, z = kopf ? l.slice().reverse() : l, P = z.map(function (i) { return q[i]; }), N = P.length;
+        var TT = z.map(function (i) { return kopf ? [-T[i][0], -T[i][1]] : T[i]; }), OO = z.map(function (i) { return kopf ? U[i] : O[i]; }), UU = z.map(function (i) { return kopf ? O[i] : U[i]; });
+        function mm(A, r, f) { return A.map(function (_, i) { var v = f ? 0 : 1e9, c = 0; for (var j = Math.max(0, i - r); j <= Math.min(N - 1, i + r); j++) { if (f) { v += A[j]; c++; } else v = Math.min(v, A[j]); } return f ? v / c : v; }); } OO = mm(mm(OO, 4), 4, 1); UU = mm(mm(UU, 4), 4, 1);
+        // am Stoß zweier Bänder etwas Luft lassen
+        var weg = Math.min(Math.ceil(G * 0.8 / st), (N / 8) | 0); P = P.slice(weg, N - weg); TT = TT.slice(weg, N - weg); OO = OO.slice(weg, N - weg); UU = UU.slice(weg, N - weg); N = P.length;
+        var w = OO.map(function (v, i) { return v + UU[i]; }), wm = w.reduce(function (a, b) { return a + b; }, 0) / N, La = [0], dr = 0; for (var i = 1; i < N; i++) { La.push(La[i - 1] + st * 2 / (w[i] + w[i - 1])); dr += Math.asin(Math.max(-1, Math.min(1, TT[i - 1][0] * TT[i][1] - TT[i - 1][1] * TT[i][0]))); }
+        return { band: 1, ring: 1, p: P, T: TT, O: OO, U: UU, w: w, n: N, L: (N - 1) * st, wm: wm, La: La, lam: La[N - 1], a: (N - 1) * st * wm, dreh: Math.abs(dr) * 57.3, wi: 0, rows: [] };
+      }
+    });
+    if (!neu.length) break; neu.forEach(function (b) { belegen(b, m, W, H, G); }); out = out.concat(neu);
+  }
+  return out;
+}
+
+/* ===== Kacheln =====
+   Freie Rechtecke werden der Größe nach gesucht und mit bündigen Zeilen gefüllt: Jede Zeile ist genau so lang wie ihre Kachel.
+   So liegen die Namen dicht an dicht, ohne ausgefranste Ränder. o: {quer, hoch, top, low, lang, tief, bunt} */
+function kacheln(job, frei, words, R, area, o) {
+  var W = job.W, H = job.H, G = job.gap, q = Math.max(1, Math.min(3, Math.round(o.low / 7))), cw = (W / q) | 0, ch = (H / q) | 0, F = new Uint8Array(cw * ch), x, y, i, out = [], pool = words, used = {}, stellen = {}, kurz = 1e9;
+  for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) { var ok = 1; for (var a = 0; a < q && ok; a++) for (var b = 0; b < q; b++) if (!frei[(y * q + a) * W + x * q + b]) { ok = 0; break; } F[y * cw + x] = ok; }
+  var maxP = {}; pool.forEach(function (w) { used[w.i] = o.schon && o.schon[w.i] ? 1 + (w.p === 1 ? 0.5 : 0) : 0; kurz = Math.min(kurz, w.vars[0][0]); });
+  function zu(x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0 / q)); y0 = Math.max(0, Math.floor(y0 / q)); x1 = Math.min(cw, Math.ceil(x1 / q)); y1 = Math.min(ch, Math.ceil(y1 / q)); for (var y = y0; y < y1; y++) if (x1 > x0) F.fill(0, y * cw + x0, y * cw + x1); }
+  function wert(w, h) { // nutzbare Größe eines Rechtecks
+    var a = o.quer && h >= o.low && w >= o.low * kurz * 0.92, b = o.hoch && w >= o.low && h >= o.low * kurz * 0.92; if (!a && !b) return 0;
+    var va = a ? Math.min(w, o.lang) * Math.min(h, o.tief) : 0, vb = b ? Math.min(h, o.lang) * Math.min(w, o.tief) : 0; return Math.max(va, vb);
+  }
+  function suche() {
+    var hh = new Int32Array(cw + 1), S = new Int32Array(cw + 2), L = [], top, x, y;
+    for (y = 0; y < ch; y++) { top = 0; var anf = 0; for (x = 0; x <= cw; x++) { var h = x < cw && F[y * cw + x] ? ++hh[x] : (hh[x] = 0); while (top && hh[S[top - 1]] > h) { var g = hh[S[--top]], l = top ? S[top - 1] + 1 : anf, bw = (x - l) * q, bh = g * q, v = wert(bw, bh); if (v) { if (L.length < 4000) L.push([v, l * q, (y - g + 1) * q, bw, bh]); else { var k = (R() * 4000) | 0; if (L[k][0] < v) L[k] = [v, l * q, (y - g + 1) * q, bw, bh]; } } } if (h) { while (top && hh[S[top - 1]] === h) top--; S[top++] = x; } else anf = x + 1; } }
+    return L.sort(function (a, b) { return b[0] - a[0]; });
+  }
+  /* bündige Zeile: Folge von Namen, deren natürliche Länge zur Kachel passt */
+  function zeile(lang, cap, tab) {
+    var best = null, bv = 1e9, gx = Math.max(G * 1.5, cap * 0.2), mu = 1e9; pool.forEach(function (w) { mu = Math.min(mu, used[w.i]); });
+    for (var t = 0; t < 70; t++) {
+      var l = [], rest = lang, str = 0; for (var k = 0; k < 9; k++) { var c = null, cv = 1e9; for (var z = 0; z < 4; z++) { var w = pool[(R() * pool.length) | 0], a = w.vars[0][0] * cap + (l.length ? gx : 0), u = (used[w.i] - mu) * 0.5 + (tab[w.i] ? 1.2 : 0) + (l.indexOf(w) >= 0 ? 3 : 0) + (a > rest * 1.12 ? 50 : 0) + R() * 0.4; if (u < cv) { cv = u; c = w; } } if (cv > 40) break; l.push(c); str += cv; rest -= c.vars[0][0] * cap + (l.length > 1 ? gx : 0); if (rest < cap * kurz * 0.7) break; }
+      if (!l.length) continue; var s = 0; l.forEach(function (w) { s += w.vars[0][0] * cap; }); var d = Math.log((lang - gx * (l.length - 1)) / s), v = Math.abs(d) * (d < 0 ? 9 : 6) + str * 0.25 / l.length; if (d < -0.12) continue; if (v < bv) { bv = v; best = { l: l, s: d > 0.115 ? 1.1 : Math.exp(d), voll: d <= 0.115 }; }
+    } return best;
+  }
+  function kachel(r) {
+    var x = r[1], y = r[2], w = r[3], h = r[4], a = o.quer && h >= o.low && w >= o.low * kurz * 0.92, b = o.hoch && w >= o.low && h >= o.low * kurz * 0.92, v = !a ? 1 : !b ? 0 : (w > h * 1.9 ? 0.12 : h > w * 1.9 ? 0.88 : 0.5) > R() ? 1 : 0;
+    var L = v ? h : w, S = v ? w : h, lang = Math.min(L, o.lang * (0.75 + 0.5 * R())), tief = Math.min(S, o.tief * (0.6 + 0.4 * R())); if (L - lang < o.low * 1.6) lang = L; if (S - tief < o.low * 1.25) tief = S;
+    // Zeilenhöhe: große Kacheln dürfen große Namen tragen
+    var zi = o.low * Math.pow(o.top / o.low, Math.pow(R(), o.dichte || 1)), k = Math.max(1, Math.round((tief + G) / (zi + G))); while (k > 1 && (tief - (k - 1) * G) / k < o.low) k--; var cap = (tief - (k - 1) * G) / k; if (cap > o.top * 1.15) { cap = o.top; tief = cap * k + G * (k - 1); } while (cap * kurz > lang * 1.02 && cap > o.low) { k++; cap = (tief - (k - 1) * G) / k; } if (cap < o.low * 0.97) { cap = o.low; k = 1; tief = cap; }
+    // an welche Ecke? an die, die schon anstößt
+    var ex = R() < 0.5, ey = R() < 0.5, x0 = v ? (ex ? x : x + w - tief) : (ex ? x : x + w - lang), y0 = v ? (ey ? y : y + h - lang) : (ey ? y : y + h - tief), tab = {}, n = 0;
+    for (var i = 0; i < k; i++) {
+      var z = zeile(lang, cap, tab); if (!z) continue; var gx = Math.max(G * 1.5, cap * 0.2), p = 0, qq = i * (cap + G); if (!z.voll && !ex) { var su = gx * (z.l.length - 1); z.l.forEach(function (w) { su += w.vars[0][0] * cap * z.s; }); p = v ? 0 : lang - su; }
+      z.l.forEach(function (wo) { var bb = wo.vars[0][0] * cap * z.s; out.push(v ? { t: 'r', w: wo.i, p: o.bunt ? wo.p : 4, v: 0, x: x0 + qq, y: y0 + lang - p - bb, W: cap, H: bb, r: 1 } : { t: 'r', w: wo.i, p: o.bunt ? wo.p : 4, v: 0, x: x0 + p, y: y0 + qq, W: bb, H: cap, r: 0 }); if (v) zu(x0 + qq - G, y0 + lang - p - bb - G, x0 + qq + cap + G, y0 + lang - p + G); else zu(x0 + p - G, y0 + qq - G, x0 + p + bb + G, y0 + qq + cap + G); p += bb + gx; used[wo.i]++; tab[wo.i] = 1; n++; });
+    }
+    if (!n) zu(x, y, x + w, y + h);
+  }
+  var t0 = Date.now(); for (var it = 0; it < 400 && Date.now() - t0 < (o.ms || 1500); it++) {
+    var C = suche(); if (!C.length) break; var gr = C[0][0], nah = [], g = 0;
+    for (i = 0; i < C.length && g < 40; i++) { var c = C[i]; if (c[0] < gr * 0.55) break; if (nah.some(function (d) { return c[1] < d[1] + d[3] + G && d[1] < c[1] + c[3] + G && c[2] < d[2] + d[4] + G && d[2] < c[2] + c[4] + G; })) continue; nah.push(c); kachel(c); g++; }
+    if (out.length > 1600) break;
+  }
+  return out;
+}
+/* Zum Schluss wächst jeder gerade Name nach allen Seiten, bis er anstößt. Die Buchstaben werden dabei höchstens leicht breiter oder schmaler. */
+function wachse(items, m, W, H, G, words, ms) {
+  var W1 = W + 1, I = integral(m, W, H), byI = {}, t0 = Date.now(), Z = 48, nx = Math.ceil(W / Z), ny = Math.ceil(H / Z), g = []; words.forEach(function (w) { byI[w.i] = w; }); items = items.filter(function (b) { return b.t === 'r'; }); for (var i = 0; i < nx * ny; i++) g.push([]);
+  function ein(b) { for (var y = Math.max(0, (b.y / Z | 0) - 1); y <= Math.min(ny - 1, (b.y + b.H) / Z + 1 | 0); y++) for (var x = Math.max(0, (b.x / Z | 0) - 1); x <= Math.min(nx - 1, (b.x + b.W) / Z + 1 | 0); x++) if (g[y * nx + x].indexOf(b) < 0) g[y * nx + x].push(b); } items.forEach(ein);
+  function pass(b, x0, y0, x1, y1) {
+    var a = Math.floor(x0), c = Math.floor(y0), d = Math.ceil(x1), e = Math.ceil(y1); if (a < 0 || c < 0 || d > W || e > H || I[e * W1 + d] - I[c * W1 + d] - I[e * W1 + a] + I[c * W1 + a] !== (d - a) * (e - c)) return false;
+    var wd = b.r ? y1 - y0 : x1 - x0, ht = b.r ? x1 - x0 : y1 - y0, as = byI[b.w].vars[b.v], t = 0; as.forEach(function (q) { t += wd / q; }); var q = (ht - G * (as.length - 1)) / t; if (q < 0.86 || q > 1.13) return false;
+    for (var gy = Math.max(0, y0 / Z | 0); gy <= Math.min(ny - 1, y1 / Z | 0); gy++) for (var gx = Math.max(0, x0 / Z | 0); gx <= Math.min(nx - 1, x1 / Z | 0); gx++) { var L = g[gy * nx + gx]; for (var k = 0; k < L.length; k++) { var o = L[k]; if (o === b) continue; var c0 = Math.max(G * 1.5, Math.min(G * 4.5, 0.18 * Math.min(o.r ? o.W : o.H, b.r ? b.W : b.H))), sx = !o.r && !b.r ? c0 : G, sy = o.r && b.r ? c0 : G; if (x0 < o.x + o.W + sx - 0.01 && o.x < x1 + sx - 0.01 && y0 < o.y + o.H + sy - 0.01 && o.y < y1 + sy - 0.01) return false; } } return true;
+  }
+  for (var s = 4; s >= 0.5; s /= 2) for (var ps = 0; ps < 10; ps++) { var was = 0; if (Date.now() - t0 > ms) return; items.forEach(function (b) { for (var k = 0; k < 8; k++) { var h = k >= 4, l = k % 4 === 0 ? s : 0, r = k % 4 === 1 ? s : 0, o = k % 4 === 2 ? s : 0, u = k % 4 === 3 ? s : 0; if (h) { var v = b.H / b.W; l = k & 1 ? s : 0; r = s - l; o = k & 2 ? s * v : 0; u = s * v - o; } if (pass(b, b.x - l, b.y - o, b.x + b.W + r, b.y + b.H + u)) { b.x -= l; b.y -= o; b.W += l + r; b.H += o + u; was = 1; ein(b); } } }); if (!was) break; }
+}
+/* freie Fläche nach Abzug der schon gesetzten geraden Namen */
+function uebrig(m, items, W, H, G) { var o = m.slice(); items.forEach(function (b) { if (b.t !== 'r') return; var x0 = Math.max(0, Math.floor(b.x - G)), x1 = Math.min(W, Math.ceil(b.x + b.W + G)), y0 = Math.max(0, Math.floor(b.y - G)), y1 = Math.min(H, Math.ceil(b.y + b.H + G)); for (var y = y0; y < y1; y++) o.fill(0, y * W + x0, y * W + x1); }); return o; }
 
 /* ===== Glieder finden: Arme, Beine, Schwänze, Äste =====
    Die Mittellinie eines Gliedes liegt dort, wo die nächsten Randpunkte einander gegenüberliegen.
@@ -257,14 +341,14 @@ function abwickeln(g, m, W, H, G, min) {
 }
 function belegen(b, m, W, H, G) { for (var i = 0; i < b.n; i++) for (var h = 0; h < 2; h++) { var j = Math.min(b.n - 1, i + h), x = (b.p[i][0] + b.p[j][0]) / 2, y = (b.p[i][1] + b.p[j][1]) / 2, t = b.T[i]; for (var s = -b.U[i] - G; s <= b.O[i] + G; s += 0.6) { var X = Math.round(x + t[1] * s), Y = Math.round(y - t[0] * s); if (X >= 0 && Y >= 0 && X < W && Y < H) m[Y * W + X] = 0; } } }
 /* alle Glieder einer Form; m wird dabei freigeräumt. art 'k' = Kontur, 'g' = gerade: nur schräge und gebogene Glieder */
-function baender(m, W, H, G, min, art) {
+function baender(m, W, H, G, min, art, richt, platz) {
   var L = glieder(m, W, H, { rmin: Math.max(min * 0.55, 5) }), out = [], area = 0, i; for (i = 0; i < m.length; i++) area += m[i];
   L.forEach(function (g) { g.q = (g.L + (g.A ? g.r : 0) + (g.B ? g.r : 0)) / (2 * g.r); }); L = L.filter(function (g) { return g.q > 1.25; }).sort(function (a, b) { return b.q * Math.sqrt(b.L * b.r) - a.q * Math.sqrt(a.L * a.r); });
   function nimm(g, tief) {
     var b = abwickeln(g, m, W, H, G, min); if (!b) return;
     if (b.knick) { if (tief > 3) return; var bi = 0, bd = 1e9; g.p.forEach(function (q, i) { var d = Math.hypot(q[0] - b.knick[0], q[1] - b.knick[1]); if (d < bd) { bd = d; bi = i; } }); [[0, bi, g.A, false], [bi + 1, g.p.length, false, g.B]].forEach(function (t) { var p = g.p.slice(t[0], t[1]); if (p.length < 5) return; var L = 0; for (var i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); var rr = p.map(function (q) { return q[2]; }).sort(function (a, b) { return a - b; })[p.length >> 1]; if (L > rr * 1.6) nimm({ p: p, r: rr, L: L, A: t[2], B: t[3] }, tief + 1); }); return; } var q = b.L / b.wm, schief = b.wi > 9 || b.dreh > 16;
     if (b.a < area * 0.0025 || q < 1.7) return; if (b.a > area * 0.45 && (art === 'g' || b.steil)) return;
-    if (art === 'g' && !schief) return; if (b.steil && q < 2.2) return; if (art === 'g' && q < 2.1) return;
+    if (art === 'g' && !schief) return; if (art === 'k' && richt !== 'beides' && b.wi < 16 && b.dreh < 22 && b.wm > platz && (richt === 'quer') === b.steil) return; if (b.steil && q < 2.2) return; if (art === 'g' && q < 2.1) return;
     // sehr dicke Teile lesen sich mit waagerechten Zeilen besser
     if (b.steil && b.wm > Math.sqrt(area) * 0.42) return;
     out.push(b); belegen(b, m, W, H, G);
@@ -305,7 +389,7 @@ function regionsOf(m, W, H, area) {
 /* Zeilen auf Glieder und Flächen verteilen. Kosten: Verzerrung, Größe nach Wichtigkeit, Lesbarkeit, Wiederholungen */
 function verteile(job, zonen, words, R, ms, frei) {
   var G = job.gap, n = words.length, nein = job.repeat === 'nein', W = words.map(function (w) { return { i: w.i, p: w.p, a: w.vars[0][0], vars: w.vars }; }), Z = zonen, tot = 0, i; Z.forEach(function (r) { tot += r.a; }); Z.forEach(function (r) { r.fr = r.a / tot; r.rows = []; });
-  var sum = 0; W.forEach(function (w) { sum += w.a * KP[w.p] * KP[w.p]; }); var u = Math.sqrt(0.8 * tot / sum), low = Math.max(job.klein || 13, job.minCap), basis = n, viel = Math.min(1, n / 7);
+  var sum = 0; W.forEach(function (w) { sum += w.a * KP[w.p] * KP[w.p]; }); var u = Math.sqrt(0.8 * tot / sum), low = Math.max(job.klein || 13, job.minCap), lieb = words.some(function (w) { return w.p === 1; }), basis = n, viel = Math.min(1, n / 7);
   // größte sinnvolle Höhe: was das passendste Feld für einen Liebling hergibt
   function gross(w) { var b = 0; Z.forEach(function (r) { var h = r.band ? Math.min(r.wm, r.L / (w.a * 1.02)) : r.frei ? Math.sqrt(r.a * 0.5 / w.a) : Math.min(r.h, r.avg / w.a); b = Math.max(b, h); }); return b; }
   function deckel() { var c = 1e9; W.slice(0, basis).forEach(function (w) { if (w.p === 1 || n < 4) c = Math.min(c, gross(w) * 0.92 / KP[w.p]); }); return c; } var uM = deckel(); u = Math.min(u, uM);
@@ -328,11 +412,11 @@ function verteile(job, zonen, words, R, ms, frei) {
     return { hs: hs, s: s };
   }
   function kosten(r) {
-    if (!r.rows.length) return r.frei ? 6 * r.fr : nein ? 2 * r.fr : 9 + 30 * r.fr; var L = anlage(r); if (L.bad) return 60 + 3 * r.rows.length; var c = 0, l = Math.log(L.s), d = Math.max(0, Math.abs(l) - 0.1), da = {}; c += d * d * 16 * (0.45 + 2 * r.fr) + (Math.abs(l) > 0.38 ? 9 * (Math.abs(l) - 0.38) : 0);
+    if (!r.rows.length) return r.frei ? 6 * r.fr : nein ? 2 * r.fr : 9 + 30 * r.fr; var L = anlage(r); if (L.bad) return 60 + 3 * r.rows.length; var c = r.ring ? 25 * (r.rows.length - 1) : 0, l = Math.log(L.s), d = Math.max(0, Math.abs(l) - 0.1), da = {}; c += d * d * 16 * (0.45 + 2 * r.fr) + (Math.abs(l) > 0.38 ? 9 * (Math.abs(l) - 0.38) : 0);
     r.rows.forEach(function (row, i) {
       row.forEach(function (w, j) {
         var o = W[w], h = r.frei ? L.frei * KP[o.p] : L.hs[i], q = Math.log(h / (u * KP[o.p])), wdh = w >= basis;
-        if (h < low) c += (wdh ? 7 : 5) * (low / h - 1) + 0.9; if (wdh) { c += r.frei ? 0.5 : 0.1; var z = Math.log(h / (u * KP[1])); if (z > -0.15) c += 1.6 * (z + 0.15); if (q < 0) c += 0.3 * q * q; } else { c += q * q * (o.p === 1 ? 0.75 : 0.38) * (q < 0 ? 1 : 0.7); if (o.p === 1 && q < -0.3) c += 1.1 * (-0.3 - q); if (o.p >= 3 && q > 0.5) c += 0.8 * (q - 0.5); }
+        if (h < low) c += (wdh ? 7 : 5) * (low / h - 1) + 0.9; if (wdh) { c += r.frei ? 0.5 : 0.1 + 0.16 * Math.min(4, Math.max(0, (zahl[o.i] || 1) - 2)) * viel; var z = Math.log(h / (u * KP[1])); if (z > -0.15) c += 1.6 * (z + 0.15); if (q < 0) c += 0.3 * q * q; } else { c += q * q * (o.p === 1 ? 1 : 0.38) * (q < 0 ? 1 : 0.7); if (o.p === 1 && q < -0.3) c += 2.6 * (-0.3 - q); if (o.p === 1 && r.ring) c += 1.5; if (o.p >= 2 && q > 0.4) c += (o.p === 2 ? 1.6 : 1) * (q - 0.4); var zf = Math.log(h / (u * KP[1])); if (o.p >= 2 && zf > -0.1 && lieb) c += 2.2 * (zf + 0.1); }
         if (!r.frei) { if (da[o.i]) c += 0.3 * viel + 0.04; da[o.i] = 1; if (j && W[row[j - 1]].i === o.i) c += 0.5; if (i) r.rows[i - 1].forEach(function (z) { if (W[z].i === o.i) c += 0.22; }); }
       });
     });
@@ -347,7 +431,7 @@ function verteile(job, zonen, words, R, ms, frei) {
   function zaehl(rows, sg) { rows.forEach(function (q) { q.forEach(function (w) { if (w >= basis) zahl[W[w].i] += sg; }); }); }
   /* Feld neu belegen: passende Zeilenzahl, eigene Namen zuerst, dann Wiederholungen, bis die Zeilen ohne Verzerrung voll sind */
   function fuelle(r) {
-    var eig = []; r.rows.forEach(function (q) { q.forEach(function (w) { if (w < basis) eig.push(w); }); }); var ho = r.band ? r.wm : r.h, la = r.band ? r.L : r.avg, c = u * KP[3] * (1 + R() * 1.5), k = Math.max(1, Math.min(Math.max(1, (ho / low) | 0), Math.round(ho / c))), rows = [], voll = []; for (var i = 0; i < k; i++) { rows.push([]); voll.push(r.band ? r.lam * k : la * k / ho); }
+    var eig = []; r.rows.forEach(function (q) { q.forEach(function (w) { if (w < basis) eig.push(w); }); }); var ho = r.band ? r.wm : r.h, la = r.band ? r.L : r.avg, c = u * KP[3] * (1 + R() * 1.5), k = r.ring ? 1 : Math.max(1, Math.min(Math.max(1, (ho / low) | 0), Math.round(ho / c))), rows = [], voll = []; for (var i = 0; i < k; i++) { rows.push([]); voll.push(r.band ? r.lam * k : la * k / ho); }
     function leer() { var b = 0; for (var i = 1; i < k; i++) if (voll[i] > voll[b]) b = i; return b; }
     eig.sort(function () { return R() - 0.5; }).forEach(function (w) { var b = leer(); rows[b].push(w); voll[b] -= W[w].a + 0.2; });
     for (var t = 0; t < 60; t++) { var b = leer(); if (rows[b].length && voll[b] < 1) break; var w = neu(); if (rows[b].length && W[w].a > voll[b] * 1.5) { var w2 = neu(); if (W[w2].a < W[w].a) w = w2; if (W[w].a > voll[b] * 1.7) { voll[b] = 0; continue; } } rows[b].splice((R() * (rows[b].length + 1)) | 0, 0, w); voll[b] -= W[w].a + 0.2; zahl[W[w].i] += 0.001; }
@@ -423,6 +507,7 @@ function formen(job, Z, V) {
           else { var y2 = y + h * v, z = y2 - K.i0, l2 = K.l.steil ? K.l.o + K.l.s * z : lerp(r.sL, y2), rz = K.r.steil ? K.r.o + K.r.s * z : lerp(r.sR, y2); X = l2 + (rz - l2) * s; Y = r.y0 + y2; }
           M[o++] = X; M[o++] = Y;
         }
+        if (r.tr) for (o = 0; o < M.length; o += 2) { X = M[o]; M[o] = M[o + 1]; M[o + 1] = job.H - X; }
         items.push({ t: 'm', w: W[w].i, p: w >= V.basis ? 3 : W[w].p, nu: NU, nv: NV, m: M, cap: h, vz: Math.exp(Math.abs(Math.log(L.s))), sc: Math.max(Math.abs(K.l.s), Math.abs(K.r.s)) }); x += ww + g;
       }); y += h + G;
     });
@@ -440,9 +525,23 @@ function bereiche(m, W, H, area) {
   }).filter(function (r) { return r.h >= 14 && r.avg >= 16; });
 }
 function packContour(job, m, area, words, R, ms) {
-  var W = job.W, H = job.H, G = job.gap, rest = m.slice(), B = baender(rest, W, H, G, Math.max(job.minCap * 1.3, 10), 'k'), regs = bereiche(rest, W, H, area), Z = B.concat(regs); if (!Z.length) return { items: [], rest: rest };
+  var W = job.W, H = job.H, G = job.gap, rest = m.slice(), wu = Math.sqrt(area), richt = job.richtung, sum = 0, kurz = 1e9, i;
+  words.forEach(function (w) { sum += w.vars[0][0] * KP[w.p] * KP[w.p]; kurz = Math.min(kurz, w.vars[0][0]); });
+  var low = Math.max(job.minCap * 1.3, 10), t = Math.max(wu * 0.055, Math.min(wu * 0.115, Math.sqrt(0.8 * area / sum) * 1.25)), RI = t > low ? ringe(rest, W, H, G, area, t, 2) : [];
+  var B = baender(rest, W, H, G, low, 'k', richt, Math.max(low * 1.4, 16) * kurz), quer = rest, hoch = null;
+  if (richt === 'hoch') { hoch = rest; quer = null; }
+  else if (richt === 'beides') { // schmale hohe Flächen ganz, breite nur an den Seiten senkrecht
+    hoch = new Uint8Array(W * H); quer = new Uint8Array(W * H);
+    regionsOf(rest, W, H, area).forEach(function (r) {
+      var mitte = r.h > r.avg * 1.25 ? null : [r.x0 + r.mw * 0.23, r.x1 - r.mw * 0.23];
+      for (var y = 0; y < r.h; y++) { var z = (r.y0 + y) * W, a = r.L[y], b = r.R[y]; if (!mitte) hoch.fill(1, z + a, z + b); else { if (mitte[0] - G / 2 > a) hoch.fill(1, z + a, z + Math.min(b, Math.floor(mitte[0] - G / 2))); if (mitte[1] + G / 2 < b) hoch.fill(1, z + Math.max(a, Math.ceil(mitte[1] + G / 2)), z + b); var p = Math.max(a, Math.ceil(mitte[0] + G / 2)), q = Math.min(b, Math.floor(mitte[1] - G / 2)); if (q > p) quer.fill(1, z + p, z + q); } }
+    });
+  }
+  var regs = quer ? bereiche(quer, W, H, area) : [], regH = hoch ? bereiche(dreheM(hoch, W, H), H, W, area) : []; regH.forEach(function (r) { r.tr = 1; });
+  var Z = RI.concat(B, regs, regH); if (!Z.length) return { items: [], rest: rest };
   var V = verteile(job, Z, words, R, ms), items = formen(job, Z, V);
   regs.forEach(function (r) { if (!r.rows.length) return; for (var y = 0; y < r.h; y++) rest.fill(0, (r.y0 + y) * W + Math.max(0, r.L[y] - 1), (r.y0 + y) * W + Math.min(W, r.R[y] + 1)); });
+  regH.forEach(function (r) { if (!r.rows.length) return; for (var y = 0; y < r.h; y++) for (var x = Math.max(0, r.L[y] - 1); x < Math.min(H, r.R[y] + 1); x++) rest[(H - 1 - x) * W + r.y0 + y] = 0; });
   return { items: items, rest: rest };
 }
 
@@ -451,25 +550,42 @@ function addRepeats(words, count, p) { var o = words.slice(), k = 0, s = words.s
 self.onmessage = function (ev) {
   var j = ev.data, t0 = Date.now(), R = RNG(j.seed);
   try {
-    var e = erode(j.mask, j.W, j.H, j.pad), area = e.n, words = j.words, items, n = words.length;
+    var W = j.W, H = j.H, e = erode(j.mask, W, H, j.pad), area = e.n, words = j.words, items, n = words.length, z;
     if (area < 400 || !n) { self.postMessage({ id: j.id, variant: j.variant, items: [], error: 'leer' }); return; }
-    var nie = j.repeat === 'nein'; j.klein = Math.max(j.minCap, Math.min(13, Math.sqrt(area) * 0.03));
+    var richt = j.richtung = j.richtung || 'beides', nie = j.repeat === 'nein', wu = Math.sqrt(area), klein = Math.max(j.minCap, Math.min(13, wu * 0.03)); j.klein = klein;
+    // senkrecht wird gedreht gesetzt und zurückgedreht
+    function gerade(mask, tu) { if (richt !== 'hoch') return tu(j, mask); return zurueck(tu(dreheJ(j), dreheM(mask, W, H)), H); }
+    function kappe(items, q) { var c = items.filter(function (b) { return b.t === 'r'; }).map(function (b) { return Math.min(b.r ? b.W : b.H, 90); }).sort(function (a, b) { return a - b; }); return c.length ? c[Math.min(c.length - 1, (c.length * q) | 0)] : 0; }
+    function schon(items) { var o = {}; items.forEach(function (b) { o[b.w] = 1; }); return o; }
+    function fuellen(items, rest, top, low, bunt, dichte) { return gerade(uebrig(rest, items, W, H, j.gap), function (J, M) { return kacheln(J, M, words, R, area, { quer: 1, hoch: richt === 'beides', top: top, low: low, lang: top * 11, tief: top * 4.2, bunt: bunt, dichte: dichte, schon: schon(items), ms: 1300 }); }); }
     if (j.variant === 'kontur') {
-      var res = packContour(j, e.m, area, words, R, j.ms * 0.85); items = res.items;
-      if (!nie) { var ra = 0; for (var z = 0; z < res.rest.length; z++) ra += res.rest[z]; if (ra > 300) { j.minCap = Math.max(j.minCap, j.klein * 0.85); items = items.concat(fillGaps(j, res.rest, [], words, R, area)); } }
+      var res = packContour(j, e.m, area, words, R, j.ms * 0.8); items = res.items;
+      if (!nie) { var lo = Math.max(j.minCap, klein * 0.85), f = fuellen([], res.rest, Math.max(lo * 1.5, wu * 0.05), lo, 0, 0.7); wachse(f, res.rest, W, H, j.gap, words, 300); items = items.concat(f); }
     } else {
       // schräge und gebogene Glieder zuerst, der Rest wird gerade gesetzt
-      var rest = e.m.slice(), B = baender(rest, j.W, j.H, j.gap, Math.max(j.minCap * 1.3, 10), 'g'), ar = 0; for (z = 0; z < rest.length; z++) ar += rest[z]; var wf = words, fertig = [];
+      var rest = e.m.slice(), B = baender(rest, W, H, j.gap, Math.max(j.minCap * 1.3, 10), 'g'), ar = 0; for (z = 0; z < rest.length; z++) ar += rest[z]; var wf = words, fertig = [];
       if (B.length) {
         var Z = B.slice(), F = { frei: 1, a: ar * 0.92, rows: [] }; if (ar > area * 0.03) Z.push(F); var V = verteile(j, Z, words, R, Math.min(900, j.ms * 0.3)); fertig = formen(j, Z, V);
         wf = []; (F.rows[0] || []).forEach(function (w) { if (w < V.basis) wf.push(words[w]); }); if (!nie && ar > area * 0.03) { var hat = {}; wf.forEach(function (w) { hat[w.i] = 1; }); words.slice().sort(function (a, b) { return a.p - b.p; }).forEach(function (w) { if (!hat[w.i] && (wf.length < 3 || w.p === 1 && wf.length < n)) wf.push(w); }); }
       }
-      items = []; if (wf.length && ar > 300) {
-        if (j.variant === 'mosaik') items = packStraight(j, rest, ar, wf, wf.length < 5 ? 0.55 : 0.74, R, j.ms * (B.length ? 0.6 : 0.85));
-        else { var w2 = wf; if (j.repeat === 'ja') w2 = addRepeats(wf, Math.max(wf.length + 10, 30), 4); else if (!nie && wf.length < 14) w2 = addRepeats(wf, Math.max(wf.length, Math.round(18 * Math.min(1, ar / area * 1.2))), 4); items = packStraight(j, rest, ar, w2, 0.8, R, j.ms * (B.length ? 0.7 : 1)); }
+      items = []; var ms = j.ms * (B.length ? 0.62 : 0.82), low, top;
+      if (wf.length && ar > 300) {
+        if (j.variant === 'mosaik' && !nie) {
+          // nur die wichtigen Namen groß, alles andere wird Kachel
+          var st = {}, mn = 9; wf.forEach(function (w) { st[w.p] = 1; mn = Math.min(mn, w.p); }); var gr = Object.keys(st).length > 1 ? wf.filter(function (w) { return w.p === mn; }) : []; if (gr.length > 9) gr = gr.slice(0, 9);
+          if (gr.length) { j.eng = 1; items = gerade(rest, function (J, M) { return packStraight(J, M, ar, gr, 0.15 + 0.1 * Math.min(1, gr.length / 5), R, ms * 0.5); }); }
+        } else {
+          var w2 = wf; if (!nie) { var ziel = j.repeat === 'ja' ? Math.max(wf.length + 10, 30) : Math.round(12 * Math.min(1, ar / area * 1.2)); if (wf.length < ziel) w2 = addRepeats(wf, ziel, 4); }
+          j.hw = j.variant === 'klar' ? 0.8 : 1; items = gerade(rest, function (J, M) { return packStraight(J, M, ar, w2, 0.8, R, ms); });
+        }
+        if (!j.eng) wachse(items, rest, W, H, j.gap, words, 250);
       }
-      if (!nie) { if (j.variant === 'mosaik') j.minCap = Math.max(j.minCap, j.klein * 0.92); else { j.lowF = 0.62; j.minCap = Math.max(j.minCap, j.klein * 0.95); } items = items.concat(fillGaps(j, rest, items, words, R, area)); }
-      items = fertig.concat(items);
+      if (!nie) {
+        if (j.variant === 'mosaik') { low = Math.max(j.minCap, klein * 0.95, wu * 0.016); top = Math.max(low * 1.5, Math.min(wu * (0.105 - 0.045 * Math.min(1, n / 30)), (kappe(items, 0) || 1e9) * 0.6)); }
+        else { low = Math.max(j.minCap, klein * 0.95, wu * 0.0125, 0.6 * kappe(items, 0.15)); top = Math.max(low * 1.3, Math.min(kappe(items, 0.4) || 30, wu * 0.075)); }
+        var fu = fuellen(items, rest, top, low, j.variant === 'mosaik', j.variant === 'mosaik' ? 1.1 : 0.6); items = items.concat(fu);
+      }
+      wachse(items, rest, W, H, j.gap, words, 500); items = fertig.concat(items);
     }
     self.postMessage({ id: j.id, variant: j.variant, items: items, area: area, ms: Date.now() - t0 });
   } catch (err) { self.postMessage({ id: j.id, variant: j.variant, items: [], error: String(err && err.stack || err) }); }
