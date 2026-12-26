@@ -16,7 +16,7 @@
   function spiel(ganz) {
     if (api.laeuft) return api.ende; api.laeuft = true; api.bald = new Promise(function (r) { los = r; }); api.ende = new Promise(function (r) { auf = r; });
     var box = doc.getElementById('startfilm'); if (!box) { box = doc.createElement('div'); box.id = 'startfilm'; doc.body.appendChild(box); } box.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button">' + (EN ? 'Skip' : 'Überspringen') + '</button>'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', EN ? 'Intro' : 'Startfilm'); box.hidden = false; doc.documentElement.classList.add('mit-film');
-    var cv = box.firstChild, x = cv.getContext('2d'), W = 0, H = 0, FERN = 1.7, TIEF = 1.15, GLEIT = 2.5, NAH = FERN + TIEF, SCHNITT = NAH + GLEIT, OFF = SCHNITT + 1.55, ENDE = OFF + .6, t = ganz ? 0 : SCHNITT, vor = 0, weg = false, ueber = false, halt0 = 0;
+    var cv = box.firstChild, x = cv.getContext('2d'), W = 0, H = 0, FERN = 1.7, TIEF = 1.15, GLEIT = 2.5, NAH = FERN + TIEF, SCHNITT = NAH + GLEIT, OFF = SCHNITT + 1.55, ENDE = OFF + .6, t = ganz ? 0 : SCHNITT, vor = 0, weg = false, ueber = false, halt0 = 0, lahm = 0;
     function mass() { var d = Math.min(2, root.devicePixelRatio || 1), b = box.getBoundingClientRect(), q = Math.min(1, Math.sqrt(2.6e6 / (b.width * b.height * d * d || 1))); W = cv.width = Math.round(b.width * d * q); H = cv.height = Math.round(b.height * d * q); }
     mass(); root.addEventListener('resize', mass);
     function raus() { if (!weg) { weg = true; if (t < OFF) { ueber = t < SCHNITT; halt0 = t; t = OFF; } } } box.onclick = raus; function taste(e) { if (e.key === 'Tab') return; raus(); } doc.addEventListener('keydown', taste);
@@ -63,7 +63,7 @@
       if (t < SCHNITT) { A(); klinge(pr(t, SCHNITT - .16, .16)); } else if (t < SCHNITT + .46 && ganz) { C(); haelften(pr(t, SCHNITT, .46), A); } else if (t < OFF) { C(); klinge(pr(t, OFF - .14, .14)); } else haelften(pr(t, OFF, ENDE - OFF), ueber ? A : C);
     }
     function lauf(z) {
-      var dt = vor ? Math.min(.045, (z - vor) / 1000) : 0; vor = z; t += dt; bild(); if (t >= OFF) { los(); box.classList.add('offen'); }
+      var d0 = vor ? (z - vor) / 1000 : 0, dt = Math.min(.11, d0); vor = z; lahm = d0 > .3 ? lahm + 1 : 0; if (lahm > 3 && t < OFF) raus(); t += dt; /* langsame Geräte: größere Sprünge, und wenn gar nichts mehr geht, gleich zur Seite */ bild(); if (t >= OFF) { los(); box.classList.add('offen'); }
       if (t < ENDE) { requestAnimationFrame(lauf); return; } root.removeEventListener('resize', mass); doc.removeEventListener('keydown', taste); box.hidden = true; box.classList.remove('offen'); box.innerHTML = ''; doc.documentElement.classList.remove('mit-film'); api.laeuft = false; auf();
     }
     var bereit = false; function start() { if (bereit) return; bereit = true; requestAnimationFrame(lauf); } setTimeout(start, 900); if (doc.fonts && doc.fonts.load) doc.fonts.load('40px Dela').then(start, start); else start(); return api.ende;
