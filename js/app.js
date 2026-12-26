@@ -1,4 +1,4 @@
-/* Silbenschnitt – Oberfläche */
+/* NameYourFrame – Oberfläche */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -142,8 +142,8 @@
   function anleitung() {
     $$('[data-bilder]').forEach(function (o) { o.innerHTML = BILDER.map(function (b, i) { return '<li data-nr="' + (i + 1) + '" data-s="' + b[3] + '"><img src="img/anleitung/' + (EN ? 'en-' : '') + (i + 1) + '.webp" alt="' + esc(b[2]) + '" loading="lazy" width="760" height="760"><h4><b>' + (i + 1) + '</b><span>' + b[0] + '</span></h4><p>' + b[1] + '</p></li>'; }).join(''); });
     $$('[data-film]').forEach(function (k) {
-      var art = matchMedia('(max-width:700px)').matches ? 'hoch' : 'quer'; k.classList.add(art); k.innerHTML = '<video playsinline preload="none" poster="video/anleitung-' + art + (EN ? '-en' : '') + '.webp" aria-label="Film: Silbenschnitt Schritt für Schritt"></video><button type="button" class="filmstart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Film abspielen</span></button>'; var v = $('video', k), b = $('button', k);
-      b.onclick = function () { if (!v.src) v.src = 'video/anleitung-' + art + (EN ? '-en' : '') + '.mp4'; b.hidden = true; v.controls = true; $$('video').forEach(function (o) { if (o !== v) o.pause(); }); var p = v.play(); if (p) p.catch(function () { b.hidden = false; }); }; v.addEventListener('ended', function () { v.controls = false; b.hidden = false; $('span', b).textContent = 'Noch einmal'; v.load(); });
+      var art = matchMedia('(max-width:700px)').matches ? 'hoch' : 'quer'; k.classList.add(art); k.innerHTML = '<video playsinline preload="none" poster="video/trailer-' + art + (EN ? '-en' : '') + '.webp" aria-label="Trailer: NameYourFrame in 28 Sekunden"></video><button type="button" class="filmstart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Trailer, 28 Sekunden</span></button>'; var v = $('video', k), b = $('button', k);
+      b.onclick = function () { if (!v.src) v.src = 'video/trailer-' + art + (EN ? '-en' : '') + '.mp4'; b.hidden = true; v.controls = true; $$('video').forEach(function (o) { if (o !== v) o.pause(); }); var p = v.play(); if (p) p.catch(function () { b.hidden = false; }); }; v.addEventListener('ended', function () { v.controls = false; b.hidden = false; $('span', b).textContent = 'Noch einmal'; v.load(); });
     });
     var d = $('#anleitung'); $$('[data-anleitung]').forEach(function (b) { b.onclick = function () { $$('[data-nr]', d).forEach(function (l) { l.classList.toggle('hier', !$('#ansicht-studio').hidden && l.dataset.s === S.step); }); d.showModal(); $('.ainhalt', d).scrollTop = 0; $('#at').focus(); }; }); $('#anleitungzu').onclick = function () { d.close(); }; d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { $('video', d).pause(); });
     $('#filmnochmal').onclick = function () { go('start'); window.scrollTo({ top: 0, behavior: 'instant' }); if (window.Startfilm) Startfilm.spiel(true); };
@@ -191,6 +191,8 @@
   function zu() { return !breit.matches && !R.vor && !document.documentElement.classList.contains('vollbild'); }
   function vorschau(an) { R.vor = !!an; $('#studio').classList.toggle('vzu', !R.vor); var b = $('#vorschauknopf'); b.setAttribute('aria-expanded', String(R.vor)); $('#vorschautext').textContent = R.vor ? 'Vorschau ausblenden' : 'Vorschau anzeigen'; if (shape()) { stage.stop(); redraw(false); } }
   $('#vorschauknopf').onclick = function () { vorschau(!R.vor); };
+  /* Tablet: Platz genug, die Vorschau steht von Anfang an offen */
+  var tafel = matchMedia('(min-width:600px) and (max-width:1099px) and (min-height:501px)'); tafel.addEventListener('change', function () { vorschau(tafel.matches); }); if (tafel.matches) setTimeout(function () { vorschau(true); }, 0);
   var miniT; function mini(D) {
     clearTimeout(miniT); miniT = setTimeout(function () {
       if (!zu()) return; var c = $('#minibild'), t = document.createElement('canvas'); t.width = c.width; t.height = c.height; var fertigMini = function () { c.getContext('2d').drawImage(t, 0, 0); };
@@ -629,12 +631,11 @@
     return { id: 'szene' + S.product + S.room, fit: function (W, H) { return Scene.fit(sceneOpts(D), W, H, 1); }, rect: function () { return Scene.printRect(sceneOpts(D)); }, move: true, size: isCloth(), hint: function () { return S.step === 'produkt' && S.pw; }, guide: isCloth() ? function () { return Math.abs(S.pos[S.side][0]) < 0.05; } : null,
       paint: function (c, v, fast) { var o = sceneOpts(D), big = Math.max(o.artW, o.artH), px = v.k * (isCloth() ? Scene.printRect(o).cm : Scene.room(S.room).px) * big; o.art = artwork(D, fast && art.c ? Math.max(art.c.width, art.c.height) : SCHARF); return Scene.paint(c, o, v); } };
   }
-  /* Lage der Namen als Anteil des Motivs, damit das Wasserzeichen jeden größeren trifft */
+  /* Raster der Form für die verwaschene Stelle */
   function kaesten(D) {
-    if (D._k) return D._k; var k = D.paths.map(function (q) { return [q.x0 / D.S.W, q.y0 / D.S.H, (q.x1 - q.x0) / D.S.W, (q.y1 - q.y0) / D.S.H]; }), c = Schutz.mk(90 * D.S.W / Math.max(D.S.W, D.S.H), 90 * D.S.H / Math.max(D.S.W, D.S.H)), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / D.S.W, c.height / D.S.H); D.S.out.forEach(function (o) { x.fill(o, D.S.rule); }); var p = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height); for (var i = 0; i < a.length; i++) a[i] = p[i * 4 + 3] > 40 ? 1 : 0;
-    k.maske = { W: c.width, H: c.height, a: a }; return (D._k = k);
+    if (D._k) return D._k; var q = 96 / Math.max(D.S.W, D.S.H), c = Schutz.mk(D.S.W * q, D.S.H * q), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / D.S.W, c.height / D.S.H); D.S.out.forEach(function (o) { x.fill(o, D.S.rule); }); var p = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height); for (var i = 0; i < a.length; i++) a[i] = p[i * 4 + 3] > 40 ? 1 : 0; return (D._k = { W: c.width, H: c.height, a: a });
   }
-  /* Farben des Wasserzeichens: die des Motivs */
+  /* Farben des Motivs, die Grundfarbe zuerst */
   function zeichenfarben() { var l = S.vt === 'bunt' ? palette().slice(0, 4) : [S.t1, S.t2, S.t3]; if (S.bgMode === 'farbe' || S.bgMode === 'verlauf') l.unshift(S.bg1); if (S.bgMode === 'ohne') l.unshift(isCloth() ? S.gcolor : S.out === 'farbe' ? S.base : '#17161b'); return l; }
   var SCHARF = 1000; /* längste Seite des Motivs in jeder Vorschau, in Pixeln */
   /* Motivansicht: die ganze Druckfläche in Einheiten des Motivs */
@@ -644,8 +645,8 @@
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.save(); x.shadowColor = 'rgba(27,26,31,.28)'; x.shadowBlur = 26; x.shadowOffsetY = 8; x.fillStyle = '#fff'; x.fillRect(X, Y, w, h); x.restore();
     if (S.out === 'ohne' || klar()) { if (S.product === 'metall') { x.fillStyle = '#c6c9cc'; x.fillRect(X, Y, w, h); } else { x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.fillStyle = S.product === 'acryl' ? '#e2e2e6' : '#efeff1'; for (var i = 0, s = 14; i * s < w; i++) for (var j = 0; j * s < h; j++) if ((i + j) % 2) x.fillRect(X + i * s, Y + j * s, s, s); x.restore(); } } if (S.out !== 'ohne') back(x, X, Y, w, h);
   }; }
-  /* Wasserzeichen über der Form, während die Namen einfliegen */
-  function deck(D) { return function (x, v) { var q = v.k; Schutz.decke(x, -v.x * q, -v.y * q, D.S.W * q, D.S.H * q, zeichenfarben(), kaesten(D)); }; }
+  /* Die verwaschene Stelle liegt auch über den Namen, während sie einfliegen */
+  function deck(D) { return function (x, v) { var q = v.k, t = Schutz.mk(x.canvas.width, x.canvas.height); Motif.draw(t.getContext('2d'), D, style(), -v.x * q, -v.y * q, q); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(Schutz.fleck(t, -v.x * q, -v.y * q, D.S.W * q, D.S.H * q, zeichenfarben(), kaesten(D)), 0, 0); }; }
   function motifView(D) {
     return { id: 'motiv', fit: function (W, H) { var a = area(D), g = isCloth() && !a.panel ? 0.86 : 0.92, k = Math.min(W * g / a.w, H * g / a.h), w = W / k, h = H / k; return { k: k, x: a.x + a.w / 2 - w / 2, y: a.y + a.h / 2 - h / 2, base: { x: a.x + a.w / 2 - w / 2, y: a.y + a.h / 2 - h / 2, w: w, h: h } }; },
       paint: function (c, v) {
@@ -699,7 +700,7 @@
     var mp = P.W * P.H / 1e6; if (mp > 160) ex += ' Die Datei ist sehr groß, das Speichern dauert auf dem Handy eine Weile.'; a.className = 'ampel ' + c; a.innerHTML = '<b>' + t[0] + '</b>' + t[1] + '<br>Datei: ' + de(P.w) + ' × ' + de(P.h) + ' cm, ' + de(P.W, 0) + ' × ' + de(P.H, 0) + ' Pixel.' + ex;
   }
   $('#dpiwahl').addEventListener('change', function () { this._own = this.value === 'eigen'; if (!this._own) S.dpi = +this.value; sync(); save(); });
-  function fname(x) { var s = shape(), n = ((s.gn && s.gn !== s.name ? s.gn + ' ' : '') + (s.name || 'motiv')).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'motiv'; return 'silbenschnitt-' + n + T('-' + S.variant + x); }
+  function fname(x) { var s = shape(), n = ((s.gn && s.gn !== s.name ? s.gn + ' ' : '') + (s.name || 'motiv')).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'motiv'; return 'nameyourframe-' + n + T('-' + S.variant + x); }
   function msg(t, bad) { var m = $('#ladenmeldung'); m.className = 'meldung' + (bad ? ' fehler' : ''); m.textContent = t; }
   function savePNG(kind) {
     var P = plan(kind), st = style(), bar = $('#fortschritt'), btn = $('#speichern'), wm = $('#weissmaske'), bg = kind === 'pngbg', opaque = bg && !(P && P.panel && S.oRund) && !(klar() && !(isCloth() && S.out === 'ohne')); if (!P) return Promise.resolve(); if (P.W > 32000 || P.H > 32000 || P.W * P.H > 6e8) { msg('Das ist zu groß für eine einzelne Datei. Nimm weniger dpi oder ein kleineres Format.', true); return Promise.resolve(); }
@@ -713,7 +714,7 @@
   function asJpg(im) { var k = Math.min(1, 3000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.92); }
   function szenenJpg(D) {
     var cv = document.createElement('canvas'), o = sceneOpts(D), cl = isCloth(); cv.width = cl ? 1600 : 1800; cv.height = 1800; o.art = artwork(D, SCHARF); var f = Scene.fit(o, cv.width, cv.height); if (!cl) { cv.height = Math.round(f.base.h * f.k); cv.width = Math.round(f.base.w * f.k); f = Scene.fit(o, cv.width, cv.height); }
-    return Scene.paint(cv, o, f).then(function () { Schutz.ki(cv); return new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', 0.92); }); }).then(Schutz.jpg);
+    return Scene.paint(cv, o, f).then(function () { Schutz.ki(cv, T('Szene mit KI erzeugt. Kopierschutz unten rechts im Motiv, das Original ist fehlerfrei.')); return new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', 0.92); }); }).then(Schutz.jpg);
   }
   /* Teilen über das Menü des Geräts, zum Beispiel an einen Messenger. Nur dort sichtbar, wo es das gibt. */
   (function () {
@@ -726,10 +727,10 @@
     if (b && voll && !isCloth() && S.bleed) { var q = S.bleed / (m.k * 10); b.x -= q; b.y -= q; b.w += 2 * q; b.h += 2 * q; if (b.box) { var kx = b.w / (b.w - 2 * q), ky = b.h / (b.h - 2 * q); b.box = { x: b.box.x * kx, y: b.box.y * ky, w: b.box.w * kx, h: b.box.h * ky }; } }
     return Motif.toSVG(D, st, m.k * 10, st.img ? asJpg(st.img) : null, b);
   }
-  if (KASSE) { $('#agbhinweis').textContent = 'Bestellen geht, sobald Du den Haken setzt.'; var kl = $$('.dateiarten label'); kl[1].hidden = kl[2].hidden = true; $('.dateiarten').classList.add('zwei'); $('#weissmaske').closest('details').style.display = 'none'; kl[0].querySelector('span').innerHTML = '<b>Druckdateien ohne Wasserzeichen</b>PNG transparent, PNG mit Hintergrund und SVG<i id="kassenpreis"></i>'; KASSE.preis().then(function (p) { $('#kassenpreis').textContent = p; $('#kassenpreis').style.cssText = 'display:block;font:400 1.3rem Dela;margin-top:6px'; }).catch(function () {}); }
-  /* Bestellen statt Speichern, sobald js/kasse.js eingebunden ist. Die Vorschau im Fenster trägt das Wasserzeichen. */
+  if (KASSE) { $('#agbhinweis').textContent = 'Bestellen geht, sobald Du den Haken setzt.'; var kl = $$('.dateiarten label'); kl[1].hidden = kl[2].hidden = true; $('.dateiarten').classList.add('zwei'); $('#weissmaske').closest('details').style.display = 'none'; kl[0].querySelector('span').innerHTML = '<b>Fehlerfreie Druckdateien</b>PNG transparent, PNG mit Hintergrund und SVG<i id="kassenpreis"></i>'; KASSE.preis().then(function (p) { $('#kassenpreis').textContent = p; $('#kassenpreis').style.cssText = 'display:block;font:400 1.3rem Dela;margin-top:6px'; }).catch(function () {}); }
+  /* Bestellen statt Speichern, sobald js/kasse.js eingebunden ist. Die Vorschau im Fenster trägt den Kopierschutz. */
   function bestelldaten(nurSchau) {
-    var D = current(), s = shape(), m = layout(D), d = { titel: s.gn && s.gn !== s.name && S.shape !== 'eigene' ? s.gn + ' ' + s.name : S.shape === 'eigene' ? T('Eigenes Foto') : s.name || 'Motiv', masse: isCloth() ? de(m.w) + ' × ' + de(m.h) + ' cm' : de(S.wcm) + ' × ' + de(S.hcm) + ' cm', dpi: S.dpi, datei: fname('').replace(/^silbenschnitt-/, '') };
+    var D = current(), s = shape(), m = layout(D), d = { titel: s.gn && s.gn !== s.name && S.shape !== 'eigene' ? s.gn + ' ' + s.name : S.shape === 'eigene' ? T('Eigenes Foto') : s.name || 'Motiv', masse: isCloth() ? de(m.w) + ' × ' + de(m.h) + ' cm' : de(S.wcm) + ' × ' + de(S.hcm) + ' cm', dpi: S.dpi, datei: fname('').replace(/^nameyourframe-/, '') };
     if (nurSchau) { d.vorschau = artwork(D, 480); return d; } var alt = S.out; d.svgHintergrund = svgText(D, true); S.out = 'ohne'; try { d.svg = svgText(D); } finally { S.out = alt; } return d;
   }
   $('#speichern').onclick = function () {
@@ -748,11 +749,24 @@
     function schritt() { ist += (ziel - ist) * .32; if (Math.abs(ziel - ist) < .001) { setze(ziel); lauf = 0; return; } setze(ist); lauf = requestAnimationFrame(schritt); }
     function hin(x) { selbst = false; ziel = Math.max(0, Math.min(1, x)); i.value = Math.round(ziel * 100); if (!lauf) lauf = requestAnimationFrame(schritt); }
     function ort(e) { var r = v.getBoundingClientRect(); hin(((e.clientX - r.left) / r.width - .06) / .88); }
-    v.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch' || e.buttons) ort(e); }); v.addEventListener('pointerdown', ort); i.addEventListener('input', function () { hin(this.value / 100); });
-    /* einmal von selbst hin und her, bis jemand die Maus nimmt */
-    var P = [[0, .5], [500, .5], [1500, .92], [3100, .1], [4300, .5]];
-    function zeig(z) { if (!selbst) return; if (!t0) t0 = z; var t = z - t0; if (t >= P[4][0]) { setze(.5); return; } for (var k = 1; k < P.length; k++) if (t < P[k][0]) { var q = (t - P[k - 1][0]) / (P[k][0] - P[k - 1][0]); q = q * q * (3 - 2 * q); setze(P[k - 1][1] + (P[k][1] - P[k - 1][1]) * q); break; } requestAnimationFrame(zeig); }
-    if (Buehne.ruhig() || !window.IntersectionObserver) return; new IntersectionObserver(function (l, o) { if (l[0].isIntersecting && !document.documentElement.classList.contains('mit-film')) { o.disconnect(); requestAnimationFrame(zeig); } else if (l[0].isIntersecting) { o.unobserve(v); setTimeout(function () { o.observe(v); }, 500); } }, { threshold: .6 }).observe(v);
+    function fertig() { v.classList.add('beruehrt'); }
+    var finger = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), ab = null, da = false;
+    v.addEventListener('pointerdown', function (e) { ab = e.clientX; ort(e); if (e.pointerType !== 'touch') fertig(); });
+    v.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') { if (ab === null) return; if (Math.abs(e.clientX - ab) > 10) fertig(); } ort(e); });
+    /* Nur gerollt und nicht geschoben: Der Hinweis läuft weiter */
+    function los() { ab = null; if (!v.classList.contains('beruehrt') && finger) { selbst = true; t0 = 0; anfang = ist; if (da) starte(); } }
+    v.addEventListener('pointercancel', los); v.addEventListener('pointerup', los); i.addEventListener('input', function () { fertig(); hin(this.value / 100); });
+    /* Von selbst hin und her: mit der Maus einmal, auf Handy und Tablet mit der Hand, bis jemand schiebt */
+    var P = [[0, .5], [500, .5], [1500, .92], [3100, .1], [4300, .5]], anfang = .5, an = false, runde = 0;
+    if (finger) P = [[0, .5], [600, .5], [1700, .84], [2300, .84], [3900, .1], [4500, .1], [5600, .5]];
+    function starte() { if (!an && selbst) { an = true; requestAnimationFrame(zeig); } }
+    function zeig(z) {
+      if (!selbst || !da) { an = false; return; } if (!t0) t0 = z; var t = z - t0, n = P.length - 1;
+      if (t >= P[n][0]) { setze(.5); ziel = .5; anfang = .5; if (finger && ++runde < 12) { t0 = z; } else { an = selbst = false; return; } t = 0; }
+      for (var k = 1; k <= n; k++) if (t < P[k][0]) { var a = k === 1 ? anfang : P[k - 1][1], q = (t - P[k - 1][0]) / (P[k][0] - P[k - 1][0]); q = q * q * (3 - 2 * q); setze(a + (P[k][1] - a) * q); ziel = ist; break; } requestAnimationFrame(zeig);
+    }
+    if (Buehne.ruhig() || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (l) { var q = l[l.length - 1]; da = q.isIntersecting; if (!da) { t0 = 0; anfang = ist; return; } (function warte() { if (!da) return; if (document.documentElement.classList.contains('mit-film')) setTimeout(warte, 300); else starte(); })(); }, { threshold: .5 }).observe(v);
   })();
 
   ebeneAusForm(); namenListe(); histButtons(); buildStart(); route(); loadShape().then(function () { platzhalter(); sync(); }).catch(function () {});

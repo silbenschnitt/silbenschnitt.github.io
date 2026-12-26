@@ -1,4 +1,4 @@
-/* Silbenschnitt – Studio: links arbeiten, in der Mitte die Namen, rechts die Vorschau. Flächen sind weiß, Linien trennen. */
+/* NameYourFrame – Studio: links arbeiten, in der Mitte die Namen, rechts die Vorschau. Flächen sind weiß, Linien trennen. */
 .im-studio{--skala:0px}.im-studio .fuss{display:none}.im-studio .kopf{--kopf:calc(56px + var(--oben))}html.im-studio{--kopf:calc(56px + var(--oben));scroll-padding-top:calc(var(--kopf) + var(--skala) + 12px)}
 [tabindex="-1"]:focus-visible{outline:0!important;box-shadow:none!important}.studio h2{font-size:1.55rem;outline:0}.studio h3{font-size:1.02rem;margin:0 0 8px;outline:0}.klein:not(.knopf){font-size:.94rem;color:var(--grau);line-height:1.4}
 
@@ -232,3 +232,22 @@ progress{width:100%;margin-top:12px}
 /* Eigenes Foto: Hochladen steht oben, der Weg zurück unten */
 #fotoebene>.datei{margin-bottom:12px}#fotoebene>.themen{margin-top:14px}.themen::before{content:"";display:inline-block;width:9px;height:9px;margin:0 9px 1px 2px;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(45deg)}#wortebene .zeile{margin-top:12px}
 .segment.teile{grid-template-columns:repeat(6,minmax(0,1fr))}.segment.teile label{grid-column:span 2}.segment.teile label:nth-child(n+4){grid-column:span 3}.segment.teile span{padding-inline:4px}.segment.teile label:nth-child(4) span{border-left:0}.segment.teile label:nth-child(n+4) span{border-top:1.5px solid var(--tinte)}.fart{margin-bottom:12px}.fhinweis{margin:10px 0 4px;font-size:.98rem}#fgesicht,#fumriss{margin-bottom:10px}
+/* Hinweis auf den Kopierschutz: steht deutlich unter jeder Vorschau */
+.schutzzeile{display:flex;align-items:center;justify-content:center;gap:9px;margin:8px 0;padding:0;font-size:clamp(.8rem,.85vw,.95rem);line-height:1.3;color:var(--tinte);text-align:center}.schutzzeile b{background:var(--gelb);border:1.5px solid var(--tinte);padding:3px 9px}
+@media (max-width:1099px){.schutzzeile{gap:4px 8px;font-size:.86rem;margin:4px 0}.schutzzeile b{padding:1px 7px}}
+
+/* ===== Tablet hochkant: große Vorschau oben, darunter die Kategorien ===== */
+@media (min-width:600px) and (max-width:1099px) and (min-height:501px) and (orientation:portrait){
+  .studio:not(.vzu) .buehne,.studio:not(.vzu) .buehne[data-s]{height:47dvh;padding:10px 24px 0}.eingaben{padding-left:24px;padding-right:24px}.buehnenkopf .segment{min-width:180px}.buehnenkopf .segment span{min-height:44px;font-size:1.05rem}.schutzzeile{font-size:1rem;margin:8px 0}#vorschauknopf{margin:4px -24px 0;width:calc(100% + 48px);padding:4px 24px;min-height:46px}
+  .hauptkopf button{min-height:68px}.zahl,.pfeil{width:60px}.zahl{font-size:1.4rem}.hauptkopf b{font-size:1.3rem}.hauptkopf small{font-size:1.06rem}.hauptkopf span{padding:8px 18px;gap:0 18px}
+  .tippt .studio:not(.vzu) .buehne[data-s]{height:34dvh}
+}
+/* ===== Tablet quer: links die Kategorien, rechts bleibt die Vorschau stehen ===== */
+@media (min-width:700px) and (max-width:1099px) and (min-height:501px) and (orientation:landscape){
+  .studio:not(.vzu){display:grid;grid-template-columns:minmax(0,1fr) 47%;align-items:start}.studio:not(.vzu) .arbeit{grid-column:1;grid-row:1;min-width:0}
+  .studio:not(.vzu) .buehne,.studio:not(.vzu) .buehne[data-s]{order:0;grid-column:2;grid-row:1;position:sticky;top:var(--kopf);height:calc(100dvh - var(--kopf) - 58px - env(safe-area-inset-bottom));min-height:0;border-bottom:0;border-left:3px solid var(--tinte);padding:10px 14px 0}.studio:not(.vzu) #vorschauknopf{display:none}.schutzzeile{font-size:.92rem}
+  .tippt .studio:not(.vzu) .buehne[data-s]{top:0;height:calc(100dvh - 8px)}
+}
+/* ab Tablet: genug Platz für mehr Kacheln nebeneinander */
+@media (min-width:600px) and (max-width:860px) and (min-height:501px){.produktwahl{grid-template-columns:repeat(4,minmax(0,1fr))}.produktwahl button{min-height:112px;font-size:1rem}.produktwahl svg{width:46px}.formgitter,.formgitter[data-e]{--spalten:5}.formgitter[data-e=ansicht]{--spalten:4}.formgitter button{font-size:.95rem}.formgitter svg,.formgitter[data-e=thema] svg{height:80px}.reihe{grid-template-columns:44px minmax(0,1fr) 44px}.farbwelten{grid-template-columns:repeat(6,minmax(0,1fr))}.farbwelten button[data-look]{font-size:.86rem}#gruppen button{font-size:.95rem}.eigenwahl button{flex-direction:row;align-items:center;gap:14px;font-size:.98rem}.eigenwahl b{font-size:1.15rem}.eigenwahl svg{width:46px;height:46px}.dateiarten{grid-template-columns:1fr 1fr}.namenliste li,#namenplatz1 .namenliste li{grid-template-columns:24px minmax(0,1fr) auto 40px;grid-template-rows:none;height:54px;gap:0 8px;padding:0;margin:0;border:0}.nkreihe{grid-column:auto;grid-row:auto;height:calc(100% - 6px)}.nk,#namenplatz1 .nk{flex:none;min-width:92px}.minus{grid-column:auto;grid-row:auto}.variantenwahl canvas,.variantenwahl.laedt svg{height:210px}.raumwahl,.groessenreihe{grid-auto-columns:calc(33.33% - 6px)}}
+@media (min-width:700px) and (max-width:1099px) and (orientation:landscape) and (min-height:501px){.formgitter,.formgitter[data-e]{--spalten:3}.formgitter[data-e=ansicht]{--spalten:2}.farbwelten{grid-template-columns:repeat(4,minmax(0,1fr))}.dateiarten{grid-template-columns:1fr}.eigenwahl button{flex-direction:column;align-items:flex-start}}

@@ -1,4 +1,4 @@
-/* Silbenschnitt – Farben: Rahmen, Hintergrund in der Form, kleine Elemente und Namen passen immer zusammen */
+/* NameYourFrame – Farben: Rahmen, Hintergrund in der Form, kleine Elemente und Namen passen immer zusammen */
 (function (root) {
   'use strict';
   var TINTE = '#1b1a1f', WEISS = '#ffffff';

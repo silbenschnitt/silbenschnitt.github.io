@@ -1,4 +1,4 @@
-/* Silbenschnitt – Hintergründe: Farbe, Verlauf und zehn dezente Muster.
+/* NameYourFrame – Hintergründe: Farbe, Verlauf und zehn dezente Muster.
    Alles wird in Einheiten der Fläche gezeichnet. Vorschau und Druckdatei sehen dadurch gleich aus, egal wie groß gedruckt wird. */
 (function (root) {
   'use strict';

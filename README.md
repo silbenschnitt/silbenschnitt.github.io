@@ -1,4 +1,4 @@
-# Silbenschnitt
+# NameYourFrame
 
 Setzt Namen und Begriffe dicht an dicht in eine Silhouette und gibt druckfertige Dateien für Poster, Leinwand, Acrylglas, Metall, T-Shirt, Pullover und Hoodie aus. Alles läuft im Browser, es gibt keinen Server und keine Anmeldung.
 
@@ -59,7 +59,7 @@ und `http://localhost:8000` öffnen.
 | `js/export.js` | PNG in beliebiger Größe mit dpi-Angabe |
 | `js/app.js` | Bedienung |
 | `js/startfilm.js` | Startfilm beim Öffnen, speichert nichts und lässt sich überspringen |
-| `video/`, `img/anleitung/` | Film und Bilder der Anleitung (hoch für Handys, quer für Bildschirme, `-en` und `en-` für Englisch) |
+| `video/`, `img/anleitung/` | Trailer mit 28 Sekunden und Bilder der Anleitung (hoch für Handys, quer für Bildschirme, `-en` und `en-` für Englisch) |
 | `img/band/`, `img/band-en/` | Beispielbilder der Startseite |
 | `sw.js`, `manifest.webmanifest` | Installation als App und Start ohne Netz |
 

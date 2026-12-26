@@ -1,4 +1,4 @@
-/* Silbenschnitt – Umrisse nachzeichnen und versetzen (Fenster und Worker) */
+/* NameYourFrame – Umrisse nachzeichnen und versetzen (Fenster und Worker) */
 (function (root) {
   'use strict';
   function n2(v) { return Math.round(v * 100) / 100; }

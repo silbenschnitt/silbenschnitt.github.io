@@ -1,4 +1,4 @@
-/* Silbenschnitt – Freisteller (Web Worker). Das Netz IS-Net rechnet vollständig im Browser, das Foto verlässt das Gerät nicht.
+/* NameYourFrame – Freisteller (Web Worker). Das Netz IS-Net rechnet vollständig im Browser, das Foto verlässt das Gerät nicht.
    Schwache Geräte bekommen das kleine Netz U²-Netp. */
 import * as ort from './vendor/ort.wasm.bundle.min.mjs';
 const NETZ = {

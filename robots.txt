@@ -1,4 +1,4 @@
-# Silbenschnitt: Suchmaschinen sind willkommen. Text und Data Mining sowie KI-Training sind nach Paragraf 44b Absatz 3 UrhG vorbehalten.
+# NameYourFrame: Suchmaschinen sind willkommen. Text und Data Mining sowie KI-Training sind nach Paragraf 44b Absatz 3 UrhG vorbehalten.
 User-agent: GPTBot
 User-agent: ChatGPT-User
 User-agent: OAI-SearchBot

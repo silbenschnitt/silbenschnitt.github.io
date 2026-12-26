@@ -1,4 +1,4 @@
-/* Silbenschnitt – Augen, Nase, Mund und Ohren als eigene Flächen in der Silhouette.
+/* NameYourFrame – Augen, Nase, Mund und Ohren als eigene Flächen in der Silhouette.
    Bei Menschen kommen die Punkte aus dem Gesichtsnetz (js/freisteller.js), sonst aus einem Tipp auf das Foto.
    Jede Fläche hat eine Tonstufe: A Grundton, B dunkler, P Pupille, C Lippenrand, Z Zähne, F Mundlinie. */
 (function (root) {

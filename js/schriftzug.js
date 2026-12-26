@@ -1,4 +1,4 @@
-/* Silbenschnitt – Wörter als Form: ein- oder mehrzeilig, gerade, gewölbt oder als Welle.
+/* NameYourFrame – Wörter als Form: ein- oder mehrzeilig, gerade, gewölbt oder als Welle.
    Läuft im Browser und beim Bau der Formensammlung. */
 (function (root) {
   'use strict';

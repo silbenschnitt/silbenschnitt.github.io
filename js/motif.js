@@ -1,4 +1,4 @@
-/* Silbenschnitt – Schriften, Formen, Motiv zeichnen und als SVG ausgeben */
+/* NameYourFrame – Schriften, Formen, Motiv zeichnen und als SVG ausgeben */
 (function (root) {
   'use strict';
   var FONTS = [
@@ -246,7 +246,7 @@
     if (S.disc && S.disc.label) { o.push('<path d="' + discD(S, S.disc.label) + '" fill="' + (st.labC || st.contourC) + '"/><path d="' + discD(S, S.disc.hole || 12) + '" fill="' + st.bg1 + '"/>'); var lt = labelText(D, st); if (lt) o.push('<path d="' + lt.d + '" fill="' + st.bg1 + '"/>'); }
     var inText = st.bgMode2 === 'schrift' && imgData, txt; if (inText) { defs += '<clipPath id="schrift">' + D.paths.map(function (w) { return '<path d="' + w.d + '"/>'; }).join('') + '</clipPath>'; var z = imgBox(st.img, S.W, S.H, st.imgZoom, st.imgX, st.imgY, st.imgFit); txt = '<g clip-path="url(#schrift)"><image href="' + imgData + '" x="' + n2(z.x) + '" y="' + n2(z.y) + '" width="' + n2(z.w) + '" height="' + n2(z.h) + '" preserveAspectRatio="none"/></g>'; }
     else txt = D.paths.map(function (w) { var c = colorOf(st, w); return '<path d="' + w.d + '" fill="' + c + '"' + (w.faux ? ' stroke="' + c + '" stroke-width="' + n2(Math.min(w.cap * 0.055, D.gap * 1.1)) + '" stroke-linejoin="round"' : '') + '><title>' + esc(w.text) + '</title></path>'; }).join('\n');
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(W * mmPerUnit) + 'mm" height="' + n2(H * mmPerUnit) + 'mm" viewBox="' + n2(X0) + ' ' + n2(Y0) + ' ' + n2(W) + ' ' + n2(H) + '"><metadata>Erstellt mit Silbenschnitt, https://silbenschnitt.github.io. Silhouette und Anordnung urheberrechtlich geschützt, es gelten die Nutzungsbedingungen.</metadata><defs>' + defs + '</defs>' + o.join('\n') + '\n' + txt + '</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(W * mmPerUnit) + 'mm" height="' + n2(H * mmPerUnit) + 'mm" viewBox="' + n2(X0) + ' ' + n2(Y0) + ' ' + n2(W) + ' ' + n2(H) + '"><metadata>Erstellt mit NameYourFrame, https://silbenschnitt.github.io. Silhouette und Anordnung urheberrechtlich geschützt, es gelten die Nutzungsbedingungen.</metadata><defs>' + defs + '</defs>' + o.join('\n') + '\n' + txt + '</svg>';
   }
 
   /* ---- Wörter als Form ---- */

@@ -1,4 +1,4 @@
-/* Silbenschnitt – Dateien für den Start ohne Netz merken. Neueste Fassung aus dem Netz hat immer Vorrang. */
+/* NameYourFrame – Dateien für den Start ohne Netz merken. Neueste Fassung aus dem Netz hat immer Vorrang. */
 var C = 'silbenschnitt';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });

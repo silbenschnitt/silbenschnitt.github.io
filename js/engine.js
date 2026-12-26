@@ -1,4 +1,4 @@
-/* Silbenschnitt – Generator (läuft als Web Worker)
+/* NameYourFrame – Generator (läuft als Web Worker)
    Drei Verfahren:
    1 "klar"   – jeder Name möglichst groß und gerade: schnelle Starts (größter Platz zuerst), dann Simulated Annealing mit Umzügen in die größten Löcher
    2 "kontur" – Namen laufen innen am Rand entlang, die Mitte füllen Zeilen, die sich der Form anpassen

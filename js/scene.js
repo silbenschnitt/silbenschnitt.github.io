@@ -1,4 +1,4 @@
-/* Silbenschnitt – Szenen: Räume und Personen, alles im echten Maßstab */
+/* NameYourFrame – Szenen: Räume und Personen, alles im echten Maßstab */
 (function (root) {
   'use strict';
   /* px = Pixel je cm auf Wandebene, floor = Bodenlinie, L = Lichtrichtung des Schattens, ex = Helligkeit im Raum
