@@ -60,12 +60,12 @@ und `http://localhost:8000` öffnen.
 
 ## Schritte im Studio
 
-Sechs Schritte: Produkt, Namen, Kontur, Farben, Anordnung, Druckdatei. Skala und Knöpfe benutzen dieselben Namen. Die Adresse ist `#studio-` und der Name des Schritts, die Reihenfolge steht in `ALLE` in `js/app.js`.
+Fünf Schritte: Produkt, Namen, Kontur, Anordnung, Druckdatei. Skala und Knöpfe benutzen dieselben Namen. Die Adresse ist `#studio-` und der Name des Schritts, die Reihenfolge steht in `ALLE` in `js/app.js`.
 
-- **Produkt**: Nach der Auswahl verschwinden die anderen Produkte. Darunter stehen Format und Hintergrund, bei Kleidung Stofffarbe, Größe und Person.
+- **Produkt**: Nach der Auswahl verschwinden die anderen Produkte. Links stehen Format und Rand, direkt darunter die Farben, rechts Hintergrund und Bilderrahmen. Bei Kleidung stehen links Stofffarbe, Größe und Farben, rechts Person, Druckbreite und Lage. Ein Tipp auf „1 Produkt“ oder „Anderes Produkt“ zeigt die Auswahl wieder über den Einstellungen.
+- **Farben** (in Schritt 1): 60 Vorlagen in vier Gruppen, daneben „Selbst gestalten“. Der Block `#farbteil` wandert zwischen Wandbild und Kleidung. Wer eine Farbe ändert, sieht das Motiv groß.
 - **Namen**: Zehn Felder mit grauen Vorschlägen. Schriftart, Schriftgröße und Schriftfarbe gelten nur für die eigene Zeile. Ein angehängtes Feld übernimmt sie vom Feld davor. „Schrift für alle“ lässt einzeln gewählte Schriften stehen.
 - **Kontur**: erst das Thema, dann das Motiv, dann die Ansicht. Oder ein eigenes Foto oder Wort.
-- **Farben**: 60 Vorlagen in vier Gruppen, daneben „Selbst gestalten“.
 - **Anordnung**: Klar, Kontur, Mosaik, bei runden Platten auch Rille. Dazu die Schreibrichtung: horizontal, vertikal oder beides.
 - **Druckdatei**: Speichern geht ab drei eigenen Namen und mit gesetztem Haken.
 
