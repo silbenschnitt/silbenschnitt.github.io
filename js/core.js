@@ -36,7 +36,7 @@
         if (!list.length) { finish(v, []); return null; }
         function lauf(enger) {
           return new Promise(function (ok, no) {
-            var k = new Worker('js/engine.js?v=21'), me = { k: k, tag: cfg.tag || '' }; laufend.push(me); function weg() { k.terminate(); laufend = laufend.filter(function (q) { return q !== me; }); }
+            var k = new Worker('js/engine.js?v=22'), me = { k: k, tag: cfg.tag || '' }; laufend.push(me); function weg() { k.terminate(); laufend = laufend.filter(function (q) { return q !== me; }); }
             k.onmessage = function (e) { weg(); var r = e.data; if (r.error === 'leer') { if (rund.length) { ok(finish(v, [])); return; } no(new Error('Die Form ist zu klein für Namen.')); return; } if (r.error) { no(new Error(r.error)); return; } ok(finish(v, r.items)); };
             k.onerror = function (e) { weg(); no(new Error(e.message || 'Generator konnte nicht starten')); };
             k.postMessage({ id: id, variant: v, W: mask.W, H: mask.H, mask: mask.m, words: list, gap: gap * enger, pad: (gap + 1.5) * enger, seed: (cfg.seed || 1) * 97 + n * 13 + (enger < 1 ? 5 : 0), ms: cfg.ms || 4000, repeat: cfg.repeat || 'auto', richtung: cfg.richtung || 'beides', minCap: minCap * enger, takt: cfg.takt || 0 });

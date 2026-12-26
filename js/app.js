@@ -750,7 +750,7 @@
     function hin(x) { selbst = false; ziel = Math.max(0, Math.min(1, x)); i.value = Math.round(ziel * 100); if (!lauf) lauf = requestAnimationFrame(schritt); }
     function ort(e) { var r = v.getBoundingClientRect(); hin(((e.clientX - r.left) / r.width - .06) / .88); }
     function fertig() { v.classList.add('beruehrt'); }
-    var finger = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), ab = null, da = false;
+    var finger = !!(window.matchMedia && matchMedia('(pointer:coarse),(any-pointer:coarse) and (max-width:1000px)').matches), ab = null, da = false;
     v.addEventListener('pointerdown', function (e) { ab = e.clientX; ort(e); if (e.pointerType !== 'touch') fertig(); });
     v.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') { if (ab === null) return; if (Math.abs(e.clientX - ab) > 10) fertig(); } ort(e); });
     /* Nur gerollt und nicht geschoben: Der Hinweis läuft weiter */
@@ -758,7 +758,7 @@
     v.addEventListener('pointercancel', los); v.addEventListener('pointerup', los); i.addEventListener('input', function () { fertig(); hin(this.value / 100); });
     /* Von selbst hin und her: mit der Maus einmal, auf Handy und Tablet mit der Hand, bis jemand schiebt */
     var P = [[0, .5], [500, .5], [1500, .92], [3100, .1], [4300, .5]], anfang = .5, an = false, runde = 0;
-    if (finger) P = [[0, .5], [600, .5], [1700, .84], [2300, .84], [3900, .1], [4500, .1], [5600, .5]];
+    if (finger) P = [[0, .5], [600, .5], [1700, .77], [2300, .77], [3900, .1], [4500, .1], [5600, .5]];
     function starte() { if (!an && selbst) { an = true; requestAnimationFrame(zeig); } }
     function zeig(z) {
       if (!selbst || !da) { an = false; return; } if (!t0) t0 = z; var t = z - t0, n = P.length - 1;

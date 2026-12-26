@@ -14,7 +14,7 @@
   /* ein Durchgang über den Ausschnitt R (in Bildpunkten des Fotos) */
   function netz(img, R, onStand) {
     return new Promise(function (ok, no) {
-      var w = welches(), n = w === 'gross' ? 1024 : 320; try { if (!worker) worker = new Worker('js/freisteller.js?v=21', { type: 'module' }); } catch (e) { no(e); return; }
+      var w = welches(), n = w === 'gross' ? 1024 : 320; try { if (!worker) worker = new Worker('js/freisteller.js?v=22', { type: 'module' }); } catch (e) { no(e); return; }
       if (w === 'gross') merk('laeuft');
       function aus(e) { clearTimeout(t); if (worker) worker.terminate(); worker = null; merk(''); if (w === 'gross') { wahl = 'klein'; netz(img, R, onStand).then(ok, no); } else no(e); }
       var t = setTimeout(function () { aus(new Error('Zeit überschritten')); }, 180000);
@@ -26,7 +26,7 @@
   /* Gesichter in der Silhouette suchen. Klappt das auf einem Gerät nicht, bleibt die Silhouette ohne. */
   function gesichter(e) {
     return new Promise(function (ok) {
-      try { if (!worker) worker = new Worker('js/freisteller.js?v=21', { type: 'module' }); } catch (x) { ok([]); return; } var n = e.W * e.H, m = new Uint8Array(n), d = e.d.slice(); for (var i = 0; i < n; i++) m[i] = e.f[i] > 0.5 ? 1 : 0;
+      try { if (!worker) worker = new Worker('js/freisteller.js?v=22', { type: 'module' }); } catch (x) { ok([]); return; } var n = e.W * e.H, m = new Uint8Array(n), d = e.d.slice(); for (var i = 0; i < n; i++) m[i] = e.f[i] > 0.5 ? 1 : 0;
       var t = setTimeout(function () { if (worker) worker.terminate(); worker = null; ok([]); }, 40000); worker.onmessage = function (q) { clearTimeout(t); if (q.data.fehler) console.warn('Gesicht:', q.data.fehler); ok(q.data.gesichter || []); }; worker.onerror = function () { clearTimeout(t); worker = null; ok([]); };
       worker.postMessage({ gesicht: true, px: d, W: e.W, H: e.H, m: m }, [d.buffer, m.buffer]);
     });
