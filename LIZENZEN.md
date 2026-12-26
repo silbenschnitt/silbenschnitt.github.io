@@ -1,12 +1,16 @@
 # Lizenzen und Herkunft
 
-**Silhouetten** (`formen`): neutrale Formen ohne Marken- oder Produktvorbild. Ein Teil ist selbst gezeichnet (unter anderem Schallplatte, Plattenspieler, Kassetten, DVD, E-Gitarre, Herz). Der größere Teil, vor allem Tiere, Fahrzeuge, Personen und Gebäude, wurde mit dem Bildgenerator von Canva erzeugt und danach als Umriss nachgezeichnet. Dafür gelten die Canva-Bedingungen für KI-Inhalte.
+**Silhouetten** (`formen`): neutrale Formen ohne Marken- oder Produktvorbild. Ein Teil ist selbst gezeichnet (unter anderem Schallplatte, Plattenspieler, Kassetten, DVD, E-Gitarre, Discokugel, Herz). Der größere Teil, vor allem Tiere, Fahrzeuge, Personen und Gebäude, wurde mit dem Bildgenerator von Canva erzeugt und danach als Umriss nachgezeichnet. Dafür gelten die Canva-Bedingungen für KI-Inhalte.
 
 **Länderumrisse**: Natural Earth, gemeinfrei (https://www.naturalearthdata.com), aufbereitet aus dem Paket world-atlas (ISC-Lizenz, Copyright Michael Bostock).
 
 **Schriftzüge** („Best Dad“, „Home Sweet Home“ und weitere): aus den unten genannten Schriften gesetzt.
 
 **Szenenbilder** (`img/raum`, `img/person`, `img/band`): mit dem Bildgenerator von Canva erzeugt und weiterbearbeitet. Die Personen gibt es nicht. Für die Nutzung gelten die Canva-Bedingungen für KI-Inhalte.
+
+**Logo** (`img/biene.svg`, `img/icon.svg`): eigene Zeichnung.
+
+**Film und Bildanleitung** (`video`, `img/anleitung`): eigene Animation. Räume und Personen darin stammen aus den KI-Bildern oben. Die Musik ist berechnet, ohne Aufnahmen oder Klangbibliotheken.
 
 **Namen in den Beispielen**: Bands, Filme, Lieder und Rennfahrer sind ausgedacht. Übereinstimmungen mit bestehenden Namen wären Zufall. Die genannten Schriftsteller sind lange verstorben, die Orte sind echt.
 

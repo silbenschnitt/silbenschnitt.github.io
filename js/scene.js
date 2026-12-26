@@ -57,9 +57,10 @@
     var c = mk(w, h), x = c.getContext('2d'); w = c.width; h = c.height;
     var fr = o.product === 'poster' && o.frame !== 'ohne' ? Math.max(1.1, Math.min(2.2, Math.min(o.wcm, o.hcm) * 0.03)) * k : 0;
     x.imageSmoothingQuality = 'high';
-    if (o.product === 'acryl' && !o.back) { x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 0, w, h); }
-    else if (o.product === 'metall' && !o.back) { x.fillStyle = '#c3c6c9'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.5; x.drawImage(noise(Math.min(1400, w * 1.5), Math.min(1400, h * 1.5), 0.7, true), 0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
-    else if (o.back) o.back(x, fr, fr, w - 2 * fr, h - 2 * fr); else { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); }
+    if (o.product === 'acryl' && (!o.back || o.klar)) { x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 0, w, h); }
+    else if (o.product === 'metall' && (!o.back || o.klar)) { x.fillStyle = '#c3c6c9'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.5; x.drawImage(noise(Math.min(1400, w * 1.5), Math.min(1400, h * 1.5), 0.7, true), 0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+    else { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); }
+    if (o.back) o.back(x, fr, fr, w - 2 * fr, h - 2 * fr);
     var aw = o.artW * k, ah = o.artH * k; x.drawImage(o.art, (w - aw) / 2 + (o.artX || 0) * k, (h - ah) / 2 + (o.artY || 0) * k, aw, ah);
     if (o.product === 'leinwand') { x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.35; var n = noise(220, 220, 0.3, false); x.fillStyle = x.createPattern(n, 'repeat'); x.fillRect(0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; var e = x.createLinearGradient(0, 0, w, 0), z = Math.min(0.02, 0.7 * k / w); e.addColorStop(0, 'rgba(255,255,255,.25)'); e.addColorStop(z, 'rgba(0,0,0,0)'); e.addColorStop(1 - z, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = e; x.fillRect(0, 0, w, h); }
     if (o.product === 'poster' && !fr) { var g0 = x.createLinearGradient(0, 0, w, h); g0.addColorStop(0, 'rgba(255,255,255,.05)'); g0.addColorStop(1, 'rgba(0,0,0,.05)'); x.fillStyle = g0; x.fillRect(0, 0, w, h); }
@@ -93,7 +94,7 @@
   function drawRoom(cv, o, v) {
     var rm = room(o.room); return load('img/raum/' + rm.id + '.jpg').then(function (im) {
       var P = placeOnWall(rm, o.wcm, o.hcm, o.wall), k = v.k, x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'high'; x.save(); x.beginPath(); var B = baseRect(o); x.rect((B.x - v.x) * k, (B.y - v.y) * k, B.w * k, B.h * k); x.clip(); x.drawImage(im, -v.x * k, -v.y * k, RW * k, RH * k);
-      var px = (P.x - v.x) * k, py = (P.y - v.y) * k, pw = P.w * k, phh = P.h * k, cm = rm.px * k, pr = product(o, pw, phh, cm), prod = pr.c, free = o.product === 'acryl' && !o.back;
+      var px = (P.x - v.x) * k, py = (P.y - v.y) * k, pw = P.w * k, phh = P.h * k, cm = rm.px * k, pr = product(o, pw, phh, cm), prod = pr.c, free = o.product === 'acryl' && (!o.back || o.klar);
       // Schatten
       var dep = { acryl: 2.6, metall: 1.7, leinwand: 2.2, poster: o.frame === 'ohne' ? 0.25 : 1.6 }[o.product] || 1.5, dark = lum(rm.wall) < 0.2 ? 0.75 : 0.5;
       function sh(src, a, blur, dx, dy) { x.save(); x.shadowColor = 'rgba(12,9,6,' + a + ')'; x.shadowBlur = blur; x.shadowOffsetX = dx + 20000; x.shadowOffsetY = dy; if (src === 'rect') { x.fillStyle = '#000'; x.fillRect(px - 20000, py, pw, phh); } else x.drawImage(src, px + (pw - o.artW * cm) / 2 + (o.artX || 0) * cm - 20000, py + (phh - o.artH * cm) / 2 + (o.artY || 0) * cm, o.artW * cm, o.artH * cm); x.restore(); }

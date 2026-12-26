@@ -57,15 +57,70 @@
     { id: 'weiss', name: 'Nur Weiß', bg: '#111111', t: ['#ffffff', '#ffffff', '#ffffff'], c: '#ffffff', e: '#ffffff' }
   ];
 
-  /* Die sieben fertigen Muster: Silhouettenrand (c), Füllung (bg), Elemente (e) und Schriftfarben (t) gehören zusammen */
+  /* Fertige Vorlagen: Silhouettenrand (c), Füllung (bg, bg2), Linien im Motiv (e), Schriftfarben (t) und Schriftart gehören zusammen.
+     Dazu je nach Vorlage Zahl, Art und Stärke der Randlinien (cn, c2, c3, cdash, w) und ein Schatten (sh) */
+  var GRUPPEN = [['klassik', 'Klassiker'], ['epoche', 'Epochen'], ['kunst', 'Kunst'], ['musik', 'Musik']];
   var MUSTER = [
-    { id: 'nacht', name: 'Klassik', bg: '#17161b', t: ['#ffcf1a', '#ffffff', '#b9c2ff'], c: '#ffffff', e: '#ffffff' },
-    { id: 'popart', name: 'Popart', bg: '#e5006d', t: ['#ffe600', '#ffffff', '#14121a'], c: '#14121a', e: '#3fe0ff' },
-    { id: 'antike', name: 'Antike', bg: '#b5502b', t: ['#1d130d', '#f9e8cb', '#ffd9a0'], c: '#1d130d', e: '#1d130d' },
-    { id: 'modern', name: 'Modern', bg: '#f1f1ee', t: ['#111111', '#d93a0b', '#5b6068'], c: '#111111', e: '#111111' },
-    { id: 'neon', name: 'Neon', bg: '#12082b', t: ['#39ff9c', '#ff6fdf', '#6fd3ff'], c: '#ff4fd8', e: '#39ff9c' },
-    { id: 'natur', name: 'Natur', bg: '#23483f', t: ['#ffffff', '#ffd98a', '#a9d3c0'], c: '#ffffff', e: '#ffd98a' },
-    { id: 'samt', name: 'Samt', bg: '#5b3a7a', t: ['#ffffff', '#ffcf1a', '#d3d8ff'], c: '#ffffff', e: '#cdb7ff' }
+    { id: 'nacht', gr: 'klassik', name: 'Klassik', bg: '#17161b', t: ['#ffcf1a', '#ffffff', '#b9c2ff'], c: '#ffffff', e: '#ffffff', font: 'anton' },
+    { id: 'modern', gr: 'klassik', name: 'Modern', bg: '#f1f1ee', t: ['#111111', '#d93a0b', '#5b6068'], c: '#111111', e: '#111111', font: 'anton' },
+    { id: 'nurschwarz', gr: 'klassik', name: 'Nur Schwarz', bg: '#ffffff', t: ['#000000', '#000000', '#000000'], c: '#000000', e: '#000000', font: 'anton' },
+    { id: 'nurweiss', gr: 'klassik', name: 'Nur Weiß', bg: '#000000', t: ['#ffffff', '#ffffff', '#ffffff'], c: '#ffffff', e: '#ffffff', font: 'anton' },
+    { id: 'schiefer', gr: 'klassik', name: 'Schiefer', bg: '#3a3a40', t: ['#ffffff', '#d5d5da', '#a9a9b2'], c: '#ffffff', e: '#d5d5da', font: 'oswald' },
+    { id: 'graustufen', gr: 'klassik', name: 'Graustufen', bg: '#e2e2e5', t: ['#000000', '#3d3d43', '#6a6a72'], c: '#1b1a1f', e: '#55555c', font: 'archivo' },
+    { id: 'gold', gr: 'klassik', name: 'Gold', bg: '#1b1a1f', t: ['#f0c95a', '#fff3cf', '#c9a24a'], c: '#e0b545', e: '#f0c95a', font: 'cinzel' },
+    { id: 'natur', gr: 'klassik', name: 'Natur', bg: '#23483f', t: ['#ffffff', '#ffd98a', '#a9d3c0'], c: '#ffffff', e: '#ffd98a', font: 'anton' },
+    { id: 'samt', gr: 'klassik', name: 'Samt', bg: '#5b3a7a', t: ['#ffffff', '#ffcf1a', '#d3d8ff'], c: '#ffffff', e: '#cdb7ff', font: 'anton' },
+    { id: 'neon', gr: 'klassik', name: 'Neon', bg: '#12082b', t: ['#39ff9c', '#ff6fdf', '#6fd3ff'], c: '#ff4fd8', e: '#39ff9c', font: 'righteous' },
+    { id: 'steinzeit', gr: 'epoche', name: 'Steinzeit', bg: '#c79a68', t: ['#2a1408', '#6b1f0e', '#4a2a14'], c: '#2a1408', e: '#6b1f0e', font: 'marker' },
+    { id: 'aegypten', gr: 'epoche', name: 'Ägypten', bg: '#0f4c81', t: ['#f7cf5f', '#ffffff', '#8fe0d2'], c: '#f2c14e', e: '#f7cf5f', font: 'cinzel' },
+    { id: 'antike', gr: 'epoche', name: 'Antike', bg: '#8a3a1c', t: ['#ffffff', '#f9e8cb', '#ffd9a0'], c: '#1d130d', e: '#f9e8cb', font: 'cinzel' },
+    { id: 'rom', gr: 'epoche', name: 'Rom', bg: '#6e1423', t: ['#f4d58d', '#ffffff', '#e8bfae'], c: '#f4d58d', e: '#f4d58d', font: 'cinzel' },
+    { id: 'mittelalter', gr: 'epoche', name: 'Mittelalter', bg: '#1f3b2c', t: ['#e8c15a', '#f3e9d2', '#e39c78'], c: '#c9a24a', e: '#e8c15a', font: 'playfair' },
+    { id: 'renaissance', gr: 'epoche', name: 'Renaissance', bg: '#4b2e1e', t: ['#f0d9a8', '#e8ad63', '#cdd8c4'], c: '#e3a857', e: '#f0d9a8', font: 'playfair' },
+    { id: 'barock', gr: 'epoche', name: 'Barock', bg: '#3b0d1f', t: ['#f6d77a', '#ffffff', '#e7a7b5'], c: '#d4a53a', e: '#f6d77a', font: 'abril', cn: 2, c2: '#f6e3ae' },
+    { id: 'biedermeier', gr: 'epoche', name: 'Biedermeier', bg: '#dfe6da', t: ['#33452f', '#7a3f2b', '#4f5478'], c: '#33452f', e: '#7a3f2b', font: 'lobster' },
+    { id: 'gruenderzeit', gr: 'epoche', name: 'Gründerzeit', bg: '#2b1d16', t: ['#d9a441', '#f1e3c6', '#a8b5a2'], c: '#d9a441', e: '#f1e3c6', font: 'alfa' },
+    { id: 'zwanziger', gr: 'epoche', name: 'Zwanziger', bg: '#101014', t: ['#e3c26b', '#ffffff', '#8fc7bd'], c: '#e3c26b', e: '#8fc7bd', font: 'abril', cn: 3, c2: '#101014', c3: '#e3c26b' },
+    { id: 'fuenfziger', gr: 'epoche', name: 'Fünfziger', bg: '#8ad8ce', t: ['#7a1230', '#1b1a1f', '#8a2b16'], c: '#ffffff', e: '#7a1230', font: 'lobster', cn: 2, c2: '#7a1230' },
+    { id: 'sechziger', gr: 'epoche', name: 'Sechziger', bg: '#ff8a1f', t: ['#3b0f4f', '#1b1a1f', '#5a0f2e'], c: '#3b0f4f', e: '#3b0f4f', font: 'righteous' },
+    { id: 'siebziger', gr: 'epoche', name: 'Siebziger', bg: '#5e3218', t: ['#ffb238', '#fff0cf', '#ff9566'], c: '#ffb238', e: '#d7df86', font: 'righteous', cn: 3, c2: '#ff7a2f', c3: '#c43d1a' },
+    { id: 'achtziger', gr: 'epoche', name: 'Achtziger', bg: '#1a1147', bg2: '#4a1a86', angle: 0, t: ['#ff7fe3', '#22e6ff', '#ffe14d'], c: '#22e6ff', e: '#ff7fe3', font: 'bangers' },
+    { id: 'neunziger', gr: 'epoche', name: 'Neunziger', bg: '#2d2a8c', t: ['#ffd21f', '#ffffff', '#57e0c0'], c: '#ff7aa2', e: '#57e0c0', font: 'fredoka' },
+    { id: 'zukunft', gr: 'epoche', name: 'Zukunft', bg: '#0b0f1a', t: ['#7df9ff', '#e6eeff', '#9aa7c7'], c: '#7df9ff', e: '#e6eeff', font: 'montserrat' },
+    { id: 'popart', gr: 'kunst', name: 'Pop-Art', bg: '#e5006d', t: ['#ffe600', '#ffffff', '#14121a'], c: '#14121a', e: '#7deaff', font: 'bangers' },
+    { id: 'jugendstil', gr: 'kunst', name: 'Jugendstil', bg: '#2f4a3a', t: ['#f0dfae', '#eebb8a', '#b9dac0'], c: '#c9a24a', e: '#f0dfae', font: 'playfair' },
+    { id: 'artdeco', gr: 'kunst', name: 'Art déco', bg: '#0e2a2f', t: ['#e6c670', '#ffffff', '#9fc8c0'], c: '#e6c670', e: '#e6c670', font: 'cinzel', cn: 2, c2: '#e6c670' },
+    { id: 'bauhaus', gr: 'kunst', name: 'Bauhaus', bg: '#f2efe6', t: ['#c91f17', '#1d3f94', '#1b1a1f'], c: '#1b1a1f', e: '#1d3f94', font: 'montserrat', w: 11 },
+    { id: 'impressionismus', gr: 'kunst', name: 'Impressionismus', bg: '#4f679f', t: ['#fff1b8', '#ffffff', '#f9cfe0'], c: '#f6d8e4', e: '#fff1b8', font: 'caveat' },
+    { id: 'expressionismus', gr: 'kunst', name: 'Expressionismus', bg: '#0f5c4d', t: ['#ffd21f', '#ffb39a', '#ffffff'], c: '#ffd21f', e: '#ffb39a', font: 'marker' },
+    { id: 'kubismus', gr: 'kunst', name: 'Kubismus', bg: '#b8a68c', t: ['#1b1a1f', '#5a2414', '#2b3a48'], c: '#1b1a1f', e: '#5a2414', font: 'archivo' },
+    { id: 'surrealismus', gr: 'kunst', name: 'Surrealismus', bg: '#f3c98b', t: ['#7a1f3d', '#164a63', '#3b2a1a'], c: '#164a63', e: '#8a2b16', font: 'playfair' },
+    { id: 'romantik', gr: 'kunst', name: 'Romantik', bg: '#3a2b4d', t: ['#f4c6d0', '#f6e7c8', '#c3b5e8'], c: '#f4c6d0', e: '#f6e7c8', font: 'lobster' },
+    { id: 'opart', gr: 'kunst', name: 'Op-Art', bg: '#ffffff', t: ['#000000', '#000000', '#55555c'], c: '#000000', e: '#000000', font: 'archivo', cn: 3, c2: '#000000', c3: '#000000' },
+    { id: 'graffiti', gr: 'kunst', name: 'Graffiti', bg: '#232327', t: ['#ffe600', '#36e0a0', '#ff8cc6'], c: '#ffffff', e: '#5cc8ff', font: 'marker', sh: '#e5006d' },
+    { id: 'comic', gr: 'kunst', name: 'Comic', bg: '#ffd21f', t: ['#1b1a1f', '#a3140c', '#1d3f94'], c: '#1b1a1f', e: '#a3140c', font: 'bangers', w: 11, sh: '#1b1a1f' },
+    { id: 'holzschnitt', gr: 'kunst', name: 'Holzschnitt', bg: '#efe4cf', t: ['#1b1a1f', '#8a1c12', '#3b3a38'], c: '#1b1a1f', e: '#1b1a1f', font: 'alfa', w: 13 },
+    { id: 'minimal', gr: 'kunst', name: 'Minimalismus', bg: '#f4f4f5', t: ['#1b1a1f', '#55555c', '#6f6f77'], c: '#1b1a1f', e: '#55555c', font: 'montserrat', w: 2.5 },
+    { id: 'blaupause', gr: 'kunst', name: 'Blaupause', bg: '#14418b', t: ['#ffffff', '#cfe0ff', '#a9c6ff'], c: '#ffffff', e: '#cfe0ff', font: 'oswald', cdash: 'strich' },
+    { id: 'rocknroll', gr: 'musik', name: 'Rock ’n’ Roll', bg: '#a30f18', t: ['#ffffff', '#ffe08a', '#ffd1cc'], c: '#1b1a1f', e: '#ffe08a', font: 'lobster', cn: 2, c2: '#ffffff' },
+    { id: 'hardrock', gr: 'musik', name: 'Hardrock', bg: '#1b1a1f', t: ['#ff8a2b', '#ffd21f', '#ffffff'], c: '#ff6a00', e: '#ffd21f', font: 'anton', sh: '#ff6a00' },
+    { id: 'metal', gr: 'musik', name: 'Metal', bg: '#0a0a0b', t: ['#eceef0', '#a9afb6', '#f0575e'], c: '#a9afb6', e: '#f0575e', font: 'cinzel', w: 9 },
+    { id: 'punk', gr: 'musik', name: 'Punk', bg: '#111111', t: ['#ff4f9b', '#f7f300', '#ffffff'], c: '#ff2e88', e: '#f7f300', font: 'marker', w: 10, cdash: 'strich' },
+    { id: 'grunge', gr: 'musik', name: 'Grunge', bg: '#45453b', t: ['#f0e8d2', '#d9b36c', '#bcc6b4'], c: '#d9b36c', e: '#d9b36c', font: 'special' },
+    { id: 'reggae', gr: 'musik', name: 'Reggae', bg: '#0f0f0f', t: ['#ffd21f', '#4fce66', '#ff6a5c'], c: '#e33b2e', e: '#4fce66', font: 'righteous', cn: 3, c2: '#ffd21f', c3: '#1f9d3f', w: 7 },
+    { id: 'ska', gr: 'musik', name: 'Ska', bg: '#ffffff', t: ['#000000', '#000000', '#3d3d43'], c: '#000000', e: '#000000', font: 'archivo', cn: 2, c2: '#000000', w: 9, cdash: 'strich' },
+    { id: 'techno', gr: 'musik', name: 'Techno', bg: '#0b0b0d', t: ['#c6ff00', '#ffffff', '#9aa0aa'], c: '#c6ff00', e: '#c6ff00', font: 'montserrat' },
+    { id: 'house', gr: 'musik', name: 'House', bg: '#ffe100', t: ['#111111', '#b0005f', '#4a1a9c'], c: '#111111', e: '#b0005f', font: 'righteous' },
+    { id: 'synthwave', gr: 'musik', name: 'Synthwave', bg: '#2b0a4f', bg2: '#8f1259', angle: 0, t: ['#ffe66d', '#ffffff', '#8dfaff'], c: '#7df9ff', e: '#ffe66d', font: 'righteous' },
+    { id: 'disco', gr: 'musik', name: 'Disco', bg: '#3a0f5c', t: ['#ffd766', '#ffffff', '#ffb0ea'], c: '#ffd766', e: '#ffb0ea', font: 'righteous', cn: 2, c2: '#ff5fd2' },
+    { id: 'hiphop', gr: 'musik', name: 'Hip-Hop', bg: '#1f1f23', t: ['#f2b705', '#ffffff', '#ff9a70'], c: '#f2b705', e: '#ffffff', font: 'archivo', cn: 2, c2: '#ffffff' },
+    { id: 'jazz', gr: 'musik', name: 'Jazz', bg: '#14233f', t: ['#e9b44c', '#f5efe0', '#a9c2e0'], c: '#e9b44c', e: '#e9b44c', font: 'abril' },
+    { id: 'blues', gr: 'musik', name: 'Blues', bg: '#17426f', t: ['#ffffff', '#a5d8ff', '#ffd38a'], c: '#a5d8ff', e: '#a5d8ff', font: 'special' },
+    { id: 'soul', gr: 'musik', name: 'Soul', bg: '#6a2c2c', t: ['#ffcf8a', '#fff1df', '#f7b7a4'], c: '#ffcf8a', e: '#fff1df', font: 'lobster' },
+    { id: 'country', gr: 'musik', name: 'Country', bg: '#74481f', t: ['#fff0d6', '#ffd98a', '#ffdfc2'], c: '#fff0d6', e: '#ffd98a', font: 'alfa', cdash: 'punkt' },
+    { id: 'orchester', gr: 'musik', name: 'Orchester', bg: '#f7f1e3', t: ['#1b1a1f', '#7a1f2b', '#5d5546'], c: '#1b1a1f', e: '#7a1f2b', font: 'playfair' },
+    { id: 'schlager', gr: 'musik', name: 'Schlager', bg: '#f7a8c4', t: ['#6b0c35', '#1b1a1f', '#7a2160'], c: '#ffffff', e: '#6b0c35', font: 'lobster' },
+    { id: 'folk', gr: 'musik', name: 'Folk', bg: '#d9c7a0', t: ['#33422a', '#6b3014', '#27414f'], c: '#33422a', e: '#6b3014', font: 'special' }
   ];
   /* bunte Palette, die auf dem Grund lesbar ist */
   function lum(h) { var n = parseInt(h.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; }
@@ -95,5 +150,5 @@
     { id: 'werkzeug', title: 'Hammer und Schlüssel für die Werkstatt', shape: 'werkzeug', list: 'werkstatt', look: 'nacht', font: 'alfa', product: 'metall', out: 'ohne', wcm: 100, hcm: 100, room: 'werkstatt', variant: 'mosaik' },
     { id: 'anker', title: 'Anker mit Lieblingsinseln', shape: 'anker', list: 'kueste', look: 'meer', font: 'bebas', product: 'poster', frame: 'weiss', base: '#ffffff', wcm: 70, hcm: 100, room: 'bad', variant: 'mosaik' }
   ];
-  root.Ideen = { lists: LISTS, looks: LOOKS, muster: MUSTER, examples: EX, palette: palette, listFor: function (s) { return (s && (SHAPE_LIST[s.id] || SHAPE_LIST[s.g] || CAT_LIST[s.cat])) || 'namen'; } };
+  root.Ideen = { lists: LISTS, looks: LOOKS, muster: MUSTER, gruppen: GRUPPEN, examples: EX, palette: palette, listFor: function (s) { return (s && (SHAPE_LIST[s.id] || SHAPE_LIST[s.g] || CAT_LIST[s.cat])) || 'namen'; } };
 })(window);

@@ -25,16 +25,8 @@
     if (grau && !dunkel && kontrast('#1b2f73', bg) >= 3.2) klein = '#1b2f73';
     var e = grau ? a : besterAkzent(bg, dunkel, a); if (kontrast(e, bg) < 3) e = stark; var andere = dunkel ? TINTE : WEISS, zwei = a === stark && kontrast(andere, bg) >= 3 ? andere : stark; return { c: rahmen(bg, aussen, [stark, andere, a, '#d9a441']), e: e, t: [a, zwei, klein] };
   }
-  /* Vorschläge je Farbfeld. f = aktuelle Farben */
-  function vorschlaege(k, f) {
-    var bg = f.bg1, p = passend(bg, f.aussen), l;
-    if (k === 'bg1') return ['#17161b', '#4b5160', '#c9ccd3', '#ffffff', '#f3e7d3', '#ffcf1a', '#e8641b', '#d8281c', '#6b1726', '#f6c9d4', '#4a1238', '#b9c2ff', '#0d2f57', '#8fd0ee', '#23483f', '#d8f0e3'];
-    if (k === 'contourC') l = [p.c, WEISS, TINTE, f.t1, f.t2, f.detC, '#d9a441', mix(bg, WEISS, 0.5), mix(bg, '#000000', 0.45)].filter(function (c) { return kontrast(c, bg) >= 1.6; });
-    else if (k === 'detC') l = [p.e, WEISS, TINTE, f.t1, f.t2, f.t3, f.contourC].concat(KRAFT, TIEF).filter(function (c) { return kontrast(c, bg) >= 2.6; });
-    else if (k === 'base') l = [WEISS, '#f3e7d3', '#eceaf1', mix(bg, WEISS, 0.82), p.t[0], '#c9ccd3', TINTE, '#1f2f55', '#23483f'];
-    else if (k === 'labC') l = [f.t1, f.contourC, f.detC, WEISS].concat(KRAFT, TIEF).filter(function (c) { return kontrast(c, bg) >= 2.6; });
-    else l = p.t.concat([WEISS, TINTE], KRAFT, TIEF).filter(function (c) { return kontrast(c, bg) >= 3; });
-    return eigen(l, 20).slice(0, 9);
-  }
-  root.Farben = { mix: mix, hell: hell, kontrast: kontrast, passend: passend, vorschlaege: vorschlaege, weit: weit };
+  /* Farbreihe für jedes Farbfeld: zwölf Stufen von Schwarz bis Weiß, darunter vierzehn Farben */
+  var GRAU = ['#000000', '#17161b', '#2b2b30', '#3f3f46', '#55555c', '#6e6e76', '#898991', '#a4a4ac', '#bfbfc6', '#d8d8dd', '#ececef', '#ffffff'];
+  var BUNT = ['#ffcf1a', '#ff9d2e', '#e8641b', '#d8281c', '#7a1f2b', '#f29bb7', '#c2308f', '#5b3a7a', '#1f2f55', '#2f6fb3', '#8fd0ee', '#23483f', '#4fa35a', '#e8d9b8'];
+  root.Farben = { mix: mix, hell: hell, kontrast: kontrast, passend: passend, grau: GRAU, bunt: BUNT, reihe: GRAU.concat(BUNT), weit: weit };
 })(window);

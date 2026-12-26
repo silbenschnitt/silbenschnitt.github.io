@@ -6,7 +6,7 @@
   var worker = null;
   function netz(img, onStand) {
     return new Promise(function (ok, no) {
-      try { if (!worker) worker = new Worker('js/freisteller.js?v=13', { type: 'module' }); } catch (e) { no(e); return; }
+      try { if (!worker) worker = new Worker('js/freisteller.js?v=14', { type: 'module' }); } catch (e) { no(e); return; }
       var c = mk(320, 320), x = ctx(c); x.imageSmoothingQuality = 'high'; var h = mk(Math.min(img.width, 900), Math.min(img.height, 900)); h.getContext('2d').imageSmoothingQuality = 'high'; h.getContext('2d').drawImage(img, 0, 0, h.width, h.height); x.drawImage(h, 0, 0, 320, 320);
       var t = setTimeout(function () { worker.terminate(); worker = null; no(new Error('Zeit überschritten')); }, 90000);
       worker.onmessage = function (e) { if (e.data.stand) { onStand && onStand(e.data.stand); return; } clearTimeout(t); if (e.data.fehler) { worker.terminate(); worker = null; no(new Error(e.data.fehler)); } else ok(e.data.maske); };
@@ -80,7 +80,7 @@
     function paint(p) {
       raf = 0; var r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (W < 4) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } if (dirty) refresh(); var x = cv.getContext('2d'), k = Math.min(W / E.W, H / E.H), ox = (W - E.W * k) / 2, oy = (H - E.H * k) / 2; cv._map = { k: k / dpr, ox: ox / dpr, oy: oy / dpr };
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(k, 0, 0, k, ox, oy); x.imageSmoothingQuality = 'high'; x.drawImage(E.img, 0, 0, E.W, E.H); x.drawImage(veil, 0, 0);
-      if (E.last) { x.lineJoin = 'round'; E.last.out.concat(E.last.holes).forEach(function (l) { x.beginPath(); l.forEach(function (q, i) { i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.lineWidth = 5 * dpr / k; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 2.6 * dpr / k; x.strokeStyle = '#2a3cff'; x.stroke(); }); }
+      if (E.last) { x.lineJoin = 'round'; E.last.out.concat(E.last.holes).forEach(function (l) { x.beginPath(); l.forEach(function (q, i) { i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.lineWidth = 6 * dpr / k; x.strokeStyle = '#1b1a1f'; x.stroke(); x.lineWidth = 2.8 * dpr / k; x.strokeStyle = '#ffcf1a'; x.stroke(); }); }
       if (last) { x.beginPath(); x.arc(last[0], last[1], size / 2, 0, 7); x.lineWidth = 2 * dpr / k; x.strokeStyle = mode > 0 ? '#17663b' : '#b3201a'; x.stroke(); }
     }
     function draw() { if (!raf) raf = requestAnimationFrame(paint); }

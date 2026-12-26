@@ -4,7 +4,22 @@ Setzt Namen und Begriffe dicht an dicht in eine Silhouette und gibt druckfertige
 
 ## Impressum, Datenschutz und Nutzungsbedingungen
 
-Alle drei Texte stehen in `index.html`. Vor dem ersten eigenen Bild fragt der Dialog `#rechte`, ob es verwendet werden darf. Die Bestätigung gilt bis zum Neuladen und wird nicht gespeichert. Bei einem Umzug auf einen anderen Webspace muss der Abschnitt „Aufruf der Seite“ im Datenschutz angepasst werden.
+Alle Texte stehen in `index.html`, dazu die KI-Hinweise (`#ki`). Vor dem Speichern muss der Haken zu den Nutzungsbedingungen gesetzt sein. Er wird nicht gespeichert. Vor dem ersten eigenen Bild fragt der Dialog `#rechte`, ob es verwendet werden darf. Die Bestätigung gilt bis zum Neuladen und wird nicht gespeichert. Bei einem Umzug auf einen anderen Webspace muss der Abschnitt „Aufruf der Seite“ im Datenschutz angepasst werden.
+
+## Zählung einschalten
+
+`js/zaehler.js` zählt Seitenaufrufe und was am häufigsten gespeichert wird, ohne Cookies und ohne eigene Eingaben zu senden. Solange `CODE` leer ist, passiert nichts. Zum Einschalten ein kostenloses Konto auf goatcounter.com anlegen und den eigenen Code dort eintragen. Der Abschnitt im Datenschutz wechselt dann von selbst. In den Einstellungen von GoatCounter die Erfassung von Land, Browser, System, Bildschirmgröße und Sitzungen ausschalten.
+
+## Schutz der Motive
+
+- `js/schutz.js` legt ein Wasserzeichen über jede Vorschau, jede Szene und jede Miniatur. Die längste Seite des Motivs hat dort höchstens 1300 Pixel (`SCHARF` in `js/app.js`), der Zoom endet bei 400 Prozent.
+- Das saubere Motiv entsteht erst beim Speichern.
+- `robots.txt`, `.well-known/tdmrep.json` und die Angaben im Kopf von `index.html` enthalten den Vorbehalt gegen Text und Data Mining und KI-Training.
+- Einen Bildschirmfoto-Schutz gibt es im Browser nicht. Vollständig schützen lässt sich nur, was erst nach einer Zahlung von einem Server kommt.
+
+## KI-Kennzeichnung
+
+Szenen tragen ein sichtbares KI-Zeichen. Gespeicherte Szenenbilder und die mitgelieferten Bilder enthalten zusätzlich den IPTC-Wert `DigitalSourceType`.
 
 ## Auf dem eigenen Rechner testen
 
@@ -21,11 +36,11 @@ und `http://localhost:8000` öffnen.
 | `index.html` | Startseite, Studio, Impressum, Datenschutz |
 | `css/style.css` | Gestaltung der Seite |
 | `css/studio.css` | Gestaltung des Studios: Skala, Spalten, Namensliste, Karte zum angetippten Teil |
-| `formen/*.json` | 286 Silhouetten, nach Themen getrennt |
+| `formen/*.json` | 289 Silhouetten, nach Themen getrennt |
 | `js/formen.js` | Verzeichnis der Silhouetten (Name, Thema, Maße) |
 | `js/shapes.js` | lädt Silhouetten bei Bedarf |
-| `js/ideen.js` | Beispiele, ausgedachte Namenslisten, fertige Farbmuster |
-| `js/farben.js` | findet zu jedem Hintergrund passende Farben für Rahmen, kleine Elemente und Namen |
+| `js/ideen.js` | Beispiele, ausgedachte Namenslisten, 60 Farbvorlagen |
+| `js/farben.js` | Farbreihe mit zwölf Grautönen und vierzehn Farben, passende Farben zu jeder Füllung |
 | `js/grund.js` | Hintergründe: Farbe, Verlauf und zehn Muster |
 | `js/engine.js` | Generator für Klar, Kontur und Mosaik, läuft im Hintergrund |
 | `js/core.js` | verbindet Eingaben und Generator, setzt Rillen und Rundungen, prüft am Ende jeden Namen |
@@ -35,6 +50,8 @@ und `http://localhost:8000` öffnen.
 | `js/eigen.js`, `js/freisteller.js`, `ki/` | eigenes Foto freistellen und nachbearbeiten |
 | `js/buehne.js` | Vorschau: Zoom, Verschieben, Animationen |
 | `js/scene.js` | Räume und Personen im Maßstab, Größentabellen |
+| `js/schutz.js` | Wasserzeichen, KI-Zeichen, Angaben in Bilddateien |
+| `js/zaehler.js` | Zählung ohne Personenbezug, ab Werk aus |
 | `js/export.js` | PNG in beliebiger Größe mit dpi-Angabe |
 | `js/app.js` | Bedienung |
 | `js/startfilm.js` | Startfilm beim Öffnen, speichert nichts und lässt sich überspringen |
@@ -43,18 +60,20 @@ und `http://localhost:8000` öffnen.
 
 ## Schritte im Studio
 
-Vier Schritte: Produkt, Namen, Kontur, Druckdatei. Die Adresse ist `#studio-` und der Name des Schritts, die Reihenfolge steht in `ALLE` in `js/app.js`.
+Sechs Schritte: Produkt, Namen, Kontur, Farben, Anordnung, Druckdatei. Skala und Knöpfe benutzen dieselben Namen. Die Adresse ist `#studio-` und der Name des Schritts, die Reihenfolge steht in `ALLE` in `js/app.js`.
 
 - **Produkt**: Nach der Auswahl verschwinden die anderen Produkte. Darunter stehen Größe und Hintergrund, bei Kleidung Stofffarbe, Größe und Person.
-- **Namen**: Zehn Felder mit grauen Vorschlägen. Ein neues Feld übernimmt Schrift und Farbe vom Feld davor.
-- **Kontur**: drei Blätter Form, Farben und Anordnung. „Weiter“ blättert sie der Reihe nach durch.
-- **Druckdatei**: Speichern geht ab drei eigenen Namen.
+- **Namen**: Zehn Felder mit grauen Vorschlägen. Schriftart, Schriftgröße und Schriftfarbe gelten nur für die eigene Zeile. Ein angehängtes Feld übernimmt sie vom Feld davor. „Schrift für alle“ lässt einzeln gewählte Schriften stehen.
+- **Kontur**: erst das Thema, dann das Motiv, dann die Ansicht. Oder ein eigenes Foto oder Wort.
+- **Farben**: 60 Vorlagen in vier Gruppen, daneben „Selbst gestalten“.
+- **Anordnung**: Klar, Kontur, Mosaik, bei runden Platten auch Rille.
+- **Druckdatei**: Speichern geht ab drei eigenen Namen und mit gesetztem Haken.
 
 Ab 1100 Pixeln Breite stehen Arbeitsbereich, Namen und Vorschau nebeneinander. Darunter liegt die Vorschau oben, die Namen stehen dann nur in Schritt 2.
 
 ## Farben und Hintergründe
 
-`MUSTER` in `js/ideen.js` enthält die sieben fertigen Farbmuster. Unter „Selbst gestalten“ sind Silhouettenrand, Füllung, Einzelelemente und die drei Namensgrößen einzeln wählbar. Wechselt die Füllung, passt `anpassen()` in `js/app.js` alles an, was darauf schlecht zu sehen wäre. Selbst gewählte Farben bleiben, solange sie sich abheben.
+`MUSTER` in `js/ideen.js` enthält die 60 Vorlagen: Klassiker, Epochen, Kunst und Musik. Eine Vorlage setzt Farben, Randlinien, Schatten und, solange niemand selbst eine Schrift gewählt hat, die Schriftart. Unter „Selbst gestalten“ ist alles einzeln wählbar, auch Transparent. Wechselt die Füllung, passt `anpassen()` in `js/app.js` alles an, was darauf schlecht zu sehen wäre. Selbst gewählte Farben bleiben, solange sie sich abheben.
 
 `js/grund.js` zeichnet Farbe, Verlauf und zehn Muster hinter dem Motiv in jeder Größe neu, auch für die Druckdatei.
 
