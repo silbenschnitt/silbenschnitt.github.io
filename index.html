@@ -20,15 +20,15 @@
 <link rel="alternate" hreflang="x-default" href="https://silbenschnitt.github.io/en.html">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
+<script>(function(){if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=22">
-<link rel="stylesheet" href="css/studio.css?v=22">
+<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/studio.css?v=23">
 </head>
 <body>
 <div id="startfilm"></div>
-<script src="js/startfilm.js?v=22"></script>
+<script src="js/startfilm.js?v=23"></script>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>Du hast die Seite direkt als Datei geöffnet. Der Generator läuft nur über eine Internetadresse, zum Beispiel über GitHub Pages. Wie das geht, steht in der Datei README.md.</div>
 
@@ -43,7 +43,7 @@
   <section class="auftakt">
     <h1><span class="satz">Von Weitem <b>EIN</b> Bild</span><span class="satz">Von Nahem <b>DEIN</b> Bild</span></h1>
     <p class="unterzeile">Erstelle individuelle Designs. Fertig zum Drucken für Wand und Shirt.</p>
-    <div class="vbox"><div class="vergleich" id="fotovergleich"><img src="img/vergleich/foto.webp" width="1080" height="814" alt="Foto eines Schäferhunds"><div class="vnamen"><img src="img/vergleich/namen-de.webp" width="1080" height="814" alt="Derselbe Hund als Silhouette, gefüllt mit Kosenamen"></div><i class="vlinie" aria-hidden="true"></i><span class="vtext links">Dein Foto</span><span class="vtext rechts">Dein Motiv</span><span class="vki"><b>KI</b>Foto mit KI erzeugt</span><svg class="vhand" viewBox="-64 -8 162 152" aria-hidden="true"><path d="M-13,12a13,13 0 0 1 26,0V58V50a11.5,11.5 0 0 1 23,0V60a11.5,11.5 0 0 1 23,0V70a10.5,10.5 0 0 1 21,0V104c0,32 -19,50 -50,50h-14c-19,0 -30,-9 -40,-23L-49,93c-7,-10 8,-22 18,-13l18,16Z" transform="translate(0,-14)"/></svg><input type="range" min="0" max="100" value="50" aria-label="Zwischen Foto und Motiv wechseln"></div><p class="vhinweis"><i aria-hidden="true"></i>Berühr das Bild und schieb den Finger von links nach rechts.</p></div>
+    <div class="vbox"><div class="vergleich" id="fotovergleich"><div class="vband"><img class="vfoto" src="img/vergleich/foto.webp" width="1080" height="814" alt="Foto eines Schäferhunds"><div class="vnamen"><img src="img/vergleich/namen-de.webp" width="1080" height="814" alt="Derselbe Hund als Silhouette, gefüllt mit Kosenamen"></div><i class="vlinie" aria-hidden="true"></i><div class="vraum"><img src="img/vergleich/raum.webp" width="1400" height="926" alt="Wohnzimmer mit Sideboard, Lampe und Pflanze"></div><img class="vlein" src="img/vergleich/leinwand-de.webp" width="904" height="711" alt="Das Motiv als Leinwand an der Wohnzimmerwand"><i class="vkante" aria-hidden="true"></i><svg class="vhand" viewBox="-64 -8 162 152" aria-hidden="true"><path d="M-13,12a13,13 0 0 1 26,0V58V50a11.5,11.5 0 0 1 23,0V60a11.5,11.5 0 0 1 23,0V70a10.5,10.5 0 0 1 21,0V104c0,32 -19,50 -50,50h-14c-19,0 -30,-9 -40,-23L-49,93c-7,-10 8,-22 18,-13l18,16Z" transform="translate(0,-14)"/></svg></div><span class="vtext links">Dein Foto</span><span class="vtext rechts">Dein Motiv</span><span class="vtext wand">An Deiner Wand</span><span class="vki"><b>KI</b>Foto und Raum mit KI erzeugt</span><input type="range" min="0" max="100" value="50" aria-label="Zwischen Foto, Motiv und Leinwand wechseln"></div><p class="vhinweis"><i aria-hidden="true"></i>Berühr das Bild und schieb den Finger von links nach rechts.</p></div>
     <p class="los"><a class="knopf riesig" href="#studio">Starte mit der eigenen Motivgestaltung</a></p>
   </section>
 
@@ -419,24 +419,24 @@
 
 <footer class="fuss"><p>© 2026 Lars Kober. <a href="#ki">Räume und Personen sind mit KI erzeugt.</a></p><nav aria-label="Rechtliches"><button type="button" class="linkknopf" id="filmnochmal">Startfilm ansehen</button><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#ki">KI-Hinweise</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=22"></script>
-<script src="js/vendor/fflate.js?v=22"></script>
-<script src="js/formen.js?v=22"></script>
-<script src="js/shapes.js?v=22"></script>
-<script src="js/kontur.js?v=22"></script>
-<script src="js/schriftzug.js?v=22"></script>
-<script src="js/motif.js?v=22"></script>
-<script src="js/export.js?v=22"></script>
-<script src="js/scene.js?v=22"></script>
-<script src="js/core.js?v=22"></script>
-<script src="js/ideen.js?v=22"></script>
-<script src="js/farben.js?v=22"></script>
-<script src="js/grund.js?v=22"></script>
-<script src="js/gesicht.js?v=22"></script>
-<script src="js/eigen.js?v=22"></script>
-<script src="js/buehne.js?v=22"></script>
-<script src="js/schutz.js?v=22"></script>
-<script src="js/zaehler.js?v=22"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/vendor/opentype.min.js?v=23"></script>
+<script src="js/vendor/fflate.js?v=23"></script>
+<script src="js/formen.js?v=23"></script>
+<script src="js/shapes.js?v=23"></script>
+<script src="js/kontur.js?v=23"></script>
+<script src="js/schriftzug.js?v=23"></script>
+<script src="js/motif.js?v=23"></script>
+<script src="js/export.js?v=23"></script>
+<script src="js/scene.js?v=23"></script>
+<script src="js/core.js?v=23"></script>
+<script src="js/ideen.js?v=23"></script>
+<script src="js/farben.js?v=23"></script>
+<script src="js/grund.js?v=23"></script>
+<script src="js/gesicht.js?v=23"></script>
+<script src="js/eigen.js?v=23"></script>
+<script src="js/buehne.js?v=23"></script>
+<script src="js/schutz.js?v=23"></script>
+<script src="js/zaehler.js?v=23"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>

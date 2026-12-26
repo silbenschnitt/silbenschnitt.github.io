@@ -43,12 +43,12 @@
     function streifen(u) { [[0, .5, LI, .2], [.07, .5, WS, .09], [.12, .5, T, .13]].forEach(function (b) { var q = pr(u, b[0], b[1]); if (q <= 0 || q >= 1) return; var X = -W * .5 + io(q) * W * 2, B = W * b[3], s = H * .32; x.fillStyle = b[2]; x.beginPath(); x.moveTo(X + s, 0); x.lineTo(X + s + B, 0); x.lineTo(X + B - s, H); x.lineTo(X - s, H); x.fill(); }); }
     /* Leitsatz: kleine Zeile, dann schlägt das große Wort ein, dahinter das letzte Wort */
     function satz(nr, v, fort) {
-      var w = SATZ[nr], h = HOCHK(), fa = '600 100px Figtree, system-ui, sans-serif', LILA = '#4a2fc4'; x.font = fa; var b1 = x.measureText(w[0]).width / 100, b2 = x.measureText(w[1]).width / 100, b3 = x.measureText(w[2]).width / 100, l = .26, br = Math.max(b1, b2 + l + b3);
+      var w = SATZ[nr], h = HOCHK(), fa = '600 100px Figtree, system-ui, sans-serif'; x.font = fa; var b1 = x.measureText(w[0]).width / 100, b2 = x.measureText(w[1]).width / 100, b3 = x.measureText(w[2]).width / 100, l = .24, rand = .15, br = Math.max(b1, b2 + 2 * rand + l + b3);
       var px = Math.min((h ? W * .84 : W * .36) / br, h ? H * .11 : H * .19), X = h ? W * .07 : W * .055, Y = h ? H * .8 : H * .5; X -= fort * W * .9; if (v <= 0) return; fa = fa.replace('100px', px + 'px');
       if (nr) { var q = out(pr(v, 0, .16)), o = Y - px * 1.12, un = Y + px * 1.52, s = (un - o) * .16; x.fillStyle = G; x.beginPath(); x.moveTo(-W * .2, o); x.lineTo(-W * .2 + (X + br * px + px * .6 + s + W * .2) * q, o); x.lineTo(-W * .2 + (X + br * px + px * .6 - s + W * .2) * q, un); x.lineTo(-W * .2, un); x.fill(); }
       x.fillStyle = T; x.font = fa; var a = out(pr(v, 0, .2)); if (a > 0) { x.save(); x.beginPath(); x.rect(X - 9, Y - px * .95, W * 2, px * 1.25); x.clip(); x.fillText(w[0], X, Y + (1 - a) * px * 1.2); x.restore(); }
-      var y2 = Y + px * 1.12, e = pr(v, .2, .17); if (e > 0) { var m = 1 + 2.4 * Math.pow(1 - e, 3) + .07 * stoss(v, .37); x.save(); x.globalAlpha = cl(e * 3); x.translate(X + b2 * px / 2, y2 - px * .35); x.scale(m, m); x.rotate(-.12 * (1 - e)); x.fillStyle = LILA; x.fillText(w[1], -b2 * px / 2, px * .35); x.restore(); }
-      var f = back(pr(v, .42, .2)); if (v > .42) { x.save(); x.translate(X + (b2 + l) * px, y2); x.scale(f, f); x.fillText(w[2], 0, 0); x.restore(); }
+      var y2 = Y + px * 1.12, e = pr(v, .2, .17); if (e > 0) { var m = 1 + 2.4 * Math.pow(1 - e, 3) + .07 * stoss(v, .37); x.save(); x.globalAlpha = cl(e * 3); x.translate(X + (b2 / 2 + rand) * px, y2 - px * .35); x.scale(m, m); x.rotate(-.12 * (1 - e)); x.fillStyle = T; x.fillRect(-(b2 / 2 + rand) * px, -px * .5, (b2 + 2 * rand) * px, px); x.fillStyle = G; x.fillText(w[1], -b2 * px / 2, px * .35); x.fillStyle = T; x.restore(); }
+      var f = back(pr(v, .42, .2)); if (v > .42) { x.save(); x.translate(X + (b2 + 2 * rand + l) * px, y2); x.scale(f, f); x.fillText(w[2], 0, 0); x.restore(); }
     }
     function marke(u) {
       var s = 'NameYourFrame', px = Math.min(W * .085, H * .17), qa = pr(u, 0, .2), q = u < .34 ? 0 : back(pr(u, .34, .18)); x.font = px + 'px Dela, system-ui, sans-serif'; var w = x.measureText(s).width, x0 = (W - w) / 2, Y = H * .5 + px * .3, m = x0 + w * .611, n = px * .09, txt = s.slice(0, Math.ceil(s.length * qa));
@@ -73,5 +73,5 @@
     var bereit = false; function start() { if (bereit) return; bereit = true; requestAnimationFrame(lauf); } setTimeout(start, 900); if (doc.fonts && doc.fonts.load) Promise.all([doc.fonts.load('40px Dela'), doc.fonts.load('600 40px Figtree')]).then(start, start); else start(); return api.ende;
   }
   /* Beim Öffnen der Startseite: ganz beim ersten Mal, kurz beim Neuladen oder wenn schon ein Entwurf da ist */
-  if (doc.documentElement.classList.contains('mit-film')) { var nav = root.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0], entwurf = false; try { entwurf = !!localStorage.getItem('silbenschnitt'); } catch (e) {} spiel(!(entwurf || (nav && nav.type === 'reload'))); }
+  if (doc.documentElement.classList.contains('mit-film')) spiel(true); /* bei jedem Öffnen der Startseite ganz, Wegklicken jederzeit */
 })(window);

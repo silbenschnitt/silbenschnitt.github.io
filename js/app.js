@@ -742,30 +742,43 @@
   $$('[data-merken]').forEach(function (i) { i.onchange = function () { S.merken = this.checked; $$('[data-merken]').forEach(function (o) { o.checked = S.merken; }); sichern(); }; });
   $('#zaehlerstand').textContent = Zaehler.aus() ? 'Ausgeschaltet.' : ''; $('#zaehleran').hidden = !Zaehler.an; $('#zaehleraus').hidden = Zaehler.an; $('#zaehlernein').onclick = function () { Zaehler.nein(); $('#zaehlerstand').textContent = 'Ausgeschaltet.'; };
 
-  /* Vergleich auf der Startseite: Die Maus zieht die Schnittkante mit. Nach rechts wird mehr Foto sichtbar, nach links mehr Motiv. */
+  /* Bild auf der Startseite, doppelt so breit wie hoch gedacht: links Foto und Motiv, rechts das Wohnzimmer (Maß 2160 x 814).
+     Die Schnittkante folgt Maus oder Finger: nach rechts mehr Foto, nach links mehr Motiv. Am Ende der Überblendung hängt der Hund als Leinwand im Wohnzimmer.
+     Breit stehen beide Abschnitte nebeneinander, auf Handy und Tablet hochkant fährt das Bild am Ende hinüber. */
   (function () {
-    var v = $('#fotovergleich'); if (!v) return; var i = $('input', v), ziel = .5, ist = .5, lauf = 0, selbst = true, t0 = 0;
-    function setze(x) { ist = x; v.style.setProperty('--x', x.toFixed(4)); $('.links', v).style.opacity = $('.vki', v).style.opacity = x < .22 ? 0 : 1; $('.rechts', v).style.opacity = x > .8 ? 0 : 1; }
-    function schritt() { ist += (ziel - ist) * .32; if (Math.abs(ziel - ist) < .001) { setze(ziel); lauf = 0; return; } setze(ist); lauf = requestAnimationFrame(schritt); }
-    function hin(x) { selbst = false; ziel = Math.max(0, Math.min(1, x)); i.value = Math.round(ziel * 100); if (!lauf) lauf = requestAnimationFrame(schritt); }
-    function ort(e) { var r = v.getBoundingClientRect(); hin(((e.clientX - r.left) / r.width - .06) / .88); }
+    var v = $('#fotovergleich'); if (!v) return; var i = $('input', v), LI = -70, RE = 1004, MI = 520, WENDE = 190, ziel = MI, ist = MI, lauf = 0, selbst = true, t0 = 0, ende = '', hT;
+    var fingerQ = window.matchMedia && matchMedia('(pointer:coarse),(any-pointer:coarse) and (max-width:1000px)'), finger = !!(fingerQ && fingerQ.matches);
+    function setze(c) { ist = c; v.style.setProperty('--c', (c / 2160).toFixed(4)); $('.links', v).style.opacity = c < 210 ? 0 : ''; $('.rechts', v).style.opacity = c > 800 ? 0 : ''; var e = c < 60 ? 'motiv' : c > 960 ? 'foto' : ''; if (e !== ende) { ende = e; if (e && !(e === 'foto' && selbst)) haengt(); } }
+    /* Leinwand aufhängen; hängt sie schon, wippt sie kurz */
+    function haengt() { if (v.classList.contains('wartet')) { v.classList.remove('wartet'); return; } if (schmal() || Buehne.ruhig()) return; v.classList.remove('huepft'); void v.offsetWidth; v.classList.add('huepft'); clearTimeout(hT); hT = setTimeout(function () { v.classList.remove('huepft'); }, 600); }
+    function schmal() { return v.clientWidth < v.clientHeight * 2; }
+    function versatz() { return schmal() ? Math.max(0, parseFloat(getComputedStyle(v).getPropertyValue('--a')) || 0) / 100 * 2160 : 0; }
+    function drueben() { return v.classList.contains('raum'); }
+    var a0 = 0; function raum(an) { an = !!an && schmal(); if (an === drueben()) return; if (an) a0 = versatz(); v.classList.toggle('wartet', an); v.classList.toggle('raum', an); if (an) setTimeout(function () { v.classList.remove('wartet'); }, Buehne.ruhig() ? 0 : 520); }
+    function schritt() { ist += (ziel - ist) * .32; if (Math.abs(ziel - ist) < .8) { setze(ziel); lauf = 0; return; } setze(ist); lauf = requestAnimationFrame(schritt); }
+    function hin(c) { selbst = false; ziel = Math.max(LI, Math.min(RE, c)); i.value = Math.round((ziel - LI) / (RE - LI) * 100); if (!lauf) lauf = requestAnimationFrame(schritt); }
+    function ort(e) { var r = v.getBoundingClientRect(); return (e.clientX - r.left) / v.clientHeight * 814 + (drueben() ? a0 : versatz()); }
     function fertig() { v.classList.add('beruehrt'); }
-    var finger = !!(window.matchMedia && matchMedia('(pointer:coarse),(any-pointer:coarse) and (max-width:1000px)').matches), ab = null, da = false;
-    v.addEventListener('pointerdown', function (e) { ab = e.clientX; ort(e); if (e.pointerType !== 'touch') fertig(); });
-    v.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') { if (ab === null) return; if (Math.abs(e.clientX - ab) > 10) fertig(); } ort(e); });
-    /* Nur gerollt und nicht geschoben: Der Hinweis läuft weiter */
-    function los() { ab = null; if (!v.classList.contains('beruehrt') && finger) { selbst = true; t0 = 0; anfang = ist; if (da) starte(); } }
-    v.addEventListener('pointercancel', los); v.addEventListener('pointerup', los); i.addEventListener('input', function () { fertig(); hin(this.value / 100); });
-    /* Von selbst hin und her: mit der Maus einmal, auf Handy und Tablet mit der Hand, bis jemand schiebt */
-    var P = [[0, .5], [500, .5], [1500, .92], [3100, .1], [4300, .5]], anfang = .5, an = false, runde = 0;
-    if (finger) P = [[0, .5], [600, .5], [1700, .77], [2300, .77], [3900, .1], [4500, .1], [5600, .5]];
-    function starte() { if (!an && selbst) { an = true; requestAnimationFrame(zeig); } }
+    var ab = null, start = 0, bewegt = false, wende = 0;
+    v.addEventListener('pointerdown', function (e) { ab = e.clientX; start = e.clientX; bewegt = false; wende = e.clientX; if (e.pointerType !== 'touch') fertig(); if (drueben()) { selbst = false; return; } hin(ort(e)); });
+    v.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') { if (ab === null) return; if (Math.abs(e.clientX - start) > 10) { bewegt = true; fertig(); } } else if (schmal() && !e.buttons) { if (drueben()) { if (ort(e) > WENDE + 120) raum(false); return; } }
+      if (drueben()) { wende = Math.min(wende, e.clientX); if (e.clientX - wende > 26) { raum(false); hin(Math.max(WENDE + 40, ort(e))); } return; }
+      var c = ort(e); hin(c); if (schmal() && c < WENDE) { hin(LI); wende = e.clientX; raum(true); }
+    });
+    /* Nur gerollt und nicht geschoben: Der Hinweis läuft weiter. Tippen im Wohnzimmer führt zurück */
+    function los(e) { if (e.type === 'pointerup' && drueben() && !bewegt && ab !== null && v.classList.contains('beruehrt')) { raum(false); hin(MI); } ab = null; if (!v.classList.contains('beruehrt') && finger) { selbst = true; t0 = 0; anfang = ist; if (da) starte(); } }
+    v.addEventListener('pointercancel', los); v.addEventListener('pointerup', los); i.addEventListener('input', function () { fertig(); hin(LI + this.value / 100 * (RE - LI)); raum(+this.value < 4); });
+    /* Von selbst: erst das Foto, dann das Motiv, dann die Leinwand. Mit der Maus einmal, auf Handy und Tablet mit der Hand, bis jemand schiebt */
+    var P = [[0, MI], [400, MI], [1300, 985], [1900, 985], [3700, LI], [4900, LI], [6000, MI]], R = [3750, 6400], anfang = MI, an = false, runde = 0, da = false;
+    function starte() { if (!an && selbst) { an = true; if (schmal()) P = [[0, MI], [500, MI], [1500, 880], [2100, 880], [3800, 120], [6900, 120], [8100, MI]]; requestAnimationFrame(zeig); } }
     function zeig(z) {
-      if (!selbst || !da) { an = false; return; } if (!t0) t0 = z; var t = z - t0, n = P.length - 1;
-      if (t >= P[n][0]) { setze(.5); ziel = .5; anfang = .5; if (finger && ++runde < 12) { t0 = z; } else { an = selbst = false; return; } t = 0; }
+      if (!selbst || !da) { an = false; if (selbst) raum(false); return; } if (!t0) t0 = z; var t = z - t0, n = P.length - 1; raum(t > R[0] && t < R[1]);
+      if (t >= P[n][0]) { setze(MI); ziel = MI; anfang = MI; if (finger && ++runde < 10) { t0 = z; } else { an = selbst = false; return; } t = 0; }
       for (var k = 1; k <= n; k++) if (t < P[k][0]) { var a = k === 1 ? anfang : P[k - 1][1], q = (t - P[k - 1][0]) / (P[k][0] - P[k - 1][0]); q = q * q * (3 - 2 * q); setze(a + (P[k][1] - a) * q); ziel = ist; break; } requestAnimationFrame(zeig);
     }
-    if (Buehne.ruhig() || !window.IntersectionObserver) return;
+    window.addEventListener('resize', function () { if (!schmal()) v.classList.remove('raum', 'wartet'); });
+    if (Buehne.ruhig() || !window.IntersectionObserver) return; if (!schmal()) v.classList.add('wartet');
     new IntersectionObserver(function (l) { var q = l[l.length - 1]; da = q.isIntersecting; if (!da) { t0 = 0; anfang = ist; return; } (function warte() { if (!da) return; if (document.documentElement.classList.contains('mit-film')) setTimeout(warte, 300); else starte(); })(); }, { threshold: .5 }).observe(v);
   })();
 
