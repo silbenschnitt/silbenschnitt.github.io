@@ -23,12 +23,12 @@
 <script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=19">
-<link rel="stylesheet" href="css/studio.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/studio.css?v=20">
 </head>
 <body>
 <div id="startfilm"></div>
-<script src="js/startfilm.js?v=19"></script>
+<script src="js/startfilm.js?v=20"></script>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>Du hast die Seite direkt als Datei geöffnet. Der Generator läuft nur über eine Internetadresse, zum Beispiel über GitHub Pages. Wie das geht, steht in der Datei README.md.</div>
 
@@ -43,6 +43,7 @@
   <section class="auftakt">
     <h1><span class="satz">Von Weitem <b>EIN</b> Bild</span><span class="satz">Von Nahem <b>DEIN</b> Bild</span></h1>
     <p class="unterzeile">Deine Namen füllen eine Form, die Dir etwas bedeutet. Fertig zum Drucken für Wand und Shirt.</p>
+    <div class="vergleich" id="fotovergleich"><img src="img/vergleich/foto.webp" width="1080" height="814" alt="Foto eines Schäferhunds"><div class="vnamen"><img src="img/vergleich/namen-de.webp" width="1080" height="814" alt="Derselbe Hund als Silhouette, gefüllt mit Kosenamen"></div><i class="vlinie" aria-hidden="true"></i><span class="vtext links">Dein Foto</span><span class="vtext rechts">Dein Motiv</span><span class="vki"><b>KI</b>Foto mit KI erzeugt</span><input type="range" min="0" max="100" value="50" aria-label="Zwischen Foto und Motiv wechseln"></div>
     <ol class="weg5">
       <li><i>1</i><b>Produkt</b><span>Poster, Acryl, Metall, Shirt</span></li>
       <li><i>2</i><b>Kontur</b><span>Form, Text oder eigenes Foto</span></li>
@@ -63,7 +64,7 @@
     <div class="fragenliste">
     <details id="fragerechte"><summary>Darf ich fremde Logos, Figuren oder Bandnamen verwenden?</summary><p>Einzelne Ausdrucke für Dich zu Hause sind oft erlaubt. Willst Du Drucke verkaufen, ins Internet stellen oder damit werben, brauchst Du bei geschützten Inhalten in der Regel die Erlaubnis. Das betrifft zum Beispiel Markenlogos, Vereinswappen, Filmfiguren, Albumcover und fremde Fotos. Eine Druckerei darf den Auftrag ablehnen.</p><p>Silbenschnitt prüft Deine Bilder nicht, denn sie bleiben auf Deinem Gerät. Verantwortlich bist Du. Mehr steht in den <a href="#nutzungsbedingungen">Nutzungsbedingungen</a>. Das hier ist keine Rechtsberatung.</p></details>
     <details><summary>Werden meine Namen oder Fotos übertragen?</summary><p>Nein. Alles wird in Deinem Browser berechnet, auch das Freistellen Deiner Fotos. Beim ersten eigenen Foto lädt die Seite dafür einmalig etwa 46 MB nach. Mehr steht im <a href="#datenschutz">Datenschutz</a>.</p></details>
-    <details><summary>Warum liegt ein Wasserzeichen über der Vorschau?</summary><p>Es schützt die Motive davor, einfach abfotografiert oder nachgebaut zu werden. In Deiner gespeicherten Druckdatei ist es nicht enthalten. Wechselst Du das Fenster oder machst Du ein Bildschirmfoto, verdeckt sich die Vorschau kurz.</p></details>
+    <details><summary>Warum liegt ein Wasserzeichen über der Vorschau?</summary><p>Die aufgeklebten Bänder schützen die Motive davor, einfach abfotografiert oder nachgebaut zu werden. In Deiner gespeicherten Druckdatei sind sie nicht enthalten, dort ist das Motiv vollständig und scharf. Wechselst Du das Fenster oder machst Du ein Bildschirmfoto, verdeckt sich die Vorschau kurz.</p></details>
     <details><summary>Was ist mit KI entstanden?</summary><p>Die Räume, die Personen und ein großer Teil der Silhouetten. Die Anordnung Deiner Namen ist reine Rechnung, ohne KI. Alles Weitere steht in den <a href="#ki">KI-Hinweisen</a>.</p></details>
     <details><summary>Welche Datei braucht die Druckerei?</summary><p>Für Shirts, durchsichtiges Acrylglas und gebürstetes Metall das transparente PNG, für Poster und Leinwand das PNG mit Hintergrund. 300 dpi sind der übliche Wert. Silbenschnitt verkauft keine Drucke, die Druckerei suchst Du selbst aus.</p></details>
     <details><summary>Welche Fotos eignen sich als Form?</summary><p>Fast alle: Menschen, Tiere, Autos, Gegenstände. Am besten ist das Motiv ganz und scharf zu sehen und hebt sich vom Hintergrund ab. Verdeckte oder abgeschnittene Teile kann niemand erkennen, dort hilfst Du mit dem Pinsel nach.</p></details>
@@ -299,7 +300,7 @@
         <button type="button" class="knopf klein" id="zudennamen">Namen</button>
       </div>
       <div class="bildflaeche laedt" id="bildflaeche" tabindex="0" role="group" aria-label="Vorschau. Plus und Minus zoomen, Null zeigt alles."><canvas id="bild" role="img" aria-label="Vorschau Deines Motivs"></canvas><canvas id="griff" aria-hidden="true"></canvas><button type="button" class="knopf rand klein" id="wandmitte" hidden>In die Mitte</button><a class="kitag" id="kitag" href="#ki" target="_blank" rel="noopener" hidden><b>KI</b>Szene mit KI erzeugt</a><div class="warten" id="warten" hidden><canvas id="wartebild" aria-hidden="true"></canvas><p id="wartetext">Namen werden angeordnet …</p></div></div>
-      <p class="schutzzeile">Vorschau mit Wasserzeichen. Die Druckdatei ist sauber und scharf.</p>
+      <p class="schutzzeile">Die Bänder sind nur der Kopierschutz. In Deiner Druckdatei sind sie nicht.</p>
       <p class="bildmeldung" id="bildunterschrift" role="status"></p>
       <div class="szenenwahl" id="szenenwahl"><p class="blattkopf"><b id="blatttitel">Szene</b><span id="blattzahl" role="status"></span></p><button type="button" class="blatt" id="blattzurueck" aria-label="Vorherige zwei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3L7 12l9 9"/></svg></button><button type="button" class="blatt" id="blattvor" aria-label="Nächste zwei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button><div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Raum" data-wenn="art=wand"></div><div class="groessenreihe" id="vergleich" role="group" aria-label="Kleidergrößen im Vergleich" data-wenn="art=kleidung"></div></div>
     </div>
@@ -425,24 +426,24 @@
 
 <footer class="fuss"><p>© 2026 Lars Kober. <a href="#ki">Räume und Personen sind mit KI erzeugt.</a></p><nav aria-label="Rechtliches"><button type="button" class="linkknopf" id="filmnochmal">Startfilm ansehen</button><a href="#nutzungsbedingungen">Nutzungsbedingungen</a><a href="#ki">KI-Hinweise</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=19"></script>
-<script src="js/vendor/fflate.js?v=19"></script>
-<script src="js/formen.js?v=19"></script>
-<script src="js/shapes.js?v=19"></script>
-<script src="js/kontur.js?v=19"></script>
-<script src="js/schriftzug.js?v=19"></script>
-<script src="js/motif.js?v=19"></script>
-<script src="js/export.js?v=19"></script>
-<script src="js/scene.js?v=19"></script>
-<script src="js/core.js?v=19"></script>
-<script src="js/ideen.js?v=19"></script>
-<script src="js/farben.js?v=19"></script>
-<script src="js/grund.js?v=19"></script>
-<script src="js/gesicht.js?v=19"></script>
-<script src="js/eigen.js?v=19"></script>
-<script src="js/buehne.js?v=19"></script>
-<script src="js/schutz.js?v=19"></script>
-<script src="js/zaehler.js?v=19"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/vendor/opentype.min.js?v=20"></script>
+<script src="js/vendor/fflate.js?v=20"></script>
+<script src="js/formen.js?v=20"></script>
+<script src="js/shapes.js?v=20"></script>
+<script src="js/kontur.js?v=20"></script>
+<script src="js/schriftzug.js?v=20"></script>
+<script src="js/motif.js?v=20"></script>
+<script src="js/export.js?v=20"></script>
+<script src="js/scene.js?v=20"></script>
+<script src="js/core.js?v=20"></script>
+<script src="js/ideen.js?v=20"></script>
+<script src="js/farben.js?v=20"></script>
+<script src="js/grund.js?v=20"></script>
+<script src="js/gesicht.js?v=20"></script>
+<script src="js/eigen.js?v=20"></script>
+<script src="js/buehne.js?v=20"></script>
+<script src="js/schutz.js?v=20"></script>
+<script src="js/zaehler.js?v=20"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>

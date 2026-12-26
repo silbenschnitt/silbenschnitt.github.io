@@ -23,12 +23,12 @@
 <script>(function(){var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if((!location.hash||location.hash==='#start')&&location.protocol!=='file:'&&!(n&&n.type==='back_forward')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('mit-film')})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/dela-gothic-one-400.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=19">
-<link rel="stylesheet" href="css/studio.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/studio.css?v=20">
 </head>
 <body>
 <div id="startfilm"></div>
-<script src="js/startfilm.js?v=19"></script>
+<script src="js/startfilm.js?v=20"></script>
 <a class="skip" href="#inhalt">Skip to content</a>
 <div class="hinweis-datei" id="dateihinweis" hidden>You opened this page directly as a file. The generator only runs from a web address, for example on GitHub Pages. The file README.md explains how to do that.</div>
 
@@ -43,6 +43,7 @@
   <section class="auftakt">
     <h1><span class="satz">From afar <b>ONE</b> picture</span><span class="satz">Up close <b>YOUR</b> picture</span></h1>
     <p class="unterzeile">Your names fill a shape that means something to you. Ready to print for wall and shirt.</p>
+    <div class="vergleich" id="fotovergleich"><img src="img/vergleich/foto.webp" width="1080" height="814" alt="Photo of a shepherd dog"><div class="vnamen"><img src="img/vergleich/namen-en.webp" width="1080" height="814" alt="The same dog as a silhouette, filled with pet names"></div><i class="vlinie" aria-hidden="true"></i><span class="vtext links">Your photo</span><span class="vtext rechts">Your design</span><span class="vki"><b>AI</b>Photo made with AI</span><input type="range" min="0" max="100" value="50" aria-label="Switch between photo and design"></div>
     <ol class="weg5">
       <li><i>1</i><b>Product</b><span>Poster, acrylic, metal, shirt</span></li>
       <li><i>2</i><b>Shape</b><span>Shape, text or your own photo</span></li>
@@ -63,7 +64,7 @@
     <div class="fragenliste">
     <details id="fragerechte"><summary>May I use logos, characters or band names of others?</summary><p>Single prints for yourself at home are often allowed. If you want to sell prints, post them online or advertise with them, you usually need permission for protected content. That includes brand logos, club crests, movie characters, album covers and other people’s photos. A print shop may turn down the order.</p><p>Silbenschnitt does not check your images, because they stay on your device. You are responsible. Read more in the <a href="#nutzungsbedingungen">terms of use</a>. This is not legal advice.</p></details>
     <details><summary>Are my names or photos transmitted?</summary><p>No. Everything is computed in your browser, including the cutout of your photos. For your first own photo the page downloads about 46 MB once. Read more under <a href="#datenschutz">privacy</a>.</p></details>
-    <details><summary>Why is there a watermark on the preview?</summary><p>It protects the designs from simply being photographed or rebuilt. Your saved print file does not contain it. When you switch windows or take a screenshot, the preview hides itself for a moment.</p></details>
+    <details><summary>Why is there a watermark on the preview?</summary><p>The tapes across the preview protect the designs from simply being photographed or rebuilt. Your saved print file does not contain them, there the design is complete and sharp. When you switch windows or take a screenshot, the preview hides itself for a moment.</p></details>
     <details><summary>What was made with AI?</summary><p>The rooms, the people and a large part of the silhouettes. Arranging your names is pure math, without AI. Everything else is in the <a href="#ki">AI notes</a>.</p></details>
     <details><summary>Which file does the print shop need?</summary><p>For shirts, clear acrylic glass and brushed metal use the transparent PNG, for posters and canvas the PNG with background. 300 dpi is the usual value. Silbenschnitt does not sell prints, you pick the print shop yourself.</p></details>
     <details><summary>Which photos work as a shape?</summary><p>Almost any: people, animals, cars, objects. It works best when the subject is fully visible, sharp and stands out from the background. Nobody can detect parts that are hidden or cut off, so help out with the brush there.</p></details>
@@ -299,7 +300,7 @@
         <button type="button" class="knopf klein" id="zudennamen">Names</button>
       </div>
       <div class="bildflaeche laedt" id="bildflaeche" tabindex="0" role="group" aria-label="Preview. Plus and minus zoom, zero shows everything."><canvas id="bild" role="img" aria-label="Preview of your design"></canvas><canvas id="griff" aria-hidden="true"></canvas><button type="button" class="knopf rand klein" id="wandmitte" hidden>Center</button><a class="kitag" id="kitag" href="#ki" target="_blank" rel="noopener" hidden><b>AI</b>Scene made with AI</a><div class="warten" id="warten" hidden><canvas id="wartebild" aria-hidden="true"></canvas><p id="wartetext">Arranging names …</p></div></div>
-      <p class="schutzzeile">Preview with watermark. The print file is clean and sharp.</p>
+      <p class="schutzzeile">The tapes are only copy protection. They are not in your print file.</p>
       <p class="bildmeldung" id="bildunterschrift" role="status"></p>
       <div class="szenenwahl" id="szenenwahl"><p class="blattkopf"><b id="blatttitel">Scene</b><span id="blattzahl" role="status"></span></p><button type="button" class="blatt" id="blattzurueck" aria-label="Previous two"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3L7 12l9 9"/></svg></button><button type="button" class="blatt" id="blattvor" aria-label="Next two"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button><div class="raumwahl" id="raumwahl" role="radiogroup" aria-label="Room" data-wenn="art=wand"></div><div class="groessenreihe" id="vergleich" role="group" aria-label="Clothing sizes compared" data-wenn="art=kleidung"></div></div>
     </div>
@@ -425,25 +426,25 @@
 
 <footer class="fuss"><p>© 2026 Lars Kober. <a href="#ki">Rooms and people are made with AI.</a></p><nav aria-label="Legal"><button type="button" class="linkknopf" id="filmnochmal">Watch the intro</button><a href="#nutzungsbedingungen">Terms of use</a><a href="#ki">AI notes</a><a href="#impressum">Legal notice</a><a href="#datenschutz">Privacy</a></nav></footer>
 
-<script src="js/vendor/opentype.min.js?v=19"></script>
-<script src="js/vendor/fflate.js?v=19"></script>
-<script src="js/formen.js?v=19"></script>
-<script src="js/shapes.js?v=19"></script>
-<script src="js/kontur.js?v=19"></script>
-<script src="js/schriftzug.js?v=19"></script>
-<script src="js/motif.js?v=19"></script>
-<script src="js/export.js?v=19"></script>
-<script src="js/scene.js?v=19"></script>
-<script src="js/core.js?v=19"></script>
-<script src="js/ideen.js?v=19"></script>
-<script src="js/farben.js?v=19"></script>
-<script src="js/grund.js?v=19"></script>
-<script src="js/gesicht.js?v=19"></script>
-<script src="js/eigen.js?v=19"></script>
-<script src="js/buehne.js?v=19"></script>
-<script src="js/schutz.js?v=19"></script>
-<script src="js/zaehler.js?v=19"></script>
-<script src="js/en.js?v=19"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/vendor/opentype.min.js?v=20"></script>
+<script src="js/vendor/fflate.js?v=20"></script>
+<script src="js/formen.js?v=20"></script>
+<script src="js/shapes.js?v=20"></script>
+<script src="js/kontur.js?v=20"></script>
+<script src="js/schriftzug.js?v=20"></script>
+<script src="js/motif.js?v=20"></script>
+<script src="js/export.js?v=20"></script>
+<script src="js/scene.js?v=20"></script>
+<script src="js/core.js?v=20"></script>
+<script src="js/ideen.js?v=20"></script>
+<script src="js/farben.js?v=20"></script>
+<script src="js/grund.js?v=20"></script>
+<script src="js/gesicht.js?v=20"></script>
+<script src="js/eigen.js?v=20"></script>
+<script src="js/buehne.js?v=20"></script>
+<script src="js/schutz.js?v=20"></script>
+<script src="js/zaehler.js?v=20"></script>
+<script src="js/en.js?v=20"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>
