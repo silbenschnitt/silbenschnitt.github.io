@@ -3,16 +3,29 @@
   'use strict';
   function mk(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
   function ctx(c) { return c.getContext('2d', { willReadFrequently: true }); }
-  var worker = null;
-  function netz(img, onStand) {
+  var worker = null, wahl = '';
+  /* Große Netze brauchen Arbeitsspeicher. Ist ein Gerät dabei schon einmal ausgestiegen, bekommt es das kleine Netz. */
+  function welches() { if (wahl) return wahl; var m = navigator.deviceMemory || 8, x = ''; try { x = localStorage.getItem('freisteller'); } catch (e) { /* egal */ } return (wahl = m < 3 || x === 'klein' || x === 'laeuft' ? 'klein' : 'gross'); }
+  function merk(v) { try { if (v) localStorage.setItem('freisteller', v); else localStorage.removeItem('freisteller'); } catch (e) { /* egal */ } }
+  function stufen(q, sx, sy, sw, sh, n) { // in Halbschritten verkleinern, damit feine Kanten erhalten bleiben
+    var c = q, w = sw, h = sh, x = sx, y = sy; while (w > n * 2 || h > n * 2) { var nw = Math.max(n, Math.round(w / 2)), nh = Math.max(n, Math.round(h / 2)), t = mk(nw, nh), g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, x, y, w, h, 0, 0, nw, nh); c = t; x = y = 0; w = nw; h = nh; }
+    var o = mk(n, n), z = ctx(o); z.imageSmoothingQuality = 'high'; z.drawImage(c, x, y, w, h, 0, 0, n, n); return z.getImageData(0, 0, n, n).data;
+  }
+  /* ein Durchgang über den Ausschnitt R (in Bildpunkten des Fotos) */
+  function netz(img, R, onStand) {
     return new Promise(function (ok, no) {
-      try { if (!worker) worker = new Worker('js/freisteller.js?v=16', { type: 'module' }); } catch (e) { no(e); return; }
-      var c = mk(320, 320), x = ctx(c); x.imageSmoothingQuality = 'high'; var h = mk(Math.min(img.width, 900), Math.min(img.height, 900)); h.getContext('2d').imageSmoothingQuality = 'high'; h.getContext('2d').drawImage(img, 0, 0, h.width, h.height); x.drawImage(h, 0, 0, 320, 320);
-      var t = setTimeout(function () { worker.terminate(); worker = null; no(new Error('Zeit überschritten')); }, 90000);
-      worker.onmessage = function (e) { if (e.data.stand) { onStand && onStand(e.data.stand); return; } clearTimeout(t); if (e.data.fehler) { worker.terminate(); worker = null; no(new Error(e.data.fehler)); } else ok(e.data.maske); };
-      worker.onerror = function (e) { clearTimeout(t); worker.terminate(); worker = null; no(new Error(e.message || 'Freisteller startet nicht')); };
-      var d = x.getImageData(0, 0, 320, 320).data; worker.postMessage({ px: d }, [d.buffer]);
+      var w = welches(), n = w === 'gross' ? 1024 : 320; try { if (!worker) worker = new Worker('js/freisteller.js?v=17', { type: 'module' }); } catch (e) { no(e); return; }
+      if (w === 'gross') merk('laeuft');
+      function aus(e) { clearTimeout(t); if (worker) worker.terminate(); worker = null; merk(''); if (w === 'gross') { wahl = 'klein'; netz(img, R, onStand).then(ok, no); } else no(e); }
+      var t = setTimeout(function () { aus(new Error('Zeit überschritten')); }, 180000);
+      worker.onmessage = function (e) { var q = e.data; if (q.stand) { onStand && onStand(q.stand, q.wert); return; } if (q.fehler) { aus(new Error(q.fehler)); return; } clearTimeout(t); merk(''); ok({ m: q.maske, n: q.n }); };
+      worker.onerror = function (e) { aus(new Error(e.message || 'Freisteller startet nicht')); };
+      var d = stufen(img, R[0], R[1], R[2], R[3], n); worker.postMessage({ px: d, netz: w }, [d.buffer]);
     });
+  }
+  /* Maske des Netzes auf das Arbeitsfeld ziehen; außerhalb des Ausschnitts bleibt -1 */
+  function aufFeld(q, x0, y0, w, h, W, H) {
+    var f = new Float32Array(W * H).fill(-1), n = q.n, m = q.m; for (var y = Math.max(0, Math.floor(y0)); y < Math.min(H, Math.ceil(y0 + h)); y++) { var v = Math.max(0, Math.min(n - 1.001, (y + 0.5 - y0) / h * n - 0.5)), b = v | 0, fy = v - b; for (var x = Math.max(0, Math.floor(x0)); x < Math.min(W, Math.ceil(x0 + w)); x++) { var u = Math.max(0, Math.min(n - 1.001, (x + 0.5 - x0) / w * n - 0.5)), a = u | 0, fx = u - a, k = b * n + a; f[y * W + x] = (m[k] * (1 - fx) + m[k + 1] * fx) * (1 - fy) + (m[k + n] * (1 - fx) + m[k + n + 1] * fx) * fy; } } return f;
   }
   function box(a, W, H, r) { // schneller Mittelwertfilter
     var t = new Float32Array(W * H), o = new Float32Array(W * H), x, y, s, i, n; for (y = 0; y < H; y++) { s = 0; n = 0; for (x = 0; x < Math.min(r, W); x++) { s += a[y * W + x]; n++; } for (x = 0; x < W; x++) { if (x + r < W) { s += a[y * W + x + r]; n++; } if (x - r - 1 >= 0) { s -= a[y * W + x - r - 1]; n--; } t[y * W + x] = s / n; } }
@@ -22,7 +35,7 @@
   /* Maske an den Bildkanten ausrichten (geführter Filter) */
   function guided(I, p, W, H, r, eps) { var mI = box(I, W, H, r), mp = box(p, W, H, r), cI = box(mulA(I, I), W, H, r), cp = box(mulA(I, p), W, H, r), a = new Float32Array(W * H), b = new Float32Array(W * H), i; for (i = 0; i < a.length; i++) { a[i] = (cp[i] - mI[i] * mp[i]) / (cI[i] - mI[i] * mI[i] + eps); b[i] = mp[i] - a[i] * mI[i]; } a = box(a, W, H, r); b = box(b, W, H, r); for (i = 0; i < a.length; i++) a[i] = Math.max(0, Math.min(1, a[i] * I[i] + b[i])); return a; }
 
-  var N = 720, E = null; // aktueller Entwurf
+  var N = Math.max(screen.width, screen.height) > 1100 ? 1200 : 960, E = null; // aktueller Entwurf
   function fromAlpha(d, n) { var a = 0, f = new Float32Array(n); for (var i = 0; i < n; i++) { f[i] = d[i * 4 + 3] / 255; if (d[i * 4 + 3] < 100) a++; } return a > n * 0.04 ? f : null; }
   /* Scherenschnitt oder Strichzeichnung auf einfarbigem Grund? Dann reicht die Farbe des Randes. */
   function fromPlain(d, W, H, force) {
@@ -35,47 +48,56 @@
     var f = new Float32Array(n), innen = new Float32Array(n); for (i = 0; i < n; i++) { f[i] = out[i] ? Math.min(0.49, D[i] / 120) : 1; innen[i] = !out[i] && D[i] < 60 ? 1 : 0; } return { f: f, innen: innen };
   }
   /* Foto übernehmen und sofort freistellen */
-  function open(img, name, onStand) {
-    var k = Math.min(1, N / Math.max(img.width, img.height)), W = Math.max(16, Math.round(img.width * k)), H = Math.max(16, Math.round(img.height * k)), c = mk(W, H), x = ctx(c); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H); var d = x.getImageData(0, 0, W, H).data, n = W * H, g = new Float32Array(n), i; for (i = 0; i < n; i++) g[i] = (0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]) / 255;
-    E = { img: img, small: c, W: W, H: H, g: g, d: d, name: name || 'Eigenes Bild', edit: new Int8Array(n), undo: [], T: 50, smooth: 18, holes: true, one: true, det: 0, art: '' };
+  function open(img, name, onStand, onFein) {
+    var k = Math.min(1, N / Math.max(img.width, img.height)); if (Math.max(img.width, img.height) < 720) k = 720 / Math.max(img.width, img.height); var W = Math.max(16, Math.round(img.width * k)), H = Math.max(16, Math.round(img.height * k)), c = mk(W, H), x = ctx(c); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H); var d = x.getImageData(0, 0, W, H).data, n = W * H, g = new Float32Array(n), i; for (i = 0; i < n; i++) g[i] = (0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]) / 255;
+    var e = E = { img: img, small: c, W: W, H: H, q: Math.max(W, H) / 720, g: g, d: d, name: name || 'Eigenes Bild', edit: new Int8Array(n), undo: [], T: 50, smooth: 10, holes: false, one: true, det: 0, art: '' };
     var a = fromAlpha(d, n); if (a) { E.f = a; E.art = 'alpha'; return Promise.resolve(shape()); }
-    var p = fromPlain(d, W, H); if (p) { E.f = p.f; E.innen = p.innen; E.det = 60; E.art = 'zeichnung'; return Promise.resolve(shape()); }
-    return netz(img, onStand).then(function (m) {
-      var t = mk(320, 320), q = t.getContext('2d'), I = q.createImageData(320, 320); for (i = 0; i < m.length; i++) { I.data[i * 4 + 3] = m[i] * 255; } q.putImageData(I, 0, 0); var u = mk(W, H), ux = ctx(u); ux.imageSmoothingQuality = 'high'; ux.drawImage(t, 0, 0, W, H); var ud = ux.getImageData(0, 0, W, H).data, f = new Float32Array(n); for (i = 0; i < n; i++) f[i] = ud[i * 4 + 3] / 255;
-      var r = Math.max(3, Math.round(Math.max(W, H) / 110)), z = guided(g, f, W, H, r, 0.0012); for (i = 0; i < n; i++) z[i] = Math.max(0, Math.min(1, (z[i] - 0.5) * 1.9 + 0.5)); E.f = z; E.det = 45; E.art = 'foto'; return shape();
-    }, function (err) { console.warn('Freisteller:', err.message); var p2 = fromPlain(d, W, H, true); E.f = p2.f; E.art = 'ersatz'; return shape(); });
+    var p = fromPlain(d, W, H); if (p) { E.f = p.f; E.innen = p.innen; E.holes = true; E.det = 60; E.art = 'zeichnung'; return Promise.resolve(shape()); }
+    return netz(img, [0, 0, img.width, img.height], onStand).then(function (m) {
+      if (E !== e) return null; var A = aufFeld(m, 0, 0, W, H, W, H); e.f = kante(A); e.det = 0; e.art = 'foto'; mehrere(); var s = shape(); if (!s) return null;
+      // zweiter Durchgang: nur der Ausschnitt mit dem Motiv, dafür mit voller Auflösung
+      if (m.n > 500) { var b = [W, H, 0, 0], X, Y; for (Y = 0; Y < H; Y++) for (X = 0; X < W; X++) if (A[Y * W + X] > 0.4) { if (X < b[0]) b[0] = X; if (X > b[2]) b[2] = X; if (Y < b[1]) b[1] = Y; if (Y > b[3]) b[3] = Y; } var r = Math.max(b[2] - b[0], b[3] - b[1]) * 0.12 + 6, x0 = Math.max(0, b[0] - r), y0 = Math.max(0, b[1] - r), x1 = Math.min(W, b[2] + r), y1 = Math.min(H, b[3] + r);
+        e.fein = netz(img, [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k], null).then(function (z) { if (E !== e || z.n < 500) return; var B = aufFeld(z, x0, y0, x1 - x0, y1 - y0, W, H), o = new Float32Array(n); for (i = 0; i < n; i++) { var u = B[i] < 0 ? 0 : B[i], v = A[i], hi = Math.max(u, v); o[i] = hi > 0.5 && Math.min(u, v) < 0.5 ? 0.5 + (u + v - 0.86) * 0.7 : (u + v) / 2; } e.f = kante(o); mehrere(); e.fertig = true; onFein && onFein(shape()); }, function (err) { console.warn('Feinschliff:', err.message); }); }
+      return s;
+    }, function (err) { console.warn('Freisteller:', err.message); if (E !== e) return null; var p2 = fromPlain(d, W, H, true); E.f = p2.f; E.art = 'ersatz'; return shape(); });
   }
+  /* unsicherer Saum: an den Bildkanten ausrichten, sonst bleibt die Maske, wie das Netz sie liefert */
+  function kante(m) {
+    var W = E.W, H = E.H, n = W * H, z = guided(E.g, m, W, H, Math.max(2, Math.round(2.4 * E.q)), 0.0009), o = new Float32Array(n); for (var i = 0; i < n; i++) { var v = Math.max(0, Math.min(1, m[i])), s = v > 0.06 && v < 0.94 ? 0.6 : 0; o[i] = v * (1 - s) + z[i] * s; } return o;
+  }
+  /* gehören mehrere große Teile zum Motiv (zwei Personen nebeneinander), bleiben alle */
+  function mehrere() { var L = Kontur.loops(E.f, E.W, E.H, 0.5).map(function (l) { return Math.abs(Kontur.area(l)); }).sort(function (a, b) { return b - a; }); E.one = !(L[1] > L[0] * 0.22); }
   /* endgültiges Feld aus Freisteller, Pinsel und Reglern */
   function field() {
     var n = E.W * E.H, f = new Float32Array(n), T = E.T / 100, i; for (i = 0; i < n; i++) f[i] = E.edit[i] > 0 ? 1 : E.edit[i] < 0 ? 0 : Math.max(0, Math.min(1, E.f[i] + 0.5 - T));
-    var r = Math.round(E.smooth / 100 * 9); if (r > 0) f = box(box(f, E.W, E.H, r), E.W, E.H, r); return f;
+    var r = Math.round(E.smooth / 100 * 9 * E.q); if (r > 0) f = box(box(f, E.W, E.H, r), E.W, E.H, r); return f;
   }
   function contours() {
     var f = field(), L = Kontur.loops(f, E.W, E.H, 0.5), all = E.W * E.H; L = L.map(function (l) { return { l: l, a: Kontur.area(l) }; }).filter(function (q) { return Math.abs(q.a) > all * 0.0007; }); if (!L.length) return null;
     // Umlaufsinn: große Außenform bestimmt das Vorzeichen
     L.sort(function (a, b) { return Math.abs(b.a) - Math.abs(a.a); }); var s = L[0].a > 0 ? 1 : -1, out = L.filter(function (q) { return q.a * s > 0; }), ho = L.filter(function (q) { return q.a * s < 0; });
-    if (E.one) out = out.slice(0, 1); else out = out.filter(function (q) { return Math.abs(q.a) > Math.abs(L[0].a) * 0.012; });
+    if (E.one) out = out.slice(0, 1); else out = out.filter(function (q) { return Math.abs(q.a) > Math.abs(L[0].a) * (E.art === 'foto' ? 0.05 : 0.012); });
     function inside(p, l) { var c = false; for (var i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }
-    ho = E.holes ? [] : ho.filter(function (h) { return out.some(function (o) { return inside(h.l[0], o.l); }); }); return { out: out.map(function (q) { return q.l; }), holes: ho.map(function (q) { return q.l; }) };
+    ho = E.holes ? [] : ho.filter(function (h) { return (E.art !== 'foto' || Math.abs(h.a) > Math.abs(L[0].a) * 0.0035) && out.some(function (o) { return inside(h.l[0], o.l); }); }); return { out: out.map(function (q) { return q.l; }), holes: ho.map(function (q) { return q.l; }) };
   }
   /* Innenzeichnung: dunkle Linien und Kanten des Fotos (Differenz zweier Weichzeichner) */
   function inner(f, o) {
     if (!E.det) return ''; var W = E.W, H = E.H, n = W * H, i, q = new Float32Array(n), s = Math.max(1, Math.round(Math.max(W, H) / 520)), lvl = E.det / 100, m = box(f, W, H, Math.round(Math.max(W, H) * 0.014));
     if (E.innen) { var iv = box(E.innen, W, H, 1); for (i = 0; i < n; i++) q[i] = E.edit[i] < 0 ? 0 : iv[i]; }
     else { var lo = 1, hi = 0, v = []; for (i = 0; i < n; i += 5) if (f[i] > 0.6) v.push(E.g[i]); v.sort(function (a, b) { return a - b; }); lo = v[(v.length * 0.02) | 0] || 0; hi = v[(v.length * 0.98) | 0] || 1; var G = new Float32Array(n); for (i = 0; i < n; i++) G[i] = Math.max(0, Math.min(1, (E.g[i] - lo) / (hi - lo || 1))); var a = box(box(G, W, H, s), W, H, s), b = box(box(G, W, H, s * 5), W, H, s * 5), cut = 0.16 - lvl * 0.125; for (i = 0; i < n; i++) q[i] = m[i] > 0.9 ? Math.max(0, Math.min(1, (b[i] - a[i] - cut) * 14 + 0.5)) : 0; }
-    return Kontur.trace(q, W, H, Object.assign({ min: Math.max(12, n * (0.0004 - lvl * 0.0003)), smooth: 1.1, tol: 0.45, step: 1.4, corner: 4 }, o));
+    return Kontur.trace(q, W, H, Object.assign({ min: Math.max(12, n * (0.0004 - lvl * 0.0003)), smooth: 1.1 * E.q, tol: 0.45 * E.q, step: 1.4 * E.q, corner: 4 * E.q }, o));
   }
   /* stößt das Motiv an mindestens einer Seite deutlich an den Bildrand? */
   function beschnitten() { if (!E) return false; var f = field(), W = E.W, H = E.H, n = [0, 0, 0, 0], i; for (i = 0; i < W; i++) { if (f[W + i] > 0.6) n[0]++; if (f[(H - 2) * W + i] > 0.6) n[1]++; } for (i = 0; i < H; i++) { if (f[i * W + 1] > 0.6) n[2]++; if (f[i * W + W - 2] > 0.6) n[3]++; } return n[0] > W * 0.12 || n[2] > H * 0.12 || n[3] > H * 0.12 || n[1] > W * 0.6; }
   function shape() {
-    var c = contours(); if (!c) return null; var b = Kontur.bounds(c.out), k = 1000 / Math.max(b[2] - b[0], b[3] - b[1]), sm = 0.9 + E.smooth / 100 * 3.4, o = { smooth: sm, tol: 0.28, step: 1, corner: 7, angle: 1.05, scale: k, x: b[0], y: b[1] }, d = c.out.concat(c.holes).map(function (l) { return Kontur.curve(l, o); }).join('');
+    var c = contours(); if (!c) return null; var b = Kontur.bounds(c.out), k = 1000 / Math.max(b[2] - b[0], b[3] - b[1]), sm = (0.8 + E.smooth / 100 * 3.4) * E.q, o = { smooth: sm, tol: 0.24 * E.q, step: E.q, corner: 6 * E.q, angle: 1.05, scale: k, x: b[0], y: b[1] }, d = c.out.concat(c.holes).map(function (l) { return Kontur.curve(l, o); }).join('');
     var bb = inner(field(), { scale: k, x: b[0], y: b[1] });
     E.last = c; return { id: 'eigene', name: E.name, cat: 'eigene', w: (b[2] - b[0]) * k, h: (b[3] - b[1]) * k, out: [d], a: [], b: bb, l: [], eo: 1, fit: { x: b[0] / E.W, y: b[1] / E.H, w: (b[2] - b[0]) / E.W, h: (b[3] - b[1]) / E.H } };
   }
 
   /* ---- Nachbearbeiten: Pinsel auf dem Foto ---- */
   function editor(cv, onChange) {
-    var mode = 1, size = 26, down = false, last = null, raf = 0, veil = mk(E.W, E.H), dirty = true;
+    var mode = 1, size = 26 * E.q, down = false, last = null, raf = 0, veil = mk(E.W, E.H), dirty = true;
     function refresh() { var f = field(), x = ctx(veil), I = x.createImageData(E.W, E.H); for (var i = 0; i < f.length; i++) { I.data[i * 4] = 236; I.data[i * 4 + 1] = 234; I.data[i * 4 + 2] = 241; I.data[i * 4 + 3] = (1 - Math.max(0, Math.min(1, (f[i] - 0.5) * 6 + 0.5))) * 218; } x.putImageData(I, 0, 0); E.last = contours(); dirty = false; }
     function paint(p) {
       raf = 0; var r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (W < 4) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } if (dirty) refresh(); var x = cv.getContext('2d'), k = Math.min(W / E.W, H / E.H), ox = (W - E.W * k) / 2, oy = (H - E.H * k) / 2; cv._map = { k: k / dpr, ox: ox / dpr, oy: oy / dpr };
@@ -90,7 +112,7 @@
     cv.onpointermove = function (e) { var p = at(e); if (down) stroke(last, p); last = p; draw(); };
     cv.onpointerup = cv.onpointercancel = function () { if (!down) return; down = false; dirty = true; draw(); onChange && onChange(); }; cv.onpointerleave = function () { if (!down) { last = null; draw(); } };
     draw();
-    return { mode: function (m) { mode = m; draw(); }, size: function (s) { size = s; draw(); }, set: function (k, v) { E[k] = v; dirty = true; draw(); onChange && onChange(); }, undo: function () { if (E.undo.length) { E.edit = E.undo.pop(); dirty = true; draw(); onChange && onChange(); } }, reset: function () { E.undo.push(E.edit.slice()); E.edit = new Int8Array(E.W * E.H); dirty = true; draw(); onChange && onChange(); }, draw: draw, get: function (k) { return E[k]; } };
+    return { mode: function (m) { mode = m; draw(); }, size: function (s) { size = s * E.q; draw(); }, set: function (k, v) { E[k] = v; dirty = true; draw(); onChange && onChange(); }, undo: function () { if (E.undo.length) { E.edit = E.undo.pop(); dirty = true; draw(); onChange && onChange(); } }, reset: function () { E.undo.push(E.edit.slice()); E.edit = new Int8Array(E.W * E.H); dirty = true; draw(); onChange && onChange(); }, draw: draw, get: function (k) { return E[k]; } };
   }
-  root.Eigen = { beschnitten: beschnitten, open: open, shape: shape, editor: editor, has: function () { return !!E; }, art: function () { return E && E.art; }, image: function () { return E && E.img; }, editorValue: function (k) { return E && E[k]; } };
+  root.Eigen = { linien: function (v) { if (E) E.det = v; }, gemalt: function () { return !!E && E.undo.length > 0; }, fertig: function () { return !!E && !!E.fertig; }, feiner: function () { return !!(E && E.fein); }, warten: function () { return E && E.fein || Promise.resolve(); }, beschnitten: beschnitten, open: open, shape: shape, editor: editor, has: function () { return !!E; }, art: function () { return E && E.art; }, image: function () { return E && E.img; }, editorValue: function (k) { return E && E[k]; } };
 })(window);

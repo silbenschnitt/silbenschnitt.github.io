@@ -124,3 +124,9 @@ progress{appearance:none;-webkit-appearance:none;height:14px;border:2px solid va
 ::selection{background:var(--gelb);color:var(--tinte)}
 @media print{.buehne,.laufband,.bilderfolge,.filmbild,.variantenwahl,.karte{display:none!important}}
 @media (max-width:400px){.kopf{padding-left:12px;padding-right:12px;gap:8px}.marke{font-size:1.08rem!important;gap:8px}.marke img{height:34px}.menue .knopf{padding-left:12px;padding-right:12px}}
+
+/* Überschrift in einer Zeile, darunter ein Satz */
+.weg5{margin:clamp(18px,3.2vh,40px) 0 clamp(18px,3.2vh,36px)}
+.auftakt h1{font-size:clamp(1.55rem,3.62vw,5.2rem);column-gap:.42em;row-gap:.12em}.unterzeile{font-size:clamp(1.06rem,1.3vw,1.45rem);line-height:1.35;margin-top:clamp(10px,1.8vh,20px)}
+@media (max-width:860px){.auftakt h1{font-size:clamp(1.2rem,6.55vw,2.9rem)}}
+@media (max-aspect-ratio:9/10){#startfilm button{bottom:auto;top:calc(14px + env(safe-area-inset-top))}}

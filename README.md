@@ -4,7 +4,7 @@ Setzt Namen und Begriffe dicht an dicht in eine Silhouette und gibt druckfertige
 
 ## Impressum, Datenschutz und Nutzungsbedingungen
 
-Alle Texte stehen in `index.html`, dazu die KI-Hinweise (`#ki`). Vor dem Speichern muss der Haken zu den Nutzungsbedingungen gesetzt sein. Er wird nicht gespeichert. Vor dem ersten eigenen Bild fragt der Dialog `#rechte`, ob es verwendet werden darf. Die Bestätigung gilt bis zum Neuladen und wird nicht gespeichert. Bei einem Umzug auf einen anderen Webspace muss der Abschnitt „Aufruf der Seite“ im Datenschutz angepasst werden.
+Alle Texte stehen in `index.html` (englisch in `en.html`, verbindlich ist die deutsche Fassung), dazu die KI-Hinweise (`#ki`). Vor dem Speichern muss der Haken zu den Nutzungsbedingungen gesetzt sein. Er wird nicht gespeichert. Vor dem ersten eigenen Bild fragt der Dialog `#rechte`, ob es verwendet werden darf. Die Bestätigung gilt bis zum Neuladen und wird nicht gespeichert. Bei einem Umzug auf einen anderen Webspace muss der Abschnitt „Aufruf der Seite“ im Datenschutz angepasst werden.
 
 ## Zählung einschalten
 
@@ -12,10 +12,13 @@ Alle Texte stehen in `index.html`, dazu die KI-Hinweise (`#ki`). Vor dem Speiche
 
 ## Schutz der Motive
 
-- `js/schutz.js` legt ein Wasserzeichen über jede Vorschau, jede Szene und jede Miniatur. Die längste Seite des Motivs hat dort höchstens 1300 Pixel (`SCHARF` in `js/app.js`), der Zoom endet bei 400 Prozent.
+- `js/schutz.js` legt ein deckendes Wasserzeichen über jede Vorschau, jede Szene und jede Miniatur. Es benutzt die Farben des Motivs, steht dicht als Schrift zwischen den Namen und versetzt das Motiv in schmalen Streifen. Unter dem Zeichen fehlt das Motiv also wirklich, und Reste lassen sich schlecht von echten Namen unterscheiden.
+- Das Zeichen sitzt immer an derselben Stelle. Mehrere Bildschirmfotos zu überlagern bringt deshalb nichts.
+- Die längste Seite des Motivs hat in der Vorschau höchstens 1000 Pixel (`SCHARF` in `js/app.js`).
+- Die Vorschau wird unscharf, sobald das Fenster den Fokus verliert, gedruckt oder die Taste für Bildschirmfotos gedrückt wird. Das fängt nicht jedes Bildschirmfoto ab.
 - Das saubere Motiv entsteht erst beim Speichern.
-- `robots.txt`, `.well-known/tdmrep.json` und die Angaben im Kopf von `index.html` enthalten den Vorbehalt gegen Text und Data Mining und KI-Training.
-- Einen Bildschirmfoto-Schutz gibt es im Browser nicht. Vollständig schützen lässt sich nur, was erst nach einer Zahlung von einem Server kommt.
+- `robots.txt`, `.well-known/tdmrep.json` und die Angaben im Kopf der Seiten enthalten den Vorbehalt gegen Text und Data Mining und KI-Training.
+- Vollständig schützen lässt sich nur, was erst nach einer Zahlung von einem Server kommt.
 
 ## KI-Kennzeichnung
 
@@ -34,9 +37,10 @@ und `http://localhost:8000` öffnen.
 | Datei | Aufgabe |
 | --- | --- |
 | `index.html` | Startseite, Studio, Impressum, Datenschutz |
+| `en.html`, `js/en.js` | englische Fassung: gleicher Aufbau, alle Texte übersetzt |
 | `css/style.css` | Gestaltung der Seite |
-| `css/studio.css` | Gestaltung des Studios: Skala, Spalten, Namensliste, Karte zum angetippten Teil |
-| `formen/*.json` | 317 Silhouetten, nach Themen getrennt |
+| `css/studio.css` | Gestaltung des Studios: Kategorien, Namensliste, Karte zum angetippten Teil |
+| `formen/*.json` | 324 Silhouetten, nach Themen getrennt |
 | `js/formen.js` | Verzeichnis der Silhouetten (Name, Thema, Maße) |
 | `js/shapes.js` | lädt Silhouetten bei Bedarf |
 | `js/ideen.js` | Beispiele, ausgedachte Namenslisten, 60 Farbvorlagen |
@@ -47,7 +51,7 @@ und `http://localhost:8000` öffnen.
 | `js/kontur.js` | zeichnet Umrisse aus Pixeln als Kurven nach |
 | `js/schriftzug.js` | baut Formen aus eigenem Text |
 | `js/motif.js` | Schriften, Konturen, Zeichnen, SVG |
-| `js/eigen.js`, `js/freisteller.js`, `ki/` | eigenes Foto freistellen und nachbearbeiten |
+| `js/eigen.js`, `js/freisteller.js`, `ki/` | Silhouette aus einem eigenen Foto erkennen und nachbearbeiten |
 | `js/buehne.js` | Vorschau: Zoom, Verschieben, Animationen |
 | `js/scene.js` | Räume und Personen im Maßstab, Größentabellen |
 | `js/schutz.js` | Wasserzeichen, KI-Zeichen, Angaben in Bilddateien |
@@ -55,21 +59,29 @@ und `http://localhost:8000` öffnen.
 | `js/export.js` | PNG in beliebiger Größe mit dpi-Angabe |
 | `js/app.js` | Bedienung |
 | `js/startfilm.js` | Startfilm beim Öffnen, speichert nichts und lässt sich überspringen |
-| `video/`, `img/anleitung/` | Film und Bilder der Anleitung (hoch für Handys, quer für Bildschirme) |
+| `video/`, `img/anleitung/` | Film und Bilder der Anleitung (hoch für Handys, quer für Bildschirme, `-en` und `en-` für Englisch) |
+| `img/band/`, `img/band-en/` | Beispielbilder der Startseite |
 | `sw.js`, `manifest.webmanifest` | Installation als App und Start ohne Netz |
 
-## Schritte im Studio
+## Kategorien im Studio
 
-Fünf Schritte: Produkt, Namen, Kontur, Anordnung, Druckdatei. Skala und Knöpfe benutzen dieselben Namen. Die Adresse ist `#studio-` und der Name des Schritts, die Reihenfolge steht in `ALLE` in `js/app.js`.
+Alles liegt auf einer Seite. Links stehen Produkt, Kontur, Farben, Anordnung und Druckdatei untereinander und lassen sich auf- und zuklappen. Die Namen stehen in der Mitte, die Vorschau rechts. Unter 1100 Pixeln Breite kommen die Namen als eigene Kategorie dazu, und die Vorschau ist hinter der gelben Leiste eingeklappt.
 
-- **Produkt**: Nach der Auswahl verschwinden die anderen Produkte. Links stehen Format und Rand, direkt darunter die Farben, rechts Hintergrund und Bilderrahmen. Bei Kleidung stehen links Stofffarbe, Größe und Farben, rechts Person, Druckbreite und Lage. Ein Tipp auf „1 Produkt“ oder „Anderes Produkt“ zeigt die Auswahl wieder über den Einstellungen.
-- **Farben** (in Schritt 1): 60 Vorlagen in vier Gruppen, daneben „Selbst gestalten“. Der Block `#farbteil` wandert zwischen Wandbild und Kleidung. Wer eine Farbe ändert, sieht das Motiv groß.
-- **Namen**: Zehn Felder mit grauen Vorschlägen. Schriftart, Schriftgröße und Schriftfarbe gelten nur für die eigene Zeile. Ein angehängtes Feld übernimmt sie vom Feld davor. „Schrift für alle“ lässt einzeln gewählte Schriften stehen.
-- **Kontur**: erst das Thema, dann das Motiv, dann die Ansicht. Oder ein eigenes Foto oder Wort.
+Jeder Kopf zeigt die aktuelle Wahl. Darin öffnen sich Unterpunkte wie Format, Hintergrund oder Größe, immer nur einer. Die Adresse ist `#studio-` und der Name der Kategorie (`produkt`, `namen`, `kontur`, `farben`, `anordnung`, `datei`), `#studio` zeigt alle zugeklappt.
+
+- **Produkt**: Wand oder Kleidung, dazu Format, Hintergrund und Rahmen oder Stofffarbe, Größe, Person und Druckbreite.
+- **Kontur**: zuerst „Eigener Text“ und „Eigenes Foto“, darunter eine Reihe Themen oder Formen mit Pfeilen. Nach der Wahl klappt die Kategorie zu.
+- **Farben**: 60 Vorlagen in vier Gruppen, darunter alles einzeln.
 - **Anordnung**: Klar, Kontur, Mosaik, bei runden Platten auch Rille. Dazu die Schreibrichtung: horizontal, vertikal oder beides.
 - **Druckdatei**: Speichern geht ab drei eigenen Namen und mit gesetztem Haken.
 
-Ab 1100 Pixeln Breite stehen Arbeitsbereich, Namen und Vorschau nebeneinander. Darunter ist die Vorschau eingeklappt: Die gelbe Leiste zeigt ein kleines Bild und öffnet sie. Szenen und Kleidergrößen erscheinen dort zu zweit, mit Pfeilen zum Blättern. Die Namen stehen nur in Schritt 2, und die Knöpfe Zurück und Weiter bleiben auch über der Tastatur sichtbar.
+## Silhouette aus einem Foto
+
+`js/freisteller.js` rechnet im Browser, das Foto wird nicht hochgeladen. Das Modell (`ki/modell2.bin`, 39 MB) wird beim ersten Foto geladen und danach aus dem Speicher des Browsers genommen. Es läuft zweimal: über das ganze Foto und noch einmal über den Ausschnitt mit dem Motiv. Reicht der Speicher des Geräts nicht, übernimmt das kleine Modell `ki/modell.bin`. Danach lässt sich die Silhouette mit einem Pinsel nachbessern.
+
+## Englische Fassung
+
+`en.html` ist eine übersetzte Kopie von `index.html`, `js/en.js` übersetzt alles, was das Programm selbst anzeigt. Wer in `index.html` etwas ändert, trägt es auch in `en.html` ein. Der Umschalter DE und EN behält die Stelle und den Entwurf.
 
 Die Formate stehen als `FORMATE` in `js/app.js`, getrennt nach Poster, Leinwand sowie Acrylglas und Metall. Ein Format wird hoch eingetragen, quer entsteht durch Tauschen.
 
